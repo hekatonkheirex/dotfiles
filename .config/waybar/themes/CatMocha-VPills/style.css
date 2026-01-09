@@ -1,14 +1,7 @@
-/* ██╗    ██╗ █████╗ ██╗   ██╗██████╗  █████╗ ██████╗      ██████╗███████╗███████╗ */
-/* ██║    ██║██╔══██╗╚██╗ ██╔╝██╔══██╗██╔══██╗██╔══██╗    ██╔════╝██╔════╝██╔════╝ */
-/* ██║ █╗ ██║███████║ ╚████╔╝ ██████╔╝███████║██████╔╝    ██║     ███████╗███████╗ */
-/* ██║███╗██║██╔══██║  ╚██╔╝  ██╔══██╗██╔══██║██╔══██╗    ██║     ╚════██║╚════██║ */
-/* ╚███╔███╔╝██║  ██║   ██║   ██████╔╝██║  ██║██║  ██║    ╚██████╗███████║███████║ */
-/*  ╚══╝╚══╝ ╚═╝  ╚═╝   ╚═╝   ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝     ╚═════╝╚══════╝╚══════╝ */
-
 /* General configuration */
 * {
   border: none;
-  font-family: "Nunito", "tabler-icons";
+  font-family: "JetBrains Mono", "tabler-icons";
   font-size: 12px;
 }
 
@@ -41,36 +34,29 @@ tooltip label {
 /* Workspaces */
 #workspaces {
   background: transparent;
-  border-radius: 16px;
 }
 
 #workspaces button {
   background: #45475a;
   border-radius: 10px;
-  margin-top: 3px;
-  margin-bottom: 3px;
-  margin-left: 10px;
-  margin-right: 10px;
+  margin: 0px 10px 3px 10px;
   min-width: 12px;
-  min-height: 1px;
-  padding: 5px 2px 5px 2px;
-  opacity: 0.6;
+  padding: 5px 0px 5px 0px;
   transition: all 0.3s ease-in-out;
 }
 
 #workspaces button:hover {
   background: #a6e3a1;
-  background-size: 400% 400%;
+  background-size: 300% 300%;
   border-radius: 10px;
   min-height: 30px;
 }
 
 #workspaces button.active {
   background: #a6e3a1;
-  background-size: 400% 400%;
+  background-size: 300% 300%;
   border-radius: 10px;
   min-height: 30px;
-  opacity: 1.0;
   transition: all 0.3s ease-in-out;
 }
 
@@ -121,18 +107,16 @@ taskbar#waybar.empty #taskbar {
 /** ********** Pulseaudio ********** **/
 #pulseaudio.1 {
   background: linear-gradient(180deg, #f5c2e7, #cba6f7);
-  border-radius: 12px 12px 0 0;
-  box-shadow: rgba(0, 0, 0, 0.116) 2 2 5 2px;
+  border-radius: 10px 10px 0 0;
   color: #1e1e2e;
-  font-size: 18px;
+  font-size: 16px;
   margin: 5px 0 0 5px;
   opacity: 0.8;
   padding: 2px;
 }
 #pulseaudio.2 {
   background: linear-gradient(180deg, #cba6f7, #f5c2e7);
-  border-radius: 0 0 12px 12px;
-  box-shadow: rgba(0, 0, 0, 0.116) 2 2 5 2px;
+  border-radius: 0 0 10px 10px;
   color: #1e1e2e;
   font-size: 10px;
   margin: 0 0 5px 5px;
@@ -143,18 +127,16 @@ taskbar#waybar.empty #taskbar {
 /** ********** Backlight ********** **/
 #backlight.1 {
   background: linear-gradient(180deg, #f5c2e7, #cba6f7);
-  border-radius: 12px 12px 0 0;
-  box-shadow: rgba(0, 0, 0, 0.116) 2 2 5 2px;
+  border-radius: 10px 10px 0 0;
   color: #1e1e2e;
-  font-size: 18px;
+  font-size: 16px;
   margin: 5px 0 0 5px;
   opacity: 0.8;
   padding: 2px;
 }
 #backlight.2 {
   background: linear-gradient(180deg, #cba6f7, #f5c2e7);
-  border-radius: 0 0 12px 12px;
-  box-shadow: rgba(0, 0, 0, 0.116) 2 2 5 2px;
+  border-radius: 0 0 10px 10px;
   color: #1e1e2e;
   font-size: 10px;
   margin: 0 0 5px 5px;
@@ -165,9 +147,8 @@ taskbar#waybar.empty #taskbar {
 /** ********** Battery ********** **/
 #battery.1 {
   background: linear-gradient(180deg, #f5c2e7, #cba6f7);
-  border-radius: 12px 12px 0 0;
-  box-shadow: rgba(0, 0, 0, 0.116) 2 2 5 2px;
-  font-size: 18px;
+  border-radius: 10px 10px 0 0;
+  font-size: 16px;
   color: #1e1e2e;
   margin: 5px 0 0 5px;
   opacity: 0.8;
@@ -175,8 +156,7 @@ taskbar#waybar.empty #taskbar {
 }
 #battery.2 {
   background: linear-gradient(180deg, #cba6f7, #f5c2e7);
-  border-radius: 0 0 12px 12px;
-  box-shadow: rgba(0, 0, 0, 0.116) 2 2 5 2px;
+  border-radius: 0 0 10px 10px;
   font-size: 10px;
   color: #1e1e2e;
   margin: 0 0 5px 5px;
@@ -221,32 +201,25 @@ taskbar#waybar.empty #taskbar {
 
 /** ********** Clock ********** **/
 #clock.1 {
-  border-radius: 12px 12px 0 0;
-  box-shadow: rgba(0, 0, 0, 0.116) 2 2 5 2px;
   color: #f5c2e7;
   font-size: 24px;
   font-weight: bold;
   margin: 5px 0 0 5px;
   opacity: 0.8;
-  padding: 2px 2px 0 2px;
 }
 #clock.2 {
-  border-radius: 0 0 12px 12px;
-  box-shadow: rgba(0, 0, 0, 0.116) 2 2 5 2px;
   color: #cba6f7;
   font-size: 24px;
   font-weight: bold;
   margin: 0 0 5px 5px;
   opacity: 0.8;
-  padding: 0 2px 2px 2px;
 }
 
 
 /** ********** Tray ********** **/
 #tray {
   background: #45475a;
-  border-radius: 12px;
-  box-shadow: rgba(0, 0, 0, 0.166) 2 2 5 2px;
+  border-radius: 10px;
   margin: 5px 0 5px 5px;
   opacity: 0.8;
   padding: 5px 0 5px 0;
@@ -266,15 +239,13 @@ taskbar#waybar.empty #taskbar {
   font-size: 18px;
   margin: 5px 0 5px 5px;
   opacity: 0.8;
-  text-shadow: 0 0 5px rgba(0, 0, 0, 0.377);
 }
 
 #idle_inhibitor {
   background: #313244;
-  border-radius: 12px;
-  box-shadow: rgba(0, 0, 0, 0.116) 2 2 5 2px;
+  border-radius: 10px;
   color: #585b70;
-  font-size: 18px;
+  font-size: 16px;
   margin: 5px 0 5px 5px;
   opacity: 0.8;
   padding: 5px 2px 5px 2px;
@@ -283,10 +254,9 @@ taskbar#waybar.empty #taskbar {
   animation: gradient_f 20s ease-in-out infinite;
   /* background: rgb(203,166,247); */
   /* background: radial-gradient(circle, rgba(203,166,247,1) 0%, rgba(193,168,247,1) 12%, rgba(249,226,175,1) 19%, rgba(189,169,247,1) 20%, rgba(182,171,247,1) 24%, rgba(198,255,194,1) 36%, rgba(177,172,247,1) 37%, rgba(170,173,248,1) 48%, rgba(255,255,255,1) 52%, rgba(166,174,248,1) 52%, rgba(160,175,248,1) 59%, rgba(148,226,213,1) 66%, rgba(155,176,248,1) 67%, rgba(152,177,248,1) 68%, rgba(205,214,244,1) 77%, rgba(148,178,249,1) 78%, rgba(144,179,250,1) 82%, rgba(180,190,254,1) 83%, rgba(141,179,250,1) 90%, rgba(137,180,250,1) 100%); */
-  background-size: 400% 400%;
+  background-size: 300% 300%;
   background: linear-gradient(180deg, #cba6f7, #f5c2e7);
-  border-radius: 12px;
-  box-shadow: rgba(0, 0, 0, 0.116) 2 2 5 2px;
+  border-radius: 10px;
   color: #1e1e2e;
   margin: 5px 0 5px 5px;
   opacity: 0.8;
@@ -299,9 +269,8 @@ taskbar#waybar.empty #taskbar {
   /* animation: gradient_f 20s ease-in-out infinite; */
   /* background: rgb(203,166,247); */
   /* background: radial-gradient(circle, rgba(203,166,247,1) 0%, rgba(193,168,247,1) 12%, rgba(249,226,175,1) 19%, rgba(189,169,247,1) 20%, rgba(182,171,247,1) 24%, rgba(198,255,194,1) 36%, rgba(177,172,247,1) 37%, rgba(170,173,248,1) 48%, rgba(255,255,255,1) 52%, rgba(166,174,248,1) 52%, rgba(160,175,248,1) 59%, rgba(148,226,213,1) 66%, rgba(155,176,248,1) 67%, rgba(152,177,248,1) 68%, rgba(205,214,244,1) 77%, rgba(148,178,249,1) 78%, rgba(144,179,250,1) 82%, rgba(180,190,254,1) 83%, rgba(141,179,250,1) 90%, rgba(137,180,250,1) 100%); */
-  background-size: 400% 400%;
-  border-radius: 12px;
-  box-shadow: rgba(0, 0, 0, 0.116) 2 2 5 2px;
+  background-size: 300% 300%;
+  border-radius: 10px;
   margin: 0 0 5px 2px;
   opacity: 0.8;
   padding: 5px 2px 5px 2px;
@@ -348,22 +317,19 @@ taskbar#waybar.empty #taskbar {
 
 #custom-wall {
   color: #89b4fa;
-  font-size: 18px;
+  font-size: 16px;
   margin: 5px 0px 5px 2px;
   opacity: 0.8;
-  padding: 2px;
-  text-shadow: 0 0 5px rgba(0, 0, 0, 0.377);
 }
 
 /* Swaync */
 #custom-swaync {
-  animation: gradient_f 20s ease-in-out infinite;
+  /* animation: gradient_f 20s ease-in-out infinite; */
   /* background: rgb(203,166,247); */
   /* background: radial-gradient(circle, rgba(203,166,247,1) 0%, rgba(193,168,247,1) 12%, rgba(249,226,175,1) 19%, rgba(189,169,247,1) 20%, rgba(182,171,247,1) 24%, rgba(198,255,194,1) 36%, rgba(177,172,247,1) 37%, rgba(170,173,248,1) 48%, rgba(255,255,255,1) 52%, rgba(166,174,248,1) 52%, rgba(160,175,248,1) 59%, rgba(148,226,213,1) 66%, rgba(155,176,248,1) 67%, rgba(152,177,248,1) 68%, rgba(205,214,244,1) 77%, rgba(148,178,249,1) 78%, rgba(144,179,250,1) 82%, rgba(180,190,254,1) 83%, rgba(141,179,250,1) 90%, rgba(137,180,250,1) 100%); */
-  background-size: 400% 400%;
+  background-size: 300% 300%;
   background: linear-gradient(180deg, #f5c2e7, #cba6f7);
-  border-radius: 12px;
-  box-shadow: rgba(0, 0, 0, 0.166) 2 2 5 2px;
+  border-radius: 10px;
   color: #1e1e2e;
   font-size: 18px;
   font-weight: bold;
@@ -388,9 +354,7 @@ taskbar#waybar.empty #taskbar {
 /* Theme switcher */
 #custom-themeswitcher {
   color: #f5e0dc;
-  font-size: 18px;
+  font-size: 16px;
   margin: 5px 0px 5px 2px;
   opacity: 0.8;
-  padding: 2px;
-  text-shadow: 0 0 5px rgba(0, 0, 0, 0.377);
 }

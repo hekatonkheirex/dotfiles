@@ -138,6 +138,27 @@
     "smooth-scrolling-threshold": 1,
   },
 
+
+  "wireplumber": {
+    "format": "{icon} {volume}%",
+    "format-muted": "&#xf1c3; Muted",
+    "format-bluetooth": "&#xea37; {volume}%",
+    "format-source": "&#xeaf0; {volume}%",
+    "format-source-muted": "&#xed16; Muted",
+    "format-icons": {
+      "headphone": "&#xeabd;",
+      "hands-free": "&#xf5a9;",
+      "headset": "&#xeb90;",
+      "phone": "&#xeb09;",
+      "portable": "&#xea8a;",
+      "default": ["&#xeb50;", "&#xeb4f;", "&#xeb51;"]
+    },
+    "scroll-step": 5.0,
+    "on-click": "amixer set Master toggle",
+    "on-click-right": "pavucontrol",
+    "smooth-scrolling-threshold": 1,
+  },
+
   "tray": {
     "icon-size": 16,
     "spacing": 8,
@@ -150,6 +171,55 @@
     "tooltip": "false",
   },
   
+
+  "image": {
+    "path": "/home/mura/.config/waybar/hyprland.png",
+    "size": 24,
+    "interval": 10,
+    "on-click": "killall rofi || rofi -show drun",
+    "tooltip": false,
+  },
+
+  "temperature": {
+    "format": "&#xeb38; {temperatureC}°C",
+    "thermal-zone": 2,
+    "hwmon-path": "/sys/class/hwmon/hwmon2/temp1_input",
+    "critical-threshold": 80,
+    "format-critical": "{temperatureC}°C",
+  },
+
+  "cpu": {
+    "interval": 10,
+    "format": "&#xef8e; {}%",
+    "max-length": 10
+  },
+
+  "memory": {
+    "interval": 30,
+    "format": "&#xf075; {}%",
+    "max-length": 10
+  },
+
+  "disk": {
+  	"interval": 30,
+	  "format": "&#xf384; {free}",
+	  "unit": "GB"
+  },
+
+	"group/hardware": {
+    "drawer": {
+        "transition-duration": 500,
+        "transition-left-to-right": false,
+    },
+		"orientation": "horizontal",
+		"modules": [
+			"cpu",
+			"memory",
+			"temperature",
+      "disk"
+		]
+	},
+
   "custom/weather": {
     "exec": "python ~/.config/waybar/scripts/weather.py",
     "restart-interval": 300,
