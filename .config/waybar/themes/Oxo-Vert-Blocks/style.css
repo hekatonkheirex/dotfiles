@@ -103,15 +103,15 @@ taskbar#waybar.empty #taskbar {
   font-weight: bold;
 }
 
-/** ********** Pulseaudio ********** **/
-#pulseaudio.1 {
+/** ********** Wireplumber ********** **/
+#wireplumber.1 {
   background: @bg;
   color: @fg;
   font-size: 16px;
   opacity: 0.8;
   padding: 4px 0px 0px 0px;
 }
-#pulseaudio.2 {
+#wireplumber.2 {
   background: @bg;
   color: @fg;
   font-size: 10px;
