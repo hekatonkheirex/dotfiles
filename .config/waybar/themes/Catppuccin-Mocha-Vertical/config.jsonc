@@ -26,5 +26,5 @@
   // Choose the order of the modules
   "modules-left": ["image","hyprland/workspaces"],
   "modules-center": ["custom/wall", "custom/themeswitcher", "idle_inhibitor"],
-  "modules-right": ["hyprland/language", "wireplumber#1", "wireplumber#2", "backlight#1", "backlight#2", "battery#1", "battery#2", "clock#1", "clock#2", "tray", "custom/swaync"],
+  "modules-right": ["hyprland/language", "group/audio", "group/backlight", "group/battery", "clock#1", "clock#2", "clock#3", "clock#4", "tray", "custom/swaync"],
 }
