@@ -1,4 +1,4 @@
-@import './themes/catppuccin-mocha.css';
+@import './themes/gruvbox-dark.css';
 
 /* General configuration */
 * {
@@ -8,7 +8,7 @@
 }
 
 window#waybar {
-  background: @mauve;
+  background: @green;
 }
 
 window#waybar.hidden {
@@ -17,26 +17,26 @@ window#waybar.hidden {
 
 /* Tooltips */
 tooltip {
-  background: @base;
+  background: @bg;
   padding: 20px;
 }
 tooltip label {
-  color: @text;
+  color: @fg;
 }
 
 /* Tags */
 #tags {
-  background: @base;
+  background: @bg;
   padding: 0px;
 }
 
 #tags button {
-  color: @surface1;
+  color: @bg2;
   padding: 0px;
 }
 
 #tags button.occupied {
-  color: @rosewater;
+  color: @fg3;
 }
 
 #tags button.focused {
@@ -49,41 +49,41 @@ tooltip label {
 
 /** ********** Layout indicator ********** **/
 #window.1 {
-  background: @base;
-  color: @text;
+  background: @bg;
+  color: @fg;
   font-weight: bold;
 }
 
 /** ********** Window ********** **/
 #window.2 {
-  color: @base;
+  color: @bg;
   font-weight: bold;
   padding: 0px 0px 0px 4px;
 }
 
 /** ********** Wireplumber ********** **/
 #wireplumber {
-  background: @base;
+  background: @bg;
   color: @yellow;
   padding: 0px 5px 0px 5px;
 }
 
 /** ********** Backlight ********** **/
 #backlight {
-  background: @base;
+  background: @bg;
   color: @green;
   padding: 0px 5px 0px 5px;
 }
 
 /** ********** Battery ********** **/
 #battery {
-  background: @base;
-  color: @teal;
+  background: @bg;
+  color: @cyan;
   padding: 0px 5px 0px 5px;
 }
 
 #battery.charging {
-  color: @peach;
+  color: @orange;
 }
 
 #battery.plugged {
@@ -102,20 +102,20 @@ tooltip label {
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   animation-direction: alternate;
-  color: @base;
+  color: @bg;
   opacity: 1.0;
 }
 
 /** ********** Clock ********** **/
 #clock {
-  background: @base;
-  color: @sky;
+  background: @bg;
+  color: @aqua;
   padding: 0px 5px 0px 5px;
 }
 
 /** ********** Tray ********** **/
 #tray {
-  background: #1e1e2e;
+  background: @bg;
   padding: 0 5px 0 5px;
 }
 #tray > .passive {
@@ -129,8 +129,8 @@ tooltip label {
 
 /** ********** Idle Inhibitor ********** **/
 #idle_inhibitor {
-  background: @base;
-  color: @overlay0;
+  background: @bg;
+  color: @fg3;
   padding: 0px 5px 0px 5px;
 }
 #idle_inhibitor.activated {
@@ -140,14 +140,14 @@ tooltip label {
 
 /** ********** Image ********** **/
 #image {
-  background: @base;
+  background: @bg;
   padding: 2px;
 }
 
 /* Temperature */
 #temperature {
-  background: @base;
-  color: @mauve;
+  background: @bg;
+  color: @magenta;
   padding: 0px 5px 0px 5px;
 }
 #temperature.warning {
@@ -159,21 +159,21 @@ tooltip label {
 
 /* CPU */
 #cpu {
-  background: @base;
-  color: @flamingo;
+  background: @bg;
+  color: @purple;
   padding: 0px 5px 0px 5px;
 }
 
 /* Memory */
 #memory {
-  background: @base;
-  color: @pink;
+  background: @bg;
+  color: @blue1;
   padding: 0px 5px 0px 5px;
 }
 
 /* Disk */
 #disk {
-  background: @base;
-  color: @peach;
+  background: @bg;
+  color: @orange;
   padding: 0px 5px 0px 5px;
 }
