@@ -31,12 +31,13 @@ tooltip label {
 }
 
 #tags button {
-  color: @fg2;
+  color: @bg2;
+  /* min-width: 20px; */
   padding: 0px;
 }
 
 #tags button.occupied {
-  color: @fg1;
+  color: @fg3;
 }
 
 #tags button.focused {
