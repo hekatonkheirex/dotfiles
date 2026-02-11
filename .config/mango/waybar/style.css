@@ -1,4 +1,4 @@
-@import './themes/solarized-dark.css';
+@import './themes/oxocarbon.css';
 
 /* General configuration */
 * {
@@ -8,7 +8,7 @@
 }
 
 window#waybar {
-  background: @blue;
+  background: @red;
 }
 
 window#waybar.hidden {
@@ -31,7 +31,7 @@ tooltip label {
 }
 
 #tags button {
-  color: @bg1;
+  color: @bg3;
   min-width: 30px;
   padding: 0px;
 }
@@ -42,14 +42,14 @@ tooltip label {
 }
 
 #tags button.focused {
-  background: @blue;
+  background: @red;
   border-radius: 0px;
   color: @bg;
   font-weight: bold;
 }
 
 #tags button.urgent {
-  color: @red;
+  color: @purple;
 }
 
 /** ********** Layout indicator ********** **/
@@ -69,21 +69,21 @@ tooltip label {
 /** ********** Wireplumber ********** **/
 #wireplumber {
   background: @bg;
-  color: @yellow;
+  color: @aqua;
   padding: 0px 5px 0px 5px;
 }
 
 /** ********** Backlight ********** **/
 #backlight {
   background: @bg;
-  color: @green;
+  color: @orange;
   padding: 0px 5px 0px 5px;
 }
 
 /** ********** Battery ********** **/
 #battery {
   background: @bg;
-  color: @cyan;
+  color: @aqua;
   padding: 0px 5px 0px 5px;
 }
 
@@ -114,7 +114,7 @@ tooltip label {
 /** ********** Clock ********** **/
 #clock {
   background: @bg;
-  color: @cyan;
+  color: @fg;
   padding: 0px 5px 0px 5px;
 }
 
@@ -152,7 +152,7 @@ tooltip label {
 /* Temperature */
 #temperature {
   background: @bg;
-  color: @violet;
+  color: @purple;
   padding: 0px 5px 0px 5px;
 }
 #temperature.warning {
@@ -165,20 +165,20 @@ tooltip label {
 /* CPU */
 #cpu {
   background: @bg;
-  color: @magenta;
+  color: @green;
   padding: 0px 5px 0px 5px;
 }
 
 /* Memory */
 #memory {
   background: @bg;
-  color: @blue;
+  color: @yellow;
   padding: 0px 5px 0px 5px;
 }
 
 /* Disk */
 #disk {
   background: @bg;
-  color: @orange;
+  color: @blue;
   padding: 0px 5px 0px 5px;
 }
