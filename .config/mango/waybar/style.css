@@ -1,4 +1,4 @@
-@import './themes/oxocarbon.css';
+@import './themes/tokyonight-storm.css';
 
 /* General configuration */
 * {
@@ -8,7 +8,7 @@
 }
 
 window#waybar {
-  background: @red;
+  background: @blue;
 }
 
 window#waybar.hidden {
@@ -31,7 +31,7 @@ tooltip label {
 }
 
 #tags button {
-  color: @bg3;
+  color: @bg1;
   min-width: 30px;
   padding: 0px;
 }
@@ -42,7 +42,7 @@ tooltip label {
 }
 
 #tags button.focused {
-  background: @red;
+  background: @blue;
   border-radius: 0px;
   color: @bg;
   font-weight: bold;
