@@ -10,8 +10,8 @@ layout {
   focus-ring {
     on
     width 4
-    active-gradient from="#cba6f7" to="#89b4fa" angle=45
-    inactive-gradient from="#1e1e2e" to="#9399b2" angle=45 relative-to="workspace-view"
+    active-gradient from="#7aa2f7" to="#bb9af7" angle=45
+    inactive-gradient from="#1a1b26" to="#414868" angle=45 relative-to="workspace-view"
   }
   border {
     off 
@@ -23,7 +23,7 @@ layout {
     // inactive-gradient from="#505050" to="#808080" angle=45 relative-to="workspace-view"
   }
   shadow {
-    off
+    on
     softness 30
     spread 5
     offset x=0 y=5
