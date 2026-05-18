@@ -58,7 +58,6 @@ inotify-tools
 intel-gpu-tools
 intel-media-driver
 intel-ucode
-intel-undervolt
 inter-font
 jq
 kitty
@@ -93,6 +92,7 @@ noto-fonts-extra
 ntfs-3g
 nwg-look
 onlyoffice-bin
+opencode
 pacman-contrib
 pacutils
 papers
@@ -119,8 +119,11 @@ slurp
 sof-firmware
 sushi
 swayosd
+throttled
 timeshift
+timeshift-autosnap
 tlp
+tlp-pd
 tree
 ttf-fira-code
 ttf-fira-mono
