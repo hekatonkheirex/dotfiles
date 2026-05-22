@@ -30,43 +30,43 @@ local font_name = "Maple Mono NF"
 
 local colors = {
   -- special
-  foreground = "#cdd6f4",
-  darker_background = "#181825",
-  background = "#1e1e2e",
-  lighter_background = "#313244",
-  one_background = "#11111b",
+  foreground = "#C9D1D9",
+  darker_background = "#050505",
+  background = "#0D1117",
+  lighter_background = "#1a1a1a",
+  one_background = "#000000",
 
   -- black
-  color0 = "#313244",
-  color8 = "#45475a",
+  color0 = "#000000",
+  color8 = "#767676",
 
   -- red
-  color1 = "#f38ba8",
-  color9 = "#f38ba8",
+  color1 = "#cc0403",
+  color9 = "#f2201f",
 
   -- green
-  color2 = "#a6e3a1",
-  color10 = "#a6e3a1",
+  color2 = "#19cb00",
+  color10 = "#23fd00",
 
   -- yellow
-  color3 = "#f9e2af",
-  color11 = "#f9e2af",
+  color3 = "#cecb00",
+  color11 = "#fffd00",
 
   -- blue
-  color4 = "#89b4fa",
-  color12 = "#89b4fa",
+  color4 = "#0d73cc",
+  color12 = "#0455BF",
 
   -- magenta
-  color5 = "#f5c2e7",
-  color13 = "#f5c2e7",
+  color5 = "#cb1ed1",
+  color13 = "#FF6489",
 
   -- cyan
-  color6 = "#89dceb",
-  color14 = "#89dceb",
+  color6 = "#0dcdcd",
+  color14 = "#048ABF",
 
   -- white
-  color7 = "#a6adc8",
-  color15 = "#bac2de",
+  color7 = "#dddddd",
+  color15 = "#ffffff",
 }
 
 return {
