@@ -1,35 +1,32 @@
-/** ********** Fonts ********** **/
 * {
-  font-family: "SF Pro Display", sans-serif; 
+  font-family: "Google Sans Flex", sans-serif;
   font-size: 18px;
   font-weight: bold;
+  border: none;
 }
 
-/** ********** Main Window ********** **/
 window {
-  background-color: rgba(28, 30, 36, 0.4);
+  background-color: #1C1B1F;
 }
 
-/** ********** Buttons ********** **/
 button {
-  background-color: rgba(42, 45, 53, 0.6);
-  color: #C9D1D9;
-	border: 1px solid rgba(255, 255, 255, 0.08);
-	border-radius: 20px;
-	background-repeat: no-repeat;
-	background-position: center;
-	background-size: 25%;
+  background-color: #2B2930;
+  color: #E6E1E5;
+  border: 1px solid #49454F;
+  border-radius: 20px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 25%;
   margin: 10px;
 }
 
 button:focus, button:active, button:hover {
-  background-color: rgba(0, 136, 255, 0.08);
-  border: 1px solid #FF6489;
-  box-shadow: 0 0 12px rgba(0, 136, 255, 0.3);
-	color: #FF6489;
+  background-color: rgba(208, 188, 255, 0.12);
+  border: 1px solid #D0BCFF;
+  box-shadow: 0 0 12px rgba(208, 188, 255, 0.3);
+  color: #D0BCFF;
 }
 
-/** ********** Icons ********** **/
 #lock {
     background-image: image(url("icons/lock.png"), url("/usr/share/wlogout/icons/lock.png"));
 }
