@@ -37,7 +37,7 @@ Item {
   Process {
     id: niriWatcher
     command: ["sh", "-c", "NIRI_SOCKET=$(ls -t /run/user/$(id -u)/niri.*.sock 2>/dev/null | head -1) niri msg event-stream"]
-    running: false
+    running: root.visible && root.wmType === "niri"
     
     stdout: SplitParser {
       onRead: function(data) {
@@ -46,7 +46,7 @@ Item {
     }
 
     onRunningChanged: {
-      if (!running && root.wmType === "niri") {
+      if (!running && root.wmType === "niri" && root.visible) {
         niriWatcherRetry.start()
       }
     }
@@ -56,7 +56,7 @@ Item {
     id: niriWatcherRetry
     interval: 1000
     onTriggered: {
-      if (root.wmType === "niri") {
+      if (root.wmType === "niri" && root.visible) {
         niriWatcher.running = true
       }
     }
@@ -65,7 +65,7 @@ Item {
   Process {
     id: mangoWatcher
     command: ["mmsg", "watch", "all-tags"]
-    running: false
+    running: root.visible && root.wmType === "mango"
 
     stdout: SplitParser {
       onRead: function(data) {
@@ -77,7 +77,7 @@ Item {
     }
 
     onRunningChanged: {
-      if (!running && root.wmType === "mango") {
+      if (!running && root.wmType === "mango" && root.visible) {
         mangoWatcherRetry.start()
       }
     }
@@ -87,18 +87,25 @@ Item {
     id: mangoWatcherRetry
     interval: 1000
     onTriggered: {
-      if (root.wmType === "mango") {
+      if (root.wmType === "mango" && root.visible) {
         mangoWatcher.running = true
       }
     }
   }
 
+  onVisibleChanged: {
+    if (visible) {
+      if (root.wmType === "niri") {
+        refresher.running = true
+      }
+    }
+  }
+
   Component.onCompleted: {
-    if (root.wmType === "niri") {
-      refresher.running = true
-      niriWatcher.running = true
-    } else if (root.wmType === "mango") {
-      mangoWatcher.running = true
+    if (root.visible) {
+      if (root.wmType === "niri") {
+        refresher.running = true
+      }
     }
   }
 
