@@ -23,22 +23,22 @@
     {
       "type": "memory",
       "key": " ",
-      "format": "{1} / {2}",
+      "format": "{used} / {total}",
     },
     {
       "type": "packages",
       "key": " ",
-      "format": "{1} packages",
+      "format": "{all} packages",
     },
     {
       "type": "terminal",
       "key": " ",
-      "format": "{5}",
+      "format": "{pretty-name}",
     },
     {
       "type": "wm",
       "key": " ",
-      "format": "{1}",
+      "format": "{process-name}",
     },
     {
       "type": "custom",
