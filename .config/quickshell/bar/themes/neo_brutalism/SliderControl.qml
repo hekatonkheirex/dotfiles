@@ -136,7 +136,6 @@ Item {
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     onPressed: function(mouse) {
-      root.forceActiveFocus()
       handleMouse(mouse.x)
     }
     onPositionChanged: function(mouse) {
