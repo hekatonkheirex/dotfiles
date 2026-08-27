@@ -69,6 +69,7 @@ animations {
 }
 
 blur {
+  off
     // off
     passes 3
     offset 3.0
