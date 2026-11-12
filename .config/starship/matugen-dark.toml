@@ -23,20 +23,20 @@ symbol = ' '
 
 [directory]
 read_only = " 󰌾"
-style = "#e8e2d8"
+style = "#dbe5da"
 
 [character]
-success_symbol = "[❯](#c4c0ff)"
+success_symbol = "[❯](#ffd5b8)"
 error_symbol = "[❯](#ffb4ab)"
-vimcmd_symbol = "[❮](#d3c69d)"
+vimcmd_symbol = "[❮](#8dd7a0)"
 
 [git_branch]
 format = "[$branch]($style)"
-style = "#d3c69d"
+style = "#8dd7a0"
 
 [git_status]
 format = "[[(*$conflicted$untracked$modified$staged$renamed$deleted)](218) ($ahead_behind$stashed)]($style)"
-style = "#e8e2d8"
+style = "#dbe5da"
 conflicted = "​"
 untracked = "​"
 modified = "​"
@@ -47,11 +47,11 @@ stashed = "≡"
 
 [git_state]
 format = '\([$state( $progress_current/$progress_total)]($style)\) '
-style = "#ddc66f"
+style = "#46fb93"
 
 [cmd_duration]
 format = " [$duration]($style) "
-style = "#ddc66f"
+style = "#46fb93"
 
 [time]
 disabled = false
@@ -60,32 +60,32 @@ format = '$time'
 
 [c]
 symbol = '󰙱 '
-style = "#ddc66f"
+style = "#46fb93"
 
 [lua]
 symbol = "󰢱 "
-style = "#ddc66f"
+style = "#46fb93"
 
 [nodejs]
 symbol = "⬢ "
-style = "#ddc66f"
+style = "#46fb93"
 
 [perl]
 symbol = " "
-style = "#ddc66f"
+style = "#46fb93"
 
 [php]
 symbol = " "
-style = "#ddc66f"
+style = "#46fb93"
 
 [python]
 symbol = " "
-style = "#ddc66f"
+style = "#46fb93"
 
 [ruby]
 symbol = " "
-style = "#ddc66f"
+style = "#46fb93"
 
 [rust]
 symbol = " "
-style = "#ddc66f"
+style = "#46fb93"

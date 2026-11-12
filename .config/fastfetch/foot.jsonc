@@ -2,10 +2,12 @@
   // foot only: sixel rounds the image up to 12 rows, so size it 26x12 to keep text on the top row
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {
-    "width": 26,
+    "width": 23,
     "height": 12,
     "type": "sixel",
-    "padding": { "right": 4 },
+    "padding": {
+      "right": 4
+    },
     "source": "${HOME}/Pictures/art.png"
   },
   "modules": [
