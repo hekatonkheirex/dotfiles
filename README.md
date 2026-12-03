@@ -15,7 +15,7 @@ My Arch Linux desktop: the [Niri](https://github.com/YaLTeR/niri) compositor wit
 | Path | Contents |
 |---|---|
 | `.config/quickshell/` | The shell: workspace strip, bottom bar and dock, sidebars, launcher, power menu, lock screen, notifications. See its [README](.config/quickshell/README.md). |
-| `.config/niri/` | Compositor config split into `config.kdl`, `keybinds.kdl`, `windowrules.kdl`, `inputs.kdl`, `outputs.kdl`, `startup.kdl`, plus generated `colors.kdl`, `decorations.kdl`, `style.kdl`. |
+| `.config/niri/` | Compositor config split into `config.kdl`, `keybinds.kdl`, `windowrules.kdl`, `inputs.kdl`, `outputs.kdl`, `startup.kdl`, plus generated `colors.kdl`, `animations.kdl` (`scripts/build-animations.py`) and `style.kdl`. `decorations.kdl` and `environments.kdl` are partly generated: the theme pipeline rewrites their cursor theme, while layout, blur and shadow stay hand-written. |
 | `.config/kitty/`, `starship/`, `btop/`, `fastfetch/` | Terminal and CLI configs; kitty, starship and btop colors follow the active palette. |
 | `.config/gtk-3.0/`, `gtk-4.0/`, `Kvantum/`, `qt6ct/` | Desktop theme outputs generated from the palette. |
 | `.config/nvim/` | LazyVim setup. |
@@ -31,7 +31,7 @@ The palette comes from the wallpaper (Matugen) or from a fixed palette chosen in
 
 1. `.config/quickshell/scripts/apply-wallpaper.sh` sets the wallpaper with `awww`.
 2. `.local/bin/matugen-and-cache.sh` renders the light and dark role cache.
-3. `.local/bin/generate-all-themes.sh` rebuilds GTK, icon, Kvantum and SDDM outputs.
+3. `.local/bin/generate-all-themes.sh` rebuilds GTK, icon and Kvantum outputs. The SDDM theme is built by `.config/quickshell/scripts/install-ui-suite.sh`, not here.
 4. `.local/bin/sync-theme-mode.sh` applies light, dark or auto across GNOME, GTK, Kvantum, Qt, icons, kitty and niri.
 5. `.local/bin/sync-terminal-theme.sh` refreshes kitty, starship, btop and Neovim state. It reads `.config/quickshell/colorscheme` (`matugen` or `claude`).
 
@@ -46,7 +46,9 @@ yadm clone git@github.com:hekatonkheirex/dotfiles.git
 yadm bootstrap     # re-run any time
 ```
 
-`bootstrap` installs an AUR helper, the package lists, and the system files from `.config/thinkpad` (existing files are saved as `.bak`). It can also clone the Material 3 theme sources into `~/Projects` and install the SDDM themes. Review the PAM, GRUB and udev changes before rebooting.
+Already have a checkout? Because `.config/quickshell/settings.json` is now untracked local state, run `yadm rm --cached .config/quickshell/settings.json` (or move the file aside) before `yadm pull`; otherwise the pull can abort on local changes.
+
+`bootstrap` installs an AUR helper, the package lists, and the system files from `.config/thinkpad` (existing files are saved as `.bak`). It does not clone the Material 3 theme sources or install the SDDM theme; `.config/quickshell/scripts/install-ui-suite.sh` does that and uses sudo, so run it yourself. Review the PAM, GRUB and udev changes before rebooting.
 
 Without yadm, clone the repo, run `./install.sh`, then copy `.config`, `.local` and `.zshrc` into `$HOME`.
 

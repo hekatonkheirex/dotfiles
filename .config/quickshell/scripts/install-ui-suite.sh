@@ -64,6 +64,9 @@ die() {
   exit 1
 }
 
+# The companion repositories are cloned from their default branch (--depth 1)
+# and generate.py runs directly from that checkout. There is no pinned commit,
+# so a future upstream change can alter the generated themes.
 clone_repo() {
   local name=$1
   local destination="$projects_dir/$name"

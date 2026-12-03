@@ -67,6 +67,7 @@ if [[ -f "$main_conf" ]] && grep -q '^Current=' "$main_conf"; then
   sed -i "s/^Current=.*/Current=$theme_name/" "$main_conf"
 else
   printf 'Warning: could not find "Current=" in %s; SDDM base config left unchanged.\n' "$main_conf" >&2
+  exit 1
 fi
 
 printf 'SDDM theme set to %s for %s mode.\n' "$theme_name" "$mode"

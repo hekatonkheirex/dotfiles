@@ -7,14 +7,14 @@ StartLimitBurst=5
 
 [Service]
 Type=simple
-ExecStart=/home/mura/.config/quickshell/scripts/clipboard-history-capture
+ExecStart=%h/.config/quickshell/scripts/clipboard-history-capture
 Restart=on-failure
 RestartSec=2s
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectSystem=strict
 ProtectHome=read-only
-ReadWritePaths=/home/mura/.cache/cliphist
+ReadWritePaths=%h/.cache/cliphist
 
 [Install]
 WantedBy=graphical-session.target

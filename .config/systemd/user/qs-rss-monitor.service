@@ -4,7 +4,7 @@ PartOf=graphical-session.target
 After=quickshell.service
 
 [Service]
-ExecStart=%h/.cache/qs-rss/monitor.sh
+ExecStart=%h/.config/quickshell/scripts/qs-rss-monitor.sh
 Restart=on-failure
 RestartSec=10s
 

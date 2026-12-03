@@ -3,7 +3,7 @@ hotkey-overlay {
 binds {
   Mod+Shift+Slash { show-hotkey-overlay; }
 
-  Mod+Return hotkey-overlay-title="Open a Terminal: foot" { spawn "kitty"; }
+  Mod+Return hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
   Mod+D hotkey-overlay-title="Run an Application" { spawn "~/.config/quickshell/scripts/launcher"; }
   // Keep the lock shortcut available if a locker crashes and Niri shows its
   // red fail-closed background; scripts/lock relaunches the custom locker or

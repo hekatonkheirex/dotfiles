@@ -96,9 +96,17 @@ SYNC_SDDM="${4:-}"
     apply_theme "$gtk_theme" "$icon_theme" "$qt_theme" "$gtk_font" "$qt_fixed_font" "$qt_general_font"
     "$HOME/.local/bin/sync-terminal-theme.sh" "$mode" ""
     if [ "$SYNC_SDDM" = "--sync-sddm" ]; then
-      "$HOME/.local/bin/sync-sddm-theme.sh" "$mode" "material3" \
-        && echo "SDDM theme synchronized" \
-        || echo "SDDM theme synchronization failed; current session remains unchanged"
+      sddm_helper=/usr/local/libexec/quickshell-sync-sddm-theme
+      if [ ! -x "$sddm_helper" ]; then
+        echo "SDDM bridge not installed at $sddm_helper; SDDM theme left unchanged."
+        echo "Install it with: sudo $HOME/.config/quickshell/scripts/install-sddm-integration.sh"
+      elif ! command -v pkexec &>/dev/null; then
+        echo "SDDM bridge found but pkexec is missing; SDDM theme left unchanged."
+      elif pkexec "$sddm_helper" "$mode" "material3"; then
+        echo "SDDM theme synchronized"
+      else
+        echo "SDDM theme synchronization failed; current session remains unchanged"
+      fi
     fi
   }
 

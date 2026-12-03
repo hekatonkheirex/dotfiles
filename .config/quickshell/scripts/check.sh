@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs every gate: node wiring/model tests, python tests, qmllint, render checks.
-# Exits nonzero on the first failing group. Render checks open scratch qs windows.
+# Runs all groups, then exits nonzero if any group failed. Render checks open scratch qs windows.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 fail=0

@@ -2,3 +2,11 @@
 .local/bin/uv
 .local/bin/omp
 .config/niri/.backups/
+
+# local runtime state
+.config/quickshell/settings.json
+
+# python bytecode and local editor backups
+__pycache__/
+*.pyc
+*.kdl.bak

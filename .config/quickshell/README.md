@@ -17,8 +17,8 @@ Regenerate with `bash scripts/screenshots.sh` (needs an empty niri workspace and
 
 | Surface | File | Notes |
 |---|---|---|
-| Workspace strip | `bar/Bar.qml`, `bar/TagStripBlocks.qml` | 8 px row at the top edge, one block per niri workspace. Click focuses, right click moves the focused window there, wheel steps. |
-| Bottom bar and dock | `bar/BottomBar.qml`, `bar/bottombar/` | 44 px bar: page buttons, volume, dock, clock, battery, network, tray. |
+| Workspace strip | `bar/Bar.qml`, `bar/TagStripBlocks.qml` | 4 px row at the top edge, one block per niri workspace. Click focuses, right click moves the focused window there, wheel steps. |
+| Bottom bar and dock | `bar/BottomBar.qml`, `bar/bottombar/` | 30 px bar: page buttons, volume, dock, clock, battery, network, tray. |
 | Left sidebar | `bar/Sidebar.qml`, `bar/sidebar/` | Home, Agenda, Media pages. Also opens from the left screen edge. |
 | Settings sidebar | `bar/SettingsSidebar.qml`, `bar/settings/` | Right-edge sidebar, six pages: General, Appearance, Display & Input, Bluetooth, Lock & Power, Notifications. |
 | Launcher | `bar/LauncherPopup.qml`, `config/launcher/` | Raycast-style root search: apps, calculator, quicklinks, snippets, windows, emoji (`:`), action panel (`Ctrl+K`). `>` shell actions, `;` clipboard history, `@` wallpapers. See [docs/launcher.md](docs/launcher.md). |
@@ -47,7 +47,7 @@ After a PPP upgrade, rebuild the AUR `networkmanager-fortisslvpn` package agains
 
 ```
 shell.qml            entry point: ShellRoot, IPC, popup wiring, battery alert
-settings.json        persisted preferences (JsonAdapter, config/Settings.qml)
+settings.json        persisted preferences (JsonAdapter, config/Settings.qml; personal state, not tracked)
 colorscheme          terminal palette selector read by ~/.local/bin/sync-terminal-theme.sh
 config/              singletons (Config, Colors, Settings, *Service) and pure *.js models
 config/launcher/     launcher providers and ranking (pure JS), see docs/launcher.md

@@ -214,7 +214,7 @@ window-rule {
 }
 EOF
     mv -f "$colors_tmp" "$colors_file"
-    echo "niri colors.kdl -> gaps=${neo_gap:-default} width=$focus_width radius=$niri_corner_radius active=$focus_active inactive=$focus_inactive shadow=${shadow_color:-default} offset=${neo_shadow_offset:-default}"
+    echo "niri colors.kdl -> width=$focus_width radius=$niri_corner_radius active=$focus_active inactive=$focus_inactive"
 
     cursor_theme="Bibata-Modern-Classic"
     gsettings set org.gnome.desktop.interface cursor-theme "$cursor_theme"
