@@ -25,13 +25,15 @@ My Arch Linux desktop: the [Niri](https://github.com/YaLTeR/niri) compositor wit
 | `.zshrc` | Zsh with zinit plugins and the Starship prompt. |
 | `pkglist-official.txt`, `pkglist-aur.txt` | Package lists the bootstrap installs; `pkglist-refresh.timer` keeps them current. |
 
+Tracked generated outputs (`niri/colors.kdl`, `style.kdl`, `decorations.kdl`, kitty's `theme.conf`, the GTK3 CSS) give Niri, kitty and GTK3 a fallback on a fresh clone, while the GTK4 symlinks still need `.config/quickshell/scripts/install-ui-suite.sh` to build `~/.themes` on a different HOME. Personal state (`settings.json`) and transient junk stay untracked.
+
 ## Theme pipeline
 
 The palette comes from the wallpaper (Matugen) or from a fixed palette chosen in Settings.
 
 1. `.config/quickshell/scripts/apply-wallpaper.sh` sets the wallpaper with `awww`.
 2. `.local/bin/matugen-and-cache.sh` renders the light and dark role cache.
-3. `.local/bin/generate-all-themes.sh` rebuilds GTK, icon and Kvantum outputs. The SDDM theme is built by `.config/quickshell/scripts/install-ui-suite.sh`, not here.
+3. `.local/bin/generate-all-themes.sh` rebuilds GTK, icon and Kvantum outputs.
 4. `.local/bin/sync-theme-mode.sh` applies light, dark or auto across GNOME, GTK, Kvantum, Qt, icons, kitty and niri.
 5. `.local/bin/sync-terminal-theme.sh` refreshes kitty, starship, btop and Neovim state. It reads `.config/quickshell/colorscheme` (`matugen` or `claude`).
 
@@ -48,7 +50,7 @@ yadm bootstrap     # re-run any time
 
 Already have a checkout? Because `.config/quickshell/settings.json` is now untracked local state, run `yadm rm --cached .config/quickshell/settings.json` (or move the file aside) before `yadm pull`; otherwise the pull can abort on local changes.
 
-`bootstrap` installs an AUR helper, the package lists, and the system files from `.config/thinkpad` (existing files are saved as `.bak`). It does not clone the Material 3 theme sources or install the SDDM theme; `.config/quickshell/scripts/install-ui-suite.sh` does that and uses sudo, so run it yourself. Review the PAM, GRUB and udev changes before rebooting.
+`bootstrap` installs an AUR helper, the package lists, and the system files from `.config/thinkpad` (existing files are saved as `.bak`). The Material 3 theme sources come from `.config/quickshell/scripts/install-ui-suite.sh` at user level; bootstrap does not clone them by default, and its final prompt offers to run that installer. Review the PAM, GRUB and udev changes before rebooting.
 
 Without yadm, clone the repo, run `./install.sh`, then copy `.config`, `.local` and `.zshrc` into `$HOME`.
 

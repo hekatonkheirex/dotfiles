@@ -10,3 +10,17 @@
 __pycache__/
 *.pyc
 *.kdl.bak
+
+# proprietary fonts (kept locally, not redistributed)
+.local/share/fonts/Aeonik/
+.local/share/fonts/Bahnschrift/
+.local/share/fonts/Chirp/
+.local/share/fonts/Helvetica_Now/
+.local/share/fonts/San-Francisco-family/
+.local/share/fonts/New-York-fonts/
+.local/share/fonts/SamsungOne/
+.local/share/fonts/Samsung Sans/
+.local/share/fonts/Cartograph CF/
+.local/share/fonts/SPACIA/
+.local/share/fonts/cambria-math.ttf
+.local/share/fonts/nexa-slab/

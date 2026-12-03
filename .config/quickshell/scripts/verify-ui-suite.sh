@@ -1,28 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-script_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-skip_sddm=0
-
 usage() {
   cat <<'EOF'
-Usage: verify-ui-suite.sh [options]
+Usage: verify-ui-suite.sh
 
 Verify the palette-driven GTK, icon, Kvantum and terminal companions.
-SDDM is checked through its existing system integration verifier unless
---skip-sddm is supplied.
-
-Options:
-  --skip-sddm    Skip system-wide SDDM checks
 EOF
 }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --skip-sddm)
-      skip_sddm=1
-      shift
-      ;;
     -h|--help)
       usage
       exit 0
@@ -109,12 +97,6 @@ for file in \
   "$HOME/.config/starship/matugen-dark.toml"; do
   check_file "$file" "Starship style asset $(basename "$file")"
 done
-
-if (( ! skip_sddm )); then
-  bash "$script_dir/verify-sddm-integration.sh"
-else
-  printf 'SKIP SDDM checks (--skip-sddm)\n'
-fi
 
 if (( failures > 0 )); then
   printf '\nUI suite verification failed (%d check(s)).\n' "$failures" >&2

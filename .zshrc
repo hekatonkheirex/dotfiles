@@ -211,7 +211,7 @@ precmd_functions+=(_theme_env_reload)
 # zsh-syntax-highlighting styles now come from theme-env.sh (sourced above),
 # generated per light/dark scheme by sync-terminal-theme.sh — replaces the
 # old static ~/.zsh (hardcoded Catppuccin Mocha, unreadable in light mode).
-# source /home/mura/.apple
+# source $HOME/.apple
 
 # Fetch (foot needs its own sixel sizing, see ~/.config/fastfetch/foot.jsonc)
 if [[ $TERM == foot* ]]; then fastfetch -c ~/.config/fastfetch/foot.jsonc; else fastfetch; fi

@@ -94,11 +94,11 @@ Niri binds call `scripts/launcher`, `quickmenu`, `settings`, `lock` and `emit-tr
 
 ## Theme pipeline
 
-`apply-wallpaper.sh` sets the wallpaper (awww), then `sync-active-palette.sh` renders the Matugen cache and runs `~/.local/bin/generate-all-themes.sh` and `sync-theme-mode.sh` for GTK, Qt, Kvantum, kitty, btop and niri. Fixed palettes (Elenapan, Catppuccin, Gruvbox, TokyoNight, Nord, Dracula, Rosé Pine, Everforest, Kanagawa, Solarized, Vapourwave, Synthwave, Monokai, Oxocarbon, Claude) are exported through the same path. `sync-theme-mode-locked.sh` serializes concurrent syncs through `theme-sync-lock.sh`. The Settings Appearance tab starts the sync through `Colors.runPaletteSync()`, so the run survives closing the sidebar. `generate-all-themes.sh` rebuilds icons, Kvantum and GTK/Qt only; the SDDM theme is built by `install-ui-suite.sh`, not on palette changes.
+`apply-wallpaper.sh` sets the wallpaper (awww), then `sync-active-palette.sh` renders the Matugen cache and runs `~/.local/bin/generate-all-themes.sh` and `sync-theme-mode.sh` for GTK, Qt, Kvantum, kitty, btop and niri. Fixed palettes (Elenapan, Catppuccin, Gruvbox, TokyoNight, Nord, Dracula, Rosé Pine, Everforest, Kanagawa, Solarized, Vapourwave, Synthwave, Monokai, Oxocarbon, Claude) are exported through the same path. `sync-theme-mode-locked.sh` serializes concurrent syncs through `theme-sync-lock.sh`. The Settings Appearance tab starts the sync through `Colors.runPaletteSync()`, so the run survives closing the sidebar. `generate-all-themes.sh` rebuilds icons, Kvantum and GTK/Qt only.
 
-Regeneration requires the four `~/Projects/material3-expressive-{shared,theme,icons,kvantum}` source checkouts, even when their generated themes are already installed. Restore missing sources and rebuild user-session companions with `scripts/install-ui-suite.sh --skip-sddm` (no SDDM or system-wide installation). `generate-all-themes.sh` checks these sources and reports a failed icon or Kvantum build instead of announcing success.
+Regeneration requires the four `~/Projects/material3-expressive-{shared,theme,icons,kvantum}` source checkouts, even when their generated themes are already installed. Restore missing sources and rebuild user-session companions with `scripts/install-ui-suite.sh`. `generate-all-themes.sh` checks these sources and reports a failed icon or Kvantum build instead of announcing success.
 
-`install-ui-suite.sh` and `install-sddm-integration.sh` (with their `verify-*` twins) install the external Material 3 companions and the SDDM bridge. They use sudo; run them yourself.
+`install-ui-suite.sh` and `verify-ui-suite.sh` install and check the external Material 3 companions. They run at user level.
 
 ## Checks
 

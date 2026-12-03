@@ -100,8 +100,7 @@ ShellRoot {
     Quickshell.execDetached([
       Quickshell.env("HOME") + "/.config/quickshell/scripts/sync-theme-mode-locked.sh",
       shell.themeModeName(Settings.themePreference),
-      "",
-      "--sync-sddm"
+      ""
     ])
   }
 

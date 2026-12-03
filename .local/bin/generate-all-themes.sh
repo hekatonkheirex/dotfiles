@@ -6,7 +6,7 @@ source "$HOME/.config/quickshell/scripts/theme-sync-lock.sh"
 # Installed outputs cannot be rebuilt without their source checkouts.
 for project in material3-expressive-shared material3-expressive-icons material3-expressive-kvantum material3-expressive-theme; do
   if [[ ! -d "$HOME/Projects/$project" ]]; then
-    printf 'Missing theme source: %s\nRestore with: %s --skip-sddm\n' \
+    printf 'Missing theme source: %s\nRestore with: %s\n' \
       "$HOME/Projects/$project" "$HOME/.config/quickshell/scripts/install-ui-suite.sh" >&2
     exit 1
   fi

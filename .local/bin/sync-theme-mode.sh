@@ -12,9 +12,7 @@ mkdir -p -- "$theme_state_dir"
 
 MODE="${1:-auto}"
 NOTIFY_MODE="${2:-}"
-# $3 (UI style) is accepted for old callers and ignored: the shell has one
-# style, so the SDDM synchronizer always receives "material3".
-SYNC_SDDM="${4:-}"
+# $3 (UI style) is accepted for old callers and ignored: the shell has one style.
 
 {
   echo "=== $(date) START MODE=$MODE ==="
@@ -50,14 +48,23 @@ SYNC_SDDM="${4:-}"
       fi
     done
     
-    mkdir -p "$HOME/.config/gtk-4.0"
-    rm -f "$HOME/.config/gtk-4.0/gtk.css" "$HOME/.config/gtk-4.0/gtk-dark.css"
-    rm -rf "$HOME/.config/gtk-4.0/assets"
-    
-    ln -s "$HOME/.themes/$gtk_theme/gtk-4.0/gtk.css" "$HOME/.config/gtk-4.0/gtk.css"
-    ln -s "$HOME/.themes/$gtk_theme/gtk-4.0/gtk-dark.css" "$HOME/.config/gtk-4.0/gtk-dark.css"
-    ln -s "$HOME/.themes/$gtk_theme/gtk-4.0/assets" "$HOME/.config/gtk-4.0/assets"
-    echo "Created GTK4/Libadwaita symlinks to ~/.themes/$gtk_theme/gtk-4.0"
+    local gtk4_theme_dir="$HOME/.themes/$gtk_theme/gtk-4.0"
+    local gtk4_missing=0
+    for gtk4_target in gtk.css gtk-dark.css assets; do
+      [ -e "$gtk4_theme_dir/$gtk4_target" ] || gtk4_missing=1
+    done
+    if [ "$gtk4_missing" -ne 0 ]; then
+      echo "Warning: $gtk4_theme_dir is missing gtk.css, gtk-dark.css or assets; keeping existing GTK4 files. Run $HOME/.config/quickshell/scripts/install-ui-suite.sh to rebuild the theme."
+    else
+      mkdir -p "$HOME/.config/gtk-4.0"
+      rm -f "$HOME/.config/gtk-4.0/gtk.css" "$HOME/.config/gtk-4.0/gtk-dark.css"
+      rm -rf "$HOME/.config/gtk-4.0/assets"
+
+      ln -s "$HOME/.themes/$gtk_theme/gtk-4.0/gtk.css" "$HOME/.config/gtk-4.0/gtk.css"
+      ln -s "$HOME/.themes/$gtk_theme/gtk-4.0/gtk-dark.css" "$HOME/.config/gtk-4.0/gtk-dark.css"
+      ln -s "$HOME/.themes/$gtk_theme/gtk-4.0/assets" "$HOME/.config/gtk-4.0/assets"
+      echo "Created GTK4/Libadwaita symlinks to ~/.themes/$gtk_theme/gtk-4.0"
+    fi
     
     if command -v kvantummanager &>/dev/null; then
       echo "Running kvantummanager --set $qt_theme..."
@@ -95,19 +102,6 @@ SYNC_SDDM="${4:-}"
 
     apply_theme "$gtk_theme" "$icon_theme" "$qt_theme" "$gtk_font" "$qt_fixed_font" "$qt_general_font"
     "$HOME/.local/bin/sync-terminal-theme.sh" "$mode" ""
-    if [ "$SYNC_SDDM" = "--sync-sddm" ]; then
-      sddm_helper=/usr/local/libexec/quickshell-sync-sddm-theme
-      if [ ! -x "$sddm_helper" ]; then
-        echo "SDDM bridge not installed at $sddm_helper; SDDM theme left unchanged."
-        echo "Install it with: sudo $HOME/.config/quickshell/scripts/install-sddm-integration.sh"
-      elif ! command -v pkexec &>/dev/null; then
-        echo "SDDM bridge found but pkexec is missing; SDDM theme left unchanged."
-      elif pkexec "$sddm_helper" "$mode" "material3"; then
-        echo "SDDM theme synchronized"
-      else
-        echo "SDDM theme synchronization failed; current session remains unchanged"
-      fi
-    fi
   }
 
   if [ "$MODE" = "auto" ]; then
