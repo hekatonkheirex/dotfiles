@@ -98,7 +98,7 @@ Niri binds call `scripts/launcher`, `quickmenu`, `settings`, `lock` and `emit-tr
 
 Regeneration requires the four `~/Projects/material3-expressive-{shared,theme,icons,kvantum}` source checkouts, even when their generated themes are already installed. Restore missing sources and rebuild user-session companions with `scripts/install-ui-suite.sh`. `generate-all-themes.sh` checks these sources and reports a failed icon or Kvantum build instead of announcing success.
 
-`install-ui-suite.sh` and `verify-ui-suite.sh` install and check the external Material 3 companions. They run at user level.
+`install-ui-suite.sh` and `verify-ui-suite.sh` install and check the external Material 3 companions at user level. The installer stops before generation if an existing checkout is dirty or at the wrong commit. It leaves that checkout untouched; use `--projects-dir` with a separate directory if you want to keep your local work where it is.
 
 ## Checks
 

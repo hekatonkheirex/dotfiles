@@ -50,7 +50,9 @@ yadm bootstrap     # re-run any time
 
 Already have a checkout? Because `.config/quickshell/settings.json` is now untracked local state, run `yadm rm --cached .config/quickshell/settings.json` (or move the file aside) before `yadm pull`; otherwise the pull can abort on local changes.
 
-`bootstrap` installs an AUR helper, the package lists, and the system files from `.config/thinkpad` (existing files are saved as `.bak`). The Material 3 theme sources come from `.config/quickshell/scripts/install-ui-suite.sh` at user level; bootstrap does not clone them by default, and its final prompt offers to run that installer. Review the PAM, GRUB and udev changes before rebooting.
+`bootstrap` offers to install an AUR helper and packages, adjusts paths for your home directory, and offers a user-level Material 3 theme build. It does not install ThinkPad system files.
+
+On the intended ThinkPad, run `bash ~/.config/yadm/bootstrap --thinkpad-system` to opt into individual system changes. Each prompt defaults to No; copying GRUB settings does not regenerate the bootloader unless separately approved. Changed system files are backed up as `.bak`, with older backups kept.
 
 Without yadm, clone the repo, run `./install.sh`, then copy `.config`, `.local` and `.zshrc` into `$HOME`.
 
@@ -61,7 +63,7 @@ Without yadm, clone the repo, run `./install.sh`, then copy `.config`, `.local` 
 | Quickshell QML | nothing (live reload); `systemctl --user restart quickshell.service` after a long editing session |
 | Niri config | nothing (niri reloads on save) |
 | Systemd user units | `systemctl --user daemon-reload` |
-| `.config/thinkpad` files | re-run `yadm bootstrap` (uses sudo) |
+| `.config/thinkpad` files | `bash ~/.config/yadm/bootstrap --thinkpad-system` (uses sudo for selected changes) |
 
 ## Known fixes
 

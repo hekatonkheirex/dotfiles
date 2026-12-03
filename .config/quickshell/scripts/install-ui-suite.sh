@@ -11,8 +11,8 @@ usage() {
 Usage: install-ui-suite.sh [options]
 
 Clone and install the palette-driven Matugen desktop companions without storing
-their generated theme sources in yadm. Existing checkouts are reused and checked
-against the pinned commit.
+their generated theme sources in yadm. Existing checkouts are reused only when
+clean and at the pinned commit.
 
 Options:
   --projects-dir PATH  Theme checkout directory (default: ~/Projects)
@@ -79,19 +79,24 @@ clone_repo() {
     die "no pinned commit configured for $name"
   fi
 
-  if [[ -d "$destination/.git" ]]; then
-    local head
-    head=$(git -C "$destination" rev-parse HEAD 2>/dev/null || true)
-    if [[ "$head" != "$pin" ]]; then
-      printf 'Warning: %s is at %s, expected pinned commit %s. Leaving the checkout untouched.\n' \
-        "$destination" "${head:-unknown}" "$pin" >&2
-    else
-      printf 'Using existing checkout at pinned commit: %s\n' "$destination"
+  if [[ -e "$destination" || -L "$destination" ]]; then
+    [[ -d "$destination/.git" || -f "$destination/.git" ]] ||
+      die "$destination exists but is not a Git checkout"
+    if (( dry_run )); then
+      printf '[dry-run] require a clean checkout at %s in %s\n' "$pin" "$destination"
+      return
     fi
+    local head changes
+    head=$(git -C "$destination" rev-parse --verify HEAD) ||
+      die "could not resolve HEAD in $destination"
+    [[ "$head" == "$pin" ]] ||
+      die "$destination is at $head, expected pinned commit $pin. Checkout left untouched."
+    changes=$(git --no-optional-locks -C "$destination" status --porcelain=v1 --untracked-files=all --ignore-submodules=none) ||
+      die "could not check working tree in $destination"
+    [[ -z "$changes" ]] ||
+      die "$destination has local changes. Commit or move them before retrying. Checkout left untouched."
+    printf 'Using clean checkout at pinned commit: %s\n' "$destination"
     return
-  fi
-  if [[ -e "$destination" ]]; then
-    die "$destination exists but is not a Git checkout"
   fi
   if (( dry_run )); then
     printf '[dry-run] git init %s; git remote add origin %s; git fetch --depth 1 origin %s; git checkout -q FETCH_HEAD\n' \

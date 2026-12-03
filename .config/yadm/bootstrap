@@ -3,6 +3,23 @@
 # Exit on error for critical steps, but allow graceful handling
 set -e
 
+if (( $# > 1 )); then
+    printf 'Usage: bootstrap [--thinkpad-system]\n' >&2
+    exit 2
+fi
+thinkpad_system=0
+case "${1:-}" in
+    "") ;;
+    --thinkpad-system) thinkpad_system=1 ;;
+    -h|--help)
+        printf '%s\n' 'Usage: bootstrap [--thinkpad-system]' \
+            'Without options: offer packages, portable paths, and user-level themes.' \
+            '--thinkpad-system: offer only optional ThinkPad system changes.'
+        exit 0
+        ;;
+    *) printf 'Unknown option: %s\n' "$1" >&2; exit 2 ;;
+esac
+
 # Color definitions for gorgeous UI
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -17,12 +34,13 @@ NC='\033[0m' # No Color
 echo -e "${MAGENTA}${BOLD}=================================================="
 echo -e "         Arch Linux Rice Bootstrap Script         "
 echo -e "==================================================${NC}"
-echo -e "This script will help you configure your system by:"
-echo -e " 1. Checking/installing an AUR helper (paru/yay)"
-echo -e " 2. Installing official pacman packages"
-echo -e " 3. Installing AUR packages"
-echo -e " 4. Applying system/laptop-specific configurations"
-echo -e " 5. Making repo paths portable and offering the user-level theme build"
+if (( ! thinkpad_system )); then
+    echo -e "This script will help you configure your desktop by:"
+    echo -e " 1. Checking/installing an AUR helper (paru/yay)"
+    echo -e " 2. Installing official pacman packages"
+    echo -e " 3. Installing AUR packages"
+    echo -e " 4. Making repo paths portable and offering the user-level theme build"
+fi
 echo
 
 # Get the directory where this script is located
@@ -66,7 +84,7 @@ confirm() {
         prompt="$prompt [y/n]: "
     fi
     
-    read -r -p "$(echo -e "${YELLOW}${BOLD}${prompt}${NC}")" response
+    read -r -p "$(echo -e "${YELLOW}${BOLD}${prompt}${NC}")" response || return 1
     response=$(echo "$response" | tr '[:upper:]' '[:lower:]')
     
     if [ -z "$response" ]; then
@@ -80,10 +98,103 @@ confirm() {
     fi
 }
 
+copy_system_file() {
+    local src="$THINKPAD_DIR/$1"
+    local dest="$2"
+
+    if [ ! -f "$src" ]; then
+        printf 'Missing system configuration source: %s\n' "$src" >&2
+        return 1
+    fi
+    if cmp -s -- "$src" "$dest"; then
+        return 0
+    fi
+    if [ ! -d "${dest%/*}" ]; then
+        sudo mkdir -p -- "${dest%/*}"
+    fi
+    if [ -f "$dest" ]; then
+        printf 'Backing up %s to %s.bak\n' "$dest" "$dest"
+        sudo cp -T --backup=numbered -- "$dest" "$dest.bak"
+    fi
+    printf 'Installing %s\n' "$dest"
+    sudo cp -T -- "$src" "$dest"
+}
+
+if (( thinkpad_system )); then
+    if [ ! -d "$THINKPAD_DIR" ]; then
+        printf 'ThinkPad configuration directory not found: %s\n' "$THINKPAD_DIR" >&2
+        exit 1
+    fi
+    printf 'Optional ThinkPad changes from %s (requires sudo):\n' "$THINKPAD_DIR"
+
+    if confirm "Install NetworkManager MAC randomization configuration?" "N"; then
+        copy_system_file 00-macrandomize.conf /etc/NetworkManager/conf.d/00-macrandomize.conf
+        if confirm "Restart NetworkManager now (interrupts networking)?" "N"; then
+            sudo systemctl restart NetworkManager
+        fi
+    fi
+    if confirm "Install the ThinkPad backlight udev rule and its root-run helper?" "N"; then
+        copy_system_file backlight_auto.sh /usr/local/bin/backlight_auto.sh
+        sudo chmod +x /usr/local/bin/backlight_auto.sh
+        copy_system_file 99-backlight-automation.rules /etc/udev/rules.d/99-backlight-automation.rules
+        if confirm "Reload udev rules now?" "N"; then
+            sudo udevadm control --reload-rules
+        fi
+    fi
+    if confirm "Install the root-run ThinkPad backlight script and service?" "N"; then
+        copy_system_file backlight_auto.sh /usr/local/bin/backlight_auto.sh
+        sudo chmod +x /usr/local/bin/backlight_auto.sh
+        copy_system_file backlight-auto.service /etc/systemd/system/backlight-auto.service
+        if confirm "Reload systemd and enable the backlight service for future boots?" "N"; then
+            sudo systemctl daemon-reload
+            sudo systemctl enable backlight-auto.service
+        fi
+    fi
+    if confirm "Replace /etc/default/grub with the ThinkPad configuration?" "N"; then
+        copy_system_file grub /etc/default/grub
+        if confirm "Regenerate /boot/grub/grub.cfg now?" "N"; then
+            sudo grub-mkconfig -o /boot/grub/grub.cfg
+        fi
+    fi
+    if confirm "Replace PAM login, SDDM and system-auth files (can affect sign-in)?" "N"; then
+        for pam_file in login sddm sddm-greeter system-auth system-local-login; do
+            if [ ! -f "$THINKPAD_DIR/$pam_file" ]; then
+                printf 'Missing PAM source: %s\n' "$THINKPAD_DIR/$pam_file" >&2
+                exit 1
+            fi
+        done
+        for pam_file in login sddm sddm-greeter system-auth system-local-login; do
+            copy_system_file "$pam_file" "/etc/pam.d/$pam_file"
+        done
+    fi
+    if confirm "Install journald configuration?" "N"; then
+        copy_system_file journald.conf /etc/systemd/journald.conf
+    fi
+    if confirm "Install logind configuration?" "N"; then
+        copy_system_file logind.conf /etc/systemd/logind.conf
+    fi
+    if confirm "Install makepkg configuration?" "N"; then
+        copy_system_file makepkg.conf /etc/makepkg.conf
+    fi
+    if confirm "Install Timeshift autosnap configuration?" "N"; then
+        copy_system_file timeshift-autosnap.conf /etc/timeshift-autosnap.conf
+    fi
+    if confirm "Install TLP configuration?" "N"; then
+        copy_system_file tlp.conf /etc/tlp.conf
+        if confirm "Enable and start TLP now?" "N"; then
+            sudo systemctl enable --now tlp.service
+        fi
+    fi
+    if confirm "Install zram-generator configuration?" "N"; then
+        copy_system_file zram-generator.conf /etc/systemd/zram-generator.conf
+    fi
+    exit 0
+fi
+
 # ----------------------------------------------------
 # Step 1: Detect / Install AUR Helper
 # ----------------------------------------------------
-echo -e "${BLUE}${BOLD}[Step 1/5] Detecting AUR Helper...${NC}"
+echo -e "${BLUE}${BOLD}[Step 1/4] Detecting AUR Helper...${NC}"
 AUR_HELPER=""
 
 if command -v paru &> /dev/null; then
@@ -94,7 +205,7 @@ elif command -v yay &> /dev/null; then
     echo -e "${GREEN}✓ Found 'yay' as AUR helper.${NC}"
 else
     echo -e "${YELLOW}! No AUR helper (paru/yay) detected in PATH.${NC}"
-    if confirm "Would you like to download and install 'paru'?" "Y"; then
+    if confirm "Would you like to download and install 'paru'?" "N"; then
         echo -e "${CYAN}Installing dependencies for building paru...${NC}"
         sudo pacman -S --needed --noconfirm base-devel git
         
@@ -117,11 +228,11 @@ echo
 # ----------------------------------------------------
 # Step 2: Install Official Packages
 # ----------------------------------------------------
-echo -e "${BLUE}${BOLD}[Step 2/5] Official Packages Installation...${NC}"
+echo -e "${BLUE}${BOLD}[Step 2/4] Official Packages Installation...${NC}"
 
 if [ -f "$PKG_OFFICIAL" ]; then
     echo -e "Found official packages list at: ${CYAN}$PKG_OFFICIAL${NC}"
-    if confirm "Install official packages from the list?" "Y"; then
+    if confirm "Install official packages from the list?" "N"; then
         echo -e "${CYAN}Running pacman to install official packages...${NC}"
         sudo pacman -S --needed - < "$PKG_OFFICIAL"
         echo -e "${GREEN}✓ Official packages installed successfully.${NC}"
@@ -136,12 +247,12 @@ echo
 # ----------------------------------------------------
 # Step 3: Install AUR Packages
 # ----------------------------------------------------
-echo -e "${BLUE}${BOLD}[Step 3/5] AUR Packages Installation...${NC}"
+echo -e "${BLUE}${BOLD}[Step 3/4] AUR Packages Installation...${NC}"
 
 if [ -f "$PKG_AUR" ]; then
     echo -e "Found AUR packages list at: ${CYAN}$PKG_AUR${NC}"
     if [ -n "$AUR_HELPER" ]; then
-        if confirm "Install AUR packages from the list?" "Y"; then
+        if confirm "Install AUR packages from the list?" "N"; then
             echo -e "${CYAN}Running $AUR_HELPER to install AUR packages...${NC}"
             $AUR_HELPER -S --needed - < "$PKG_AUR"
             echo -e "${GREEN}✓ AUR packages installed successfully.${NC}"
@@ -157,124 +268,9 @@ fi
 echo
 
 # ----------------------------------------------------
-# Step 4: System Configurations (Sudo/Laptop configs)
+# Step 4: Make repo paths portable
 # ----------------------------------------------------
-echo -e "${BLUE}${BOLD}[Step 4/5] Laptop / Thinkpad Specific Configurations...${NC}"
-
-# Function to back up and copy system files safely
-copy_system_file() {
-    local src="$1"
-    local dest="$2"
-    
-    if [ -f "$src" ]; then
-        # Ensure destination directory exists
-        local dest_dir
-        dest_dir=$(dirname "$dest")
-        if [ ! -d "$dest_dir" ]; then
-            echo -e "Creating directory ${CYAN}$dest_dir${NC}..."
-            sudo mkdir -p "$dest_dir"
-        fi
-        
-        # Backup if destination exists and is different
-        if [ -f "$dest" ]; then
-            if ! cmp -s "$src" "$dest"; then
-                echo -e "Backing up existing ${YELLOW}$dest${NC} to ${YELLOW}${dest}.bak${NC}..."
-                sudo cp "$dest" "${dest}.bak"
-            fi
-        fi
-        
-        echo -e "Copying ${GREEN}$src${NC} to ${GREEN}$dest${NC}..."
-        sudo cp "$src" "$dest"
-    else
-        echo -e "${RED}! Source file $src not found. Skipping.${NC}"
-    fi
-}
-
-if [ -d "$THINKPAD_DIR" ]; then
-    echo -e "Thinkpad/laptop configurations found at: ${CYAN}$THINKPAD_DIR${NC}"
-    if confirm "Would you like to copy system configurations under root (requires sudo)?" "N"; then
-        
-        # Copy Network Manager MAC randomization rule
-        copy_system_file "$THINKPAD_DIR/00-macrandomize.conf" "/etc/NetworkManager/conf.d/00-macrandomize.conf"
-        
-        # Copy Backlight rules and script
-        copy_system_file "$THINKPAD_DIR/99-backlight-automation.rules" "/etc/udev/rules.d/99-backlight-automation.rules"
-        copy_system_file "$THINKPAD_DIR/backlight_auto.sh" "/usr/local/bin/backlight_auto.sh"
-        copy_system_file "$THINKPAD_DIR/backlight-auto.service" "/etc/systemd/system/backlight-auto.service"
-        sudo chmod +x "/usr/local/bin/backlight_auto.sh"
-        
-        # Copy GRUB config
-        copy_system_file "$THINKPAD_DIR/grub" "/etc/default/grub"
-        
-        # Copy journald config
-        copy_system_file "$THINKPAD_DIR/journald.conf" "/etc/systemd/journald.conf"
-        
-        # Copy PAM configurations (login, sddm, gtklock, fingerprint auth)
-        copy_system_file "$THINKPAD_DIR/login" "/etc/pam.d/login"
-        copy_system_file "$THINKPAD_DIR/sddm" "/etc/pam.d/sddm"
-        copy_system_file "$THINKPAD_DIR/sddm-greeter" "/etc/pam.d/sddm-greeter"
-        copy_system_file "$THINKPAD_DIR/system-auth" "/etc/pam.d/system-auth"
-        copy_system_file "$THINKPAD_DIR/system-local-login" "/etc/pam.d/system-local-login"
-        
-        # Copy systemd logind config
-        copy_system_file "$THINKPAD_DIR/logind.conf" "/etc/systemd/logind.conf"
-        
-        # Copy makepkg config
-        copy_system_file "$THINKPAD_DIR/makepkg.conf" "/etc/makepkg.conf"
-        
-
-        # Copy timeshift-autosnap config
-        copy_system_file "$THINKPAD_DIR/timeshift-autosnap.conf" "/etc/timeshift-autosnap.conf"
-        
-        # Copy TLP config
-        copy_system_file "$THINKPAD_DIR/tlp.conf" "/etc/tlp.conf"
-        
-        # Copy zram-generator config
-        copy_system_file "$THINKPAD_DIR/zram-generator.conf" "/etc/systemd/zram-generator.conf"
-        
-        echo -e "${GREEN}✓ System configuration files copied.${NC}"
-        
-        # Reloading udev rules
-        echo -e "${CYAN}Reloading udev rules...${NC}"
-        sudo udevadm control --reload-rules && sudo udevadm trigger || true
-        
-        # Reloading systemd config
-        echo -e "${CYAN}Reloading systemd manager configuration...${NC}"
-        sudo systemctl daemon-reload || true
-        sudo systemctl enable backlight-auto.service || true
-        
-        # Ask to regenerate GRUB
-        echo
-        if confirm "GRUB configuration has been copied. Regenerate grub.cfg now?" "Y"; then
-            echo -e "${CYAN}Running grub-mkconfig...${NC}"
-            sudo grub-mkconfig -o /boot/grub/grub.cfg
-        fi
-        
-        # Ask to enable services
-        echo
-        if confirm "Would you like to enable/restart systemd services (NetworkManager, tlp)?" "Y"; then
-            echo -e "${CYAN}Enabling and starting systemd services...${NC}"
-            sudo systemctl restart NetworkManager || true
-            
-            # Enable TLP
-            if systemctl list-unit-files | grep -q tlp.service; then
-                sudo systemctl enable --now tlp.service || true
-            fi
-
-            echo -e "${GREEN}✓ Services configured.${NC}"
-        fi
-    else
-        echo -e "${YELLOW}Skipped system configurations copying.${NC}"
-    fi
-else
-    echo -e "${RED}! Laptop configurations directory not found at $THINKPAD_DIR. Skipping.${NC}"
-fi
-echo
-
-# ----------------------------------------------------
-# Step 5: Make repo paths portable
-# ----------------------------------------------------
-echo -e "${BLUE}${BOLD}[Step 5/5] Portable Paths...${NC}"
+echo -e "${BLUE}${BOLD}[Step 4/4] Portable Paths...${NC}"
 
 if [ "$HOME" != "/home/mura" ]; then
     for rel in \
