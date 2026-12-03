@@ -51,6 +51,7 @@ yadm bootstrap     # re-run any time
 Already have a checkout? Because `.config/quickshell/settings.json` is now untracked local state, run `yadm rm --cached .config/quickshell/settings.json` (or move the file aside) before `yadm pull`; otherwise the pull can abort on local changes.
 
 `bootstrap` offers to install an AUR helper and packages, adjusts paths for your home directory, and offers a user-level Material 3 theme build. It does not install ThinkPad system files.
+If you opt into the theme build and it fails, bootstrap exits nonzero. Earlier steps are not rolled back.
 
 On the intended ThinkPad, run `bash ~/.config/yadm/bootstrap --thinkpad-system` to opt into individual system changes. Each prompt defaults to No; copying GRUB settings does not regenerate the bootloader unless separately approved. Changed system files are backed up as `.bak`, with older backups kept.
 

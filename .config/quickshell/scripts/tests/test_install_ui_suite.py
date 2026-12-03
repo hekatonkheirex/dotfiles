@@ -10,6 +10,20 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT_PATH = REPO_ROOT / "scripts" / "install-ui-suite.sh"
+REGENERATOR = REPO_ROOT.parents[1] / ".local/bin/generate-all-themes.sh"
+
+
+def configure_regeneration(home: Path, projects_dir: Path, environment: dict) -> None:
+    scripts = home / ".config/quickshell/scripts"
+    scripts.mkdir(parents=True)
+    for name in ("theme-sources.sh", "theme-sync-lock.sh"):
+        shutil.copyfile(SCRIPT_PATH.parent / name, scripts / name)
+    environment.update(
+        HOME=str(home),
+        UI_THEME_PROJECTS_DIR=str(projects_dir),
+        XDG_RUNTIME_DIR=str(home / "runtime"),
+        QS_THEME_SYNC_LOCK_HELD="0",
+    )
 
 PINNED_SHAS = (
     "b60b828c9b6d746bc467c5859e959d0d4116cb53",
@@ -109,12 +123,58 @@ def test_rejects_existing_checkout_before_build(tmp_path: Path, state: str) -> N
     )
     git_shim.chmod(0o755)
     environment["PATH"] = f"{bin_dir}{os.pathsep}{environment['PATH']}"
-    result = subprocess.run(
+    configure_regeneration(tmp_path / "home", projects_dir, environment)
+    for command in (
         ["bash", str(SCRIPT_PATH), "--projects-dir", str(projects_dir)],
-        env=environment, capture_output=True, text=True, timeout=10,
-    )
-    assert result.returncode == 1, result.stderr
-    assert ("expected pinned commit" if state == "wrong-head" else "has local changes") in result.stderr
-    assert "==> Material 3" not in result.stdout
+        ["bash", str(REGENERATOR)],
+    ):
+        result = subprocess.run(command, env=environment, capture_output=True, text=True, timeout=10)
+        assert result.returncode == 1, result.stderr
+        assert ("expected pinned commit" if state == "wrong-head" else "has local changes") in result.stderr
+        assert str(checkout) in result.stderr
+        assert "==> Material 3" not in result.stdout
+        assert "Regenerating all" not in result.stdout
     assert git("rev-parse", "HEAD") == head
     assert git("status", "--porcelain=v1") == changes
+
+
+def test_regeneration_uses_custom_source_directory(tmp_path: Path) -> None:
+    home = tmp_path / "home"
+    projects_dir = tmp_path / "custom projects"
+    env = dict(os.environ)
+    configure_regeneration(home, projects_dir, env)
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    env["PATH"] = f"{bin_dir}{os.pathsep}{env['PATH']}"
+    repos = ["shared", "theme", "icons", "kvantum"]
+    for repo in repos:
+        checkout = projects_dir / f"material3-expressive-{repo}"
+        (checkout / ".git").mkdir(parents=True)
+        if repo != "shared":
+            (checkout / "generate.py").write_text(
+                "from pathlib import Path\nPath('generated').write_text(Path.cwd().name)\n"
+            )
+    git_shim = bin_dir / "git"
+    pins = "\n".join(
+        f"  */material3-expressive-{repo}) echo {sha} ;;"
+        for repo, sha in zip(repos, PINNED_SHAS)
+    )
+    git_shim.write_text(
+        "#!/bin/bash\n"
+        "[[ \"$4\" == status ]] && exit 0\n"
+        "[[ \"$3\" == rev-parse ]] || exit 99\n"
+        f"case \"$2\" in\n{pins}\n  *) exit 99 ;;\nesac\n"
+    )
+    git_shim.chmod(0o755)
+    notifier = bin_dir / "notify-send"
+    notifier.write_text("#!/bin/bash\nexit 0\n")
+    notifier.chmod(0o755)
+
+    result = subprocess.run(
+        ["bash", str(REGENERATOR)], env=env, capture_output=True, text=True, timeout=10
+    )
+    assert result.returncode == 0, result.stderr
+    for repo in repos[1:]:
+        name = f"material3-expressive-{repo}"
+        assert (projects_dir / name / "generated").read_text() == name
+    assert not (home / "Projects").exists()

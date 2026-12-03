@@ -295,11 +295,16 @@ echo
 # no sudo; the default is No so bootstrap stays offline unless asked.
 if confirm "Build the Material 3 theme companions now (network, user level)?" "N"; then
     ui_suite="$REPO_ROOT/.config/quickshell/scripts/install-ui-suite.sh"
-    if [ -x "$ui_suite" ]; then
-        "$ui_suite" || echo -e "${RED}! Theme build failed; run $ui_suite manually.${NC}"
-    else
-        echo -e "${RED}! Theme installer not found at $ui_suite.${NC}"
+    if [ ! -x "$ui_suite" ]; then
+        printf 'Earlier bootstrap steps are complete, but the theme installer is missing or not executable: %s\n' "$ui_suite" >&2
+        exit 1
     fi
+    "$ui_suite" || {
+        theme_status=$?
+        printf 'Earlier bootstrap steps are complete, but the theme build failed (exit %s). Retry with %s\n' \
+            "$theme_status" "$ui_suite" >&2
+        exit "$theme_status"
+    }
 fi
 echo
 

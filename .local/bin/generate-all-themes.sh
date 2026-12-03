@@ -2,14 +2,10 @@
 set -euo pipefail
 
 source "$HOME/.config/quickshell/scripts/theme-sync-lock.sh"
+source "$HOME/.config/quickshell/scripts/theme-sources.sh"
 
-# Installed outputs cannot be rebuilt without their source checkouts.
-for project in material3-expressive-shared material3-expressive-icons material3-expressive-kvantum material3-expressive-theme; do
-  if [[ ! -d "$HOME/Projects/$project" ]]; then
-    printf 'Missing theme source: %s\nRestore with: %s\n' \
-      "$HOME/Projects/$project" "$HOME/.config/quickshell/scripts/install-ui-suite.sh" >&2
-    exit 1
-  fi
+for source_pin in "${theme_source_pins[@]}"; do
+  theme_check_checkout "$theme_projects_dir/${source_pin%%:*}" "${source_pin#*:}"
 done
 
 echo "Regenerating all Material 3 Expressive themes from current matugen palette..."
@@ -19,11 +15,11 @@ notify-send -a "Theme Generator" "Initializing theme reloading..." "Regenerating
 # Run the 2 simple generators in parallel, then the theme generator separately
 # (theme needs sassc/glib which may re-exec in nix-shell)
 (
-  cd ~/Projects/material3-expressive-icons && python3 generate.py
+  cd -- "$theme_projects_dir/material3-expressive-icons" && python3 generate.py
 ) &
 icons_pid=$!
 (
-  cd ~/Projects/material3-expressive-kvantum && python3 generate.py
+  cd -- "$theme_projects_dir/material3-expressive-kvantum" && python3 generate.py
 ) &
 kvantum_pid=$!
 generation_failed=0
@@ -35,7 +31,7 @@ if (( generation_failed )); then
 fi
 
 echo "Running theme generator (may take a while)..."
-cd ~/Projects/material3-expressive-theme && python3 generate.py
+cd -- "$theme_projects_dir/material3-expressive-theme" && python3 generate.py
 
 notify-send -a "Theme Generator" "Finished theme regeneration." "All theme outputs regenerated"
 

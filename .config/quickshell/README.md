@@ -96,9 +96,9 @@ Niri binds call `scripts/launcher`, `quickmenu`, `settings`, `lock` and `emit-tr
 
 `apply-wallpaper.sh` sets the wallpaper (awww), then `sync-active-palette.sh` renders the Matugen cache and runs `~/.local/bin/generate-all-themes.sh` and `sync-theme-mode.sh` for GTK, Qt, Kvantum, kitty, btop and niri. Fixed palettes (Elenapan, Catppuccin, Gruvbox, TokyoNight, Nord, Dracula, Rosé Pine, Everforest, Kanagawa, Solarized, Vapourwave, Synthwave, Monokai, Oxocarbon, Claude) are exported through the same path. `sync-theme-mode-locked.sh` serializes concurrent syncs through `theme-sync-lock.sh`. The Settings Appearance tab starts the sync through `Colors.runPaletteSync()`, so the run survives closing the sidebar. `generate-all-themes.sh` rebuilds icons, Kvantum and GTK/Qt only.
 
-Regeneration requires the four `~/Projects/material3-expressive-{shared,theme,icons,kvantum}` source checkouts, even when their generated themes are already installed. Restore missing sources and rebuild user-session companions with `scripts/install-ui-suite.sh`. `generate-all-themes.sh` checks these sources and reports a failed icon or Kvantum build instead of announcing success.
+Regeneration requires the four `material3-expressive-{shared,theme,icons,kvantum}` source checkouts, even when their generated themes are already installed. Both the installer and regeneration use `UI_THEME_PROJECTS_DIR`, defaulting to `~/Projects`. Set it in the session environment if Quickshell should use a different directory for wallpaper-triggered rebuilds.
 
-`install-ui-suite.sh` and `verify-ui-suite.sh` install and check the external Material 3 companions at user level. The installer stops before generation if an existing checkout is dirty or at the wrong commit. It leaves that checkout untouched; use `--projects-dir` with a separate directory if you want to keep your local work where it is.
+`install-ui-suite.sh` and `verify-ui-suite.sh` install and check the external Material 3 companions at user level. Both installation and regeneration stop before running generators if any checkout is dirty or at the wrong commit, without modifying it. The installer's `--projects-dir` option overrides the directory for that invocation only.
 
 ## Checks
 

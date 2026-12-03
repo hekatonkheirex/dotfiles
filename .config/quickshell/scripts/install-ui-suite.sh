@@ -2,7 +2,7 @@
 set -euo pipefail
 
 script_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-projects_dir=${UI_THEME_PROJECTS_DIR:-$HOME/Projects}
+source "$script_dir/theme-sources.sh"
 github_owner=${UI_THEME_GITHUB_OWNER:-hekatonkheirex}
 dry_run=0
 
@@ -15,7 +15,7 @@ their generated theme sources in yadm. Existing checkouts are reused only when
 clean and at the pinned commit.
 
 Options:
-  --projects-dir PATH  Theme checkout directory (default: ~/Projects)
+  --projects-dir PATH  Theme checkout directory (default: $UI_THEME_PROJECTS_DIR or ~/Projects)
   --github-owner NAME  GitHub owner (default: hekatonkheirex)
   --dry-run            Print clones and commands without changing the system
 EOF
@@ -25,7 +25,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --projects-dir)
       [[ -n ${2:-} ]] || { printf '%s\n' 'Missing value for --projects-dir.' >&2; exit 2; }
-      projects_dir=$2
+      theme_projects_dir=$2
       shift 2
       ;;
     --github-owner)
@@ -58,44 +58,12 @@ die() {
   exit 1
 }
 
-# Companion repositories are pinned to the commits in pinned_commit. A shallow
-# fetch of the exact commit keeps generated themes reproducible while generate.py
-# still runs from the checkout.
-pinned_commit() {
-  case "$1" in
-    material3-expressive-shared) printf '%s' 'b60b828c9b6d746bc467c5859e959d0d4116cb53' ;;
-    material3-expressive-theme) printf '%s' '60e0ca248eaf5b965ec45d37976be52d3f22b5cf' ;;
-    material3-expressive-icons) printf '%s' 'c9254e63f8f7d230fde2489c5ad641301ad7ecd6' ;;
-    material3-expressive-kvantum) printf '%s' '56464c507192ab9de17d0a4075bb7f21dcfaa1af' ;;
-    *) return 1 ;;
-  esac
-}
-
 clone_repo() {
-  local name=$1
-  local destination="$projects_dir/$name"
-  local pin
-  if ! pin=$(pinned_commit "$name"); then
-    die "no pinned commit configured for $name"
-  fi
+  local name=$1 pin=$2
+  local destination="$theme_projects_dir/$name"
 
   if [[ -e "$destination" || -L "$destination" ]]; then
-    [[ -d "$destination/.git" || -f "$destination/.git" ]] ||
-      die "$destination exists but is not a Git checkout"
-    if (( dry_run )); then
-      printf '[dry-run] require a clean checkout at %s in %s\n' "$pin" "$destination"
-      return
-    fi
-    local head changes
-    head=$(git -C "$destination" rev-parse --verify HEAD) ||
-      die "could not resolve HEAD in $destination"
-    [[ "$head" == "$pin" ]] ||
-      die "$destination is at $head, expected pinned commit $pin. Checkout left untouched."
-    changes=$(git --no-optional-locks -C "$destination" status --porcelain=v1 --untracked-files=all --ignore-submodules=none) ||
-      die "could not check working tree in $destination"
-    [[ -z "$changes" ]] ||
-      die "$destination has local changes. Commit or move them before retrying. Checkout left untouched."
-    printf 'Using clean checkout at pinned commit: %s\n' "$destination"
+    theme_check_checkout "$destination" "$pin" "$dry_run"
     return
   fi
   if (( dry_run )); then
@@ -104,16 +72,16 @@ clone_repo() {
     return
   fi
 
-  mkdir -p "$projects_dir" "$destination"
+  mkdir -p -- "$theme_projects_dir"
+  mkdir -- "$destination"
   git init -q "$destination"
   git -C "$destination" remote add origin "$(repo_url "$name")"
   if ! git -C "$destination" fetch --depth 1 origin "$pin"; then
-    if [[ -n "$projects_dir" && "$destination" == "$projects_dir/$name" && -d "$destination" ]]; then
-      rm -rf -- "$destination"
-    fi
+    rm -rf -- "$destination"
     die "could not fetch $name at $pin from $(repo_url "$name")"
   fi
   git -C "$destination" checkout -q FETCH_HEAD
+  theme_check_checkout "$destination" "$pin"
 }
 
 run_step() {
@@ -137,21 +105,14 @@ if (( ! dry_run )); then
   command -v python3 >/dev/null 2>&1 || die 'python3 is required'
 fi
 
-repos=(
-  material3-expressive-shared
-  material3-expressive-theme
-  material3-expressive-icons
-  material3-expressive-kvantum
-)
-
-for repo in "${repos[@]}"; do
-  clone_repo "$repo"
+for source_pin in "${theme_source_pins[@]}"; do
+  clone_repo "${source_pin%%:*}" "${source_pin#*:}"
 done
 
 # Build the shared engine's palette-driven GTK, icon and Qt outputs.
-run_step 'Material 3 GTK theme' "$projects_dir/material3-expressive-theme" python3 generate.py
-run_step 'Material 3 icon themes' "$projects_dir/material3-expressive-icons" python3 generate.py
-run_step 'Material 3 Kvantum themes' "$projects_dir/material3-expressive-kvantum" python3 generate.py
+run_step 'Material 3 GTK theme' "$theme_projects_dir/material3-expressive-theme" python3 generate.py
+run_step 'Material 3 icon themes' "$theme_projects_dir/material3-expressive-icons" python3 generate.py
+run_step 'Material 3 Kvantum themes' "$theme_projects_dir/material3-expressive-kvantum" python3 generate.py
 
 
 sync_script="$script_dir/sync-theme-mode-locked.sh"
@@ -171,4 +132,4 @@ else
   run_step 'UI suite verification' "$script_dir" bash "$script_dir/verify-ui-suite.sh"
 fi
 
-printf '\nUI suite installation completed. Theme sources remain in %s and are not stored in yadm.\n' "$projects_dir"
+printf '\nUI suite installation completed. Theme sources remain in %s and are not stored in yadm.\n' "$theme_projects_dir"
