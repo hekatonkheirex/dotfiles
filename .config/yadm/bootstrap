@@ -278,8 +278,7 @@ if [ "$HOME" != "/home/mura" ]; then
         ".config/qt6ct/qt6ct.conf" \
         ".config/btop/btop.conf" \
         ".config/nvim/lua/config/options.lua" \
-        ".config/gtk-3.0/bookmarks" \
-        ".local/bin/wall"; do
+        ".config/gtk-3.0/bookmarks"; do
         file="$REPO_ROOT/$rel"
         if [ -f "$file" ] && grep -q '/home/mura' "$file"; then
             sed -i "s|/home/mura|$HOME|g" "$file"
