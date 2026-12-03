@@ -89,7 +89,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             text: String(root.tasks)
             color: Colors.fgSurface
-            font.family: Config.fontFamily
+            font.family: BottomBarFonts.textFamily
             font.pixelSize: Config.dp(14)
             font.weight: Font.Bold
           }
@@ -97,7 +97,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.tasks === 1 ? "event" : "events"
             color: Colors.fgSurfaceVariant
-            font.family: Config.fontFamily
+            font.family: BottomBarFonts.textFamily
             font.pixelSize: Config.dp(7)
           }
         }
@@ -111,7 +111,7 @@ Item {
           anchors.horizontalCenter: parent.horizontalCenter
           text: Qt.formatDate(root.shownMonth, "MMMM")
           color: Colors.fgSurface
-          font.family: Config.fontFamily
+          font.family: BottomBarFonts.textFamily
           font.pixelSize: Config.dp(14)
           font.weight: Font.Bold
         }
@@ -119,7 +119,7 @@ Item {
           anchors.horizontalCenter: parent.horizontalCenter
           text: Qt.formatDate(root.shownMonth, "yyyy")
           color: Colors.fgSurfaceVariant
-          font.family: Config.fontFamily
+          font.family: BottomBarFonts.textFamily
           font.pixelSize: Config.dp(11)
         }
       }
@@ -137,7 +137,7 @@ Item {
           horizontalAlignment: Text.AlignHCenter
           text: modelData
           color: index === root.todayColumn ? Colors.elenaAccent(1) : Colors.fgSurfaceVariant
-          font.family: Config.fontFamily
+          font.family: BottomBarFonts.textFamily
           font.pixelSize: Config.dp(10)
           font.weight: Font.Bold
         }
@@ -206,7 +206,7 @@ Item {
             color: parent.isToday ? Colors.surface
               : (parent.cell.other ? Colors.outline
               : (root.weekendColumns.indexOf(parent.index % 7) >= 0 ? Colors.elenaAccent(2) : Colors.fgSurface))
-            font.family: Config.fontFamily
+            font.family: BottomBarFonts.textFamily
             font.pixelSize: Config.dp(10)
             font.weight: parent.isToday ? Font.Bold : Font.Normal
           }
@@ -239,7 +239,7 @@ Item {
               objectName: "eventTime" + parent.index
               text: parent.modelData.allDay ? "all day" : parent.modelData.start
               color: parent.modelData.color ? parent.modelData.color : Colors.elenaAccent(1)
-              font.family: Config.fontFamily
+              font.family: BottomBarFonts.textFamily
               font.pixelSize: Config.dp(10)
               font.weight: Font.Bold
             }

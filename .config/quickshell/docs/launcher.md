@@ -9,6 +9,7 @@
 | plain text | one ranked list: calculator, quicklink query, apps, commands, windows, snippets, quicklinks. Fuzzy on names, word-start and prefix first. |
 | `2+2*7`, `20% of 150`, `100 + 10%`, `sqrt(16)`, `5 km to mi`, `100 f to c` | calculator row on top. Enter copies the result. |
 | `gh quickshell` | quicklink: first word is the keyword, the rest fills `{query}`. |
+| `g query`, `brave query`, `ddg query` | search Google, Brave Search, or DuckDuckGo directly. |
 | `ff` | alias (from `launcher.json`) always sorts first. |
 | `:rocket` | emoji (1352 single code point emoji). Enter copies. |
 | `>` | system actions (power, lock, theme, screenshots). Unchanged. |
@@ -16,7 +17,7 @@
 | `@` | wallpaper filmstrip. Unchanged. |
 | nothing | apps and commands, most used first. |
 
-Fewer than 3 results and no calculation: fallback rows appear ("Search Google for ..."). Mark any quicklink `"fallback": true` to add it.
+Fewer than 3 results and no calculation: fallback rows appear in order: Brave Search (selected by default), DuckDuckGo, then Google. Mark any quicklink `"fallback": true` to add it.
 
 ## Keys
 
@@ -38,7 +39,7 @@ Window rows come from `niri msg -j windows`, read each time the launcher opens. 
 Optional, at `~/.config/quickshell/launcher.json`. Copy `launcher.example.json`. Edits apply live, no restart. A malformed file is ignored, never fatal.
 
 - `aliases`: `{ "ff": "Firefox" }`. Alias to app name (case-insensitive).
-- `quicklinks`: `{ name, url, keyword?, fallback? }`. `url` must be `http`, `https` or `mailto`; anything else (`javascript:`, `file:`, `data:`) is dropped. `{query}` and `{clipboard}` are URL-encoded. A keyword equal to a built-in (`g`, `ddg`, `gh`, `yt`, `w`, `aw`) replaces it and keeps its fallback flag.
+- `quicklinks`: `{ name, url, keyword?, fallback? }`. `url` must be `http`, `https` or `mailto`; anything else (`javascript:`, `file:`, `data:`) is dropped. `{query}` and `{clipboard}` are URL-encoded. A keyword equal to a built-in (`g`, `brave`, `ddg`, `gh`, `yt`, `w`, `aw`) replaces it and keeps its fallback flag.
 - `snippets`: `{ name, text, keyword? }`. Placeholders: `{date}`, `{time}`, `{datetime}`, `{day}`, `{clipboard}`, `{uuid}`, `{cursor}` (dropped). Expansion is single pass.
 
 The clipboard is read only when a snippet or quicklink contains `{clipboard}`.

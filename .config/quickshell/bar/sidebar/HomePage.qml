@@ -102,7 +102,7 @@ Item {
               anchors.horizontalCenter: parent.horizontalCenter
               text: modelData.letter
               color: Colors.elenaAccent([1, 3, 2, 6, 4, 5, 1][index])
-              font.family: Config.fontFamily
+              font.family: BottomBarFonts.textFamily
               font.pixelSize: Config.dp(11)
               font.weight: Font.Bold
             }
@@ -110,7 +110,7 @@ Item {
               anchors.horizontalCenter: parent.horizontalCenter
               text: modelData.number
               color: modelData.today ? Colors.fgSurface : Colors.outline
-              font.family: Config.fontFamily
+              font.family: BottomBarFonts.textFamily
               font.pixelSize: Config.dp(10)
             }
           }

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Usage: build-animations.py [open-shader] [close-shader]  (folder names in animations/; '-' = keep stock curve)
+"""Usage: build-animations.py [open-shader] [close-shader]  (folder names in animations/; '-' = fast stock transition)
 Renders animations/base.kdl -> animations.kdl, inlining the GLSL (niri has no shader file paths)."""
 import sys, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
-STOCK = {"open": 'window-open {\n        duration-ms 400\n        curve "cubic-bezier" 0.05 0.7 0.1 1.0\n    }',
-         "close": 'window-close {\n        duration-ms 200\n        curve "cubic-bezier" 0.3 0.0 0.8 0.15\n    }'}
+STOCK = {"open": 'window-open {\n        duration-ms 120\n        curve "ease-out-quad"\n    }',
+         "close": 'window-close {\n        duration-ms 90\n        curve "ease-out-quad"\n    }'}
 
 def block(kind, name):
     if name == "-":

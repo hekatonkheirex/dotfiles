@@ -6,8 +6,9 @@
 var SCHEMES = /^(https?|mailto):/i
 
 var DEFAULTS = [
+  { name: "Brave Search", keyword: "brave", url: "https://search.brave.com/search?q={query}", fallback: true },
+  { name: "DuckDuckGo", keyword: "ddg", url: "https://duckduckgo.com/?q={query}", fallback: true },
   { name: "Google", keyword: "g", url: "https://www.google.com/search?q={query}", fallback: true },
-  { name: "DuckDuckGo", keyword: "ddg", url: "https://duckduckgo.com/?q={query}" },
   { name: "GitHub", keyword: "gh", url: "https://github.com/search?q={query}" },
   { name: "YouTube", keyword: "yt", url: "https://www.youtube.com/results?search_query={query}" },
   { name: "Wikipedia", keyword: "w", url: "https://en.wikipedia.org/w/index.php?search={query}" },

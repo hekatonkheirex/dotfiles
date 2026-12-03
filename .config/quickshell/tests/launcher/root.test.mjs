@@ -67,7 +67,11 @@ assert.equal(search("quickshell docs").find(i => i.kind === "window").payload.wi
 assert.ok(search("half width").some(i => i.id === "win-w50"))
 // the launcher's own typed text never matches random window layout rows
 assert.equal(search("zzzzqq").every(i => i.tag === "Fallback"), true, "nothing matches: only fallbacks remain")
-assert.equal(search("zzzzqq")[0].name, "Search Google for “zzzzqq”")
+assert.deepEqual(search("zzzzqq").map(i => i.name), [
+  "Search Brave Search for “zzzzqq”",
+  "Search DuckDuckGo for “zzzzqq”",
+  "Search Google for “zzzzqq”",
+])
 // fallback appears when results are thin, not when they are plentiful
 assert.equal(search("firefox").some(i => i.tag === "Fallback"), true, "one hit is thin")
 assert.equal(search("e").some(i => i.tag === "Fallback"), false, "many hits, no fallback")

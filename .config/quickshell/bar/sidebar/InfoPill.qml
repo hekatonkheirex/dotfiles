@@ -23,7 +23,7 @@ Rectangle {
       visible: pill.leftText !== ""
       text: pill.leftText
       color: Colors.fgSurface
-      font.family: Config.fontFamily
+      font.family: BottomBarFonts.textFamily
       font.pixelSize: Math.round(9.5 * 4 / 3 * Config.elenaScale)
       font.weight: Font.Bold
     }
@@ -41,7 +41,7 @@ Rectangle {
       leftPadding: pill.leftText === "" ? Config.dp(6) : 0
       text: pill.rightText
       color: Colors.fgSurfaceVariant
-      font.family: Config.fontFamily
+      font.family: BottomBarFonts.textFamily
       font.pixelSize: Math.round(9.5 * 4 / 3 * Config.elenaScale)
     }
   }

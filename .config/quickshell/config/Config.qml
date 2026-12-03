@@ -49,8 +49,8 @@ QtObject {
   // scrollbar, which is intentionally overlaid on the Flickable edge.
   readonly property int settingsScrollbarGutter: spacingMedium
 
-  readonly property string fontFamily: "Roboto Flex"
-  readonly property string monoFontFamily: "Roboto Flex"
+  readonly property string fontFamily: "Geist"
+  readonly property string monoFontFamily: "Geist Mono"
   readonly property string displayFontFamily: fontFamily
   readonly property string iconFont: "Material Symbols Outlined"
   readonly property int iconWeight: 400

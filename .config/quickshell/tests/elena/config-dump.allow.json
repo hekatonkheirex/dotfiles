@@ -33,6 +33,18 @@
     "Colors.liquidGlass"
   ],
   "changed": {
+    "Config.displayFontFamily": [
+      "Roboto Flex",
+      "Geist"
+    ],
+    "Config.fontFamily": [
+      "Roboto Flex",
+      "Geist"
+    ],
+    "Config.monoFontFamily": [
+      "Roboto Flex",
+      "Geist Mono"
+    ],
     "Config.shapeLarge": [
       16,
       20

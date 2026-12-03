@@ -74,7 +74,7 @@ Item {
       opacity: hover.hovered ? 1 : 0
       text: root.valueText
       color: Colors.surface
-      font.family: Config.fontFamily
+      font.family: BottomBarFonts.textFamily
       font.pixelSize: Math.round(11 * 4 / 3 * Config.elenaScale)   // 11pt
     }
   }

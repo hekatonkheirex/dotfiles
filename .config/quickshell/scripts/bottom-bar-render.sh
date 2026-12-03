@@ -38,7 +38,7 @@ errs=$(grep -E "$errpat" "$home/qs.log" | grep -Ev 'Cannot find the mpris|org\.m
 if [ -n "$errs" ]; then echo "FAIL: QML errors"; echo "$errs"; exit 1; fi
 # The pills use Kyok medium when it is installed, else the shell font.
 fam=$(grep -o 'textFamily=.*' "$home/qs.log" | head -1)
-want="textFamily=Kyok medium"; [ -d "$kyok" ] || want="textFamily=Roboto Flex"
+want="textFamily=Kyok medium"; [ -d "$kyok" ] || want="textFamily=Geist"
 [ "$fam" = "$want" ] && echo "ok   pill $fam" || { echo "FAIL: pill font '$fam' (want '$want')"; exit 1; }
 python3 -I - "$home/bar.png" <<'PY'
 import sys

@@ -30,7 +30,7 @@ Flickable {
         leftPadding: Config.dp(6)
         text: scroller.text
         color: scroller.bold ? Colors.fgSurface : Colors.fgSurfaceVariant
-        font.family: Config.fontFamily
+        font.family: BottomBarFonts.textFamily
         font.pixelSize: Math.round(9.5 * 4 / 3 * Config.elenaScale)
         font.weight: scroller.bold ? Font.Bold : Font.Normal
       }

@@ -256,7 +256,7 @@ PanelWindow {
           width: parent.width - readoutText.implicitWidth
           text: root.osdTitle
           color: Colors.fgSurface
-          font.family: Config.fontFamily
+          font.family: BottomBarFonts.textFamily
           font.pixelSize: root.textPx
           elide: Text.ElideRight
         }
@@ -265,7 +265,7 @@ PanelWindow {
           objectName: "osdReadout"
           text: root.readout
           color: root.off ? root.signalColor : Colors.fgSurface
-          font.family: Config.fontFamily
+          font.family: BottomBarFonts.textFamily
           font.pixelSize: root.textPx
         }
       }

@@ -107,7 +107,7 @@ Item {
           anchors.horizontalCenter: parent.horizontalCenter
           text: "No networks found"
           color: Colors.elenaAccent(8)
-          font.family: Config.fontFamily
+          font.family: BottomBarFonts.textFamily
           font.pixelSize: Math.round(12 * 4 / 3 * Config.elenaScale)   // 12pt
         }
       }
@@ -146,7 +146,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: "forget " + NetworkList.shortName(root.forgetFor) + "?"
         color: Colors.fgSurface
-        font.family: Config.fontFamily
+        font.family: BottomBarFonts.textFamily
         font.pixelSize: Math.round(8 * 4 / 3 * Config.elenaScale)
         elide: Text.ElideRight
       }
@@ -171,7 +171,7 @@ Item {
               anchors.centerIn: parent
               text: choice.modelData
               color: Colors.elenaAccent(choice.modelData === "yes" ? 1 : 8)
-              font.family: Config.fontFamily
+              font.family: BottomBarFonts.textFamily
               font.pixelSize: Math.round(10 * 4 / 3 * Config.elenaScale)
               font.weight: Font.Bold
             }

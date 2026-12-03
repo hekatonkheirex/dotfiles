@@ -3,6 +3,7 @@ antigravity-cli
 brave-origin-bin
 claude-code
 google-chrome
+grok-build-bin
 libgnome-keyring
 localsend-bin
 networkmanager-fortisslvpn

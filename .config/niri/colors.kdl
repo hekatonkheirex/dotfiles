@@ -3,15 +3,15 @@ layout {
     
     focus-ring {
         width 2
-        active-color "#006d39"
-        inactive-color "#6b7b6d"
+        active-color "#ffb5a0"
+        inactive-color "#a18c87"
     }
     border {
         off
         width 2
-        active-color "#006d39"
-        inactive-color "#6b7b6d"
-        urgent-color "#006d39"
+        active-color "#ffb5a0"
+        inactive-color "#a18c87"
+        urgent-color "#ffb5a0"
     }
 }
 window-rule {

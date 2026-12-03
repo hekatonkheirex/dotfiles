@@ -37,6 +37,7 @@ fwupd
 fzf
 git
 git-filter-repo
+git-lfs
 github-cli
 glaze
 gnome-epub-thumbnailer
@@ -68,7 +69,9 @@ kvantum
 lazygit
 libid3tag
 libva-intel-driver
+linux
 linux-firmware
+linux-headers
 linux-zen
 linux-zen-headers
 matugen

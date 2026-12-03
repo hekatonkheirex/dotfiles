@@ -90,7 +90,7 @@ Item {
         anchors.rightMargin: cover.ringRadius + Config.dp(10)
         text: MediaMath.timeText(root.positionSec)
         color: Colors.fgSurfaceVariant
-        font.family: Config.fontFamily
+        font.family: BottomBarFonts.textFamily
         font.pixelSize: Config.dp(9)
       }
       Text {
@@ -100,7 +100,7 @@ Item {
         anchors.leftMargin: cover.ringRadius + Config.dp(10)
         text: MediaMath.timeText(root.lengthSec)
         color: Colors.fgSurfaceVariant
-        font.family: Config.fontFamily
+        font.family: BottomBarFonts.textFamily
         font.pixelSize: Config.dp(9)
       }
 

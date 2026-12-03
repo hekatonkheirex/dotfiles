@@ -29,7 +29,7 @@ Rectangle {
     anchors.verticalCenter: parent.verticalCenter
     text: NetworkList.shortName(root.name) + " >"
     color: Colors.elenaAccent(4)
-    font.family: Config.fontFamily
+    font.family: BottomBarFonts.textFamily
     font.pixelSize: Math.round(8 * 4 / 3 * Config.elenaScale)
   }
 

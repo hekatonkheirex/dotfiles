@@ -13,9 +13,8 @@ QtObject {
   readonly property string family: "ElenaIcons1"
   readonly property var families: ["ElenaIcons1", "ElenaIcons2", "ElenaIcons3"]
   readonly property string materialFamily: Config.iconFont
-  // Her text font for the value pills (clock, date). The file names the
-  // family "Kyok medium" (lowercase m), so match without case; fall back to
-  // the shell font when it is not installed.
+  // Text font for compact widget labels. Match the installed family name
+  // case-insensitively and fall back to the shell font when absent.
   function pick(name) {
     var want = name.toLowerCase()
     var all = Qt.fontFamilies()
