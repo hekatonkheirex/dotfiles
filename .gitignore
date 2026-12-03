@@ -1,6 +1,10 @@
 # large binaries, installed separately
 .local/bin/uv
 .local/bin/omp
+.local/share/fonts/PkgTTC-SGr-Iosevka-34.9.1/*.ttc
+!.local/share/fonts/PkgTTC-SGr-Iosevka-34.9.1/SGr-Iosevka-Thin.ttc
+.local/share/fonts/PkgTTC-SGr-IosevkaTerm-34.9.1/*.ttc
+!.local/share/fonts/PkgTTC-SGr-IosevkaTerm-34.9.1/SGr-IosevkaTerm-Thin.ttc
 .config/niri/.backups/
 
 # local runtime state
@@ -24,3 +28,6 @@ __pycache__/
 .local/share/fonts/SPACIA/
 .local/share/fonts/cambria-math.ttf
 .local/share/fonts/nexa-slab/
+.local/share/fonts/product-sans/
+.local/share/fonts/Font Awesome 6/Font Awesome 6 Pro-*.otf
+.local/share/fonts/Font Awesome 6/Font Awesome 6 Duotone-*.otf
