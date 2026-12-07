@@ -427,7 +427,6 @@ PanelWindow {
     filteredModel.clear()
     root.commandEntries = root.buildCommandEntries()
     Quickshell.execDetached(["mkdir", "-p", (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/quickshell"])
-    desktopProc.running = true
     Qt.application.activeChanged.connect(function() {
       if (!Qt.application.active && root.visible && Config.isNiri) root.dismissed()
     })
@@ -808,6 +807,8 @@ PanelWindow {
       clipboardWipeRunning = false
       clipboardStatus = ""
       root.boostMap = Frecency.boosts(root.historyStore, Date.now())
+      root.appEntries = []
+      desktopProc.running = true
       windowsProc.running = true
       if (root.needsClipboardText) clipTextProc.running = true
       root.filterApps()

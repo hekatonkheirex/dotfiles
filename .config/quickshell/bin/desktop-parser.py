@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import json, os, re, shlex, shutil, sys, tempfile
+import json, os, re, shlex, shutil, tempfile
 from pathlib import Path
 
 XDG_DATA_HOME = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
@@ -89,7 +89,7 @@ def get_apps_mtime_sum():
                 continue
     return fingerprint
 
-CACHE_VERSION = 4
+CACHE_VERSION = 5
 
 FIELD_CODE_RE = re.compile(r"%[fFuUdDnNickvm]")
 
@@ -136,13 +136,7 @@ def save_cache(fingerprint, apps):
                 pass
 
 
-def main():
-    fingerprint = get_apps_mtime_sum()
-    cached_apps = load_cache(fingerprint)
-    if cached_apps is not None:
-        print(json.dumps(cached_apps))
-        sys.exit(0)
-
+def scan_apps():
     apps = []
     # Freedesktop precedence is per desktop-file ID: the first entry wins,
     # including Hidden=true tombstones in the user data directory.
@@ -162,9 +156,6 @@ def main():
                 continue
             if entry.get("NoDisplay", "false").lower() in ("true", "1"):
                 continue
-            try_exec = entry.get("TryExec", "").strip()
-            if try_exec and not (os.path.isabs(try_exec) and os.access(try_exec, os.X_OK)) and not shutil.which(try_exec):
-                continue
             name = entry.get("Name", f.stem)
             exec_cmd = entry.get("Exec", "")
             if not exec_cmd:
@@ -177,6 +168,7 @@ def main():
                 "name": name,
                 "exec": exec_cmd,
                 "argv": argv,
+                "try_exec": entry.get("TryExec", ""),
                 "icon": resolve_icon(icon_name),
                 "comment": entry.get("Comment", ""),
                 "generic_name": entry.get("GenericName", ""),
@@ -185,8 +177,23 @@ def main():
                 "terminal": entry.get("Terminal", "false").lower() == "true",
             })
     apps.sort(key=lambda a: a["name"].lower())
-    save_cache(fingerprint, apps)
-    print(json.dumps(apps))
+    return apps
+
+
+def main():
+    fingerprint = get_apps_mtime_sum()
+    apps = load_cache(fingerprint)
+    if apps is None:
+        apps = scan_apps()
+        save_cache(fingerprint, apps)
+
+    # Uninstalling an executable need not change its leftover desktop file.
+    # Keep unavailable entries in the cache so reinstalls are picked up too.
+    print(json.dumps([
+        app for app in apps
+        if shutil.which(app["argv"][0])
+        and (not app["try_exec"] or shutil.which(app["try_exec"]))
+    ]))
 
 if __name__ == "__main__":
     main()

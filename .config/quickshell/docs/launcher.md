@@ -34,6 +34,8 @@ Typing selects the top-ranked result. Use the arrow keys to move selection or cl
 | window | Switch to window, Close window |
 | clipboard | Restore, Delete |
 
+App results refresh each time the launcher opens. Leftover desktop shortcuts whose launch executable is missing are not shown.
+
 Window rows come from `niri msg -j windows`, read each time the launcher opens. Layout commands (maximize, fullscreen, center, float, width 25/33/50/66/75/100 %) act on the window niri reports as focused.
 
 ## `launcher.json`
