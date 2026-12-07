@@ -1,97 +1,149 @@
--- Wallpaper-derived Neovim colorscheme, sourced live from Matugen's cache.
--- Used by Material 3 (when its terminal colorscheme is "matugen") and
--- always by Neo Brutalism. Mirrors claude-nvim's highlight group set so
+-- Minimal terminal palette for Neovim, sourced from the shared minimal-palette
+-- contract. Used by Material 3 (when its terminal colorscheme is "matugen")
+-- and always by Neo Brutalism. Mirrors claude-nvim's highlight group set so
 -- switching between the two feels consistent; only the palette differs.
 local M = {}
 
-local CACHE_PATH = vim.fn.expand("~/.cache/matugen/current_palette.json")
+local minimal_palette_bin = vim.fn.expand("~/.local/bin/minimal-palette")
 
--- Neutral fallback for first boot / before any wallpaper has been applied.
+local ROLES = {
+  "bg",
+  "surface",
+  "raised",
+  "selection",
+  "rule",
+  "rule_strong",
+  "text",
+  "muted",
+  "faint",
+  "accent",
+  "on_accent",
+  "error",
+  "warning",
+  "success",
+}
+
+-- Static palette for first boot or when minimal-palette cannot be read.
+-- Keep these in sync with ~/Projects/minimal-gtk/src/palette-{dark,light}.css.
 local FALLBACK = {
   dark = {
-    background = "#121212", surface_dim = "#000000",
-    surface_container = "#1f1f1f", surface_container_high = "#292929",
-    surface_container_highest = "#333333",
-    on_background = "#ededed", on_surface_variant = "#bfbfbf",
-    outline = "#8f8a8a", outline_variant = "#4c4c4c",
-    primary = "#df8d72", primary_fixed_dim = "#df8d72",
-    secondary = "#b5a29b", secondary_fixed_dim = "#b5a29b",
-    tertiary = "#7fade6", tertiary_fixed_dim = "#7fade6",
-    error = "#d47c92",
+    bg = "#0a0a0a",
+    surface = "#141414",
+    raised = "#1c1c1c",
+    selection = "#292929",
+    rule = "#313131",
+    rule_strong = "#484848",
+    text = "#e6e5e0",
+    muted = "#a6a5a0",
+    faint = "#6b6a66",
+    accent = "#fab283",
+    on_accent = "#0a0a0a",
+    error = "#e06c75",
+    warning = "#f5a742",
+    success = "#7fd88f",
   },
   light = {
-    background = "#fff8f8", surface_dim = "#e0d8d9",
-    surface_container = "#f5eced", surface_container_high = "#efe6e7",
-    surface_container_highest = "#e9e0e1",
-    on_background = "#1e1b1c", on_surface_variant = "#4f4447",
-    outline = "#817477", outline_variant = "#d3c2c6",
-    primary = "#76525f", primary_fixed_dim = "#e9bac9",
-    secondary = "#6c595f", secondary_fixed_dim = "#d8c0c7",
-    tertiary = "#4d6147", tertiary_fixed_dim = "#b6cdad",
-    error = "#ba1a1a",
+    bg = "#fbfaf7",
+    surface = "#f4f3ef",
+    raised = "#ffffff",
+    selection = "#e2e0da",
+    rule = "#d4d2cc",
+    rule_strong = "#b5b3ad",
+    text = "#242422",
+    muted = "#5e5d59",
+    faint = "#8f8e89",
+    accent = "#b8561a",
+    on_accent = "#ffffff",
+    error = "#d1383d",
+    warning = "#b86e00",
+    success = "#2e8a49",
   },
 }
 
-local function read_roles(mode)
-  local ok, lines = pcall(vim.fn.readfile, CACHE_PATH)
-  if not ok or not lines or #lines == 0 then
-    return FALLBACK[mode]
+local function palette_bin()
+  local override = vim.env.MINIMAL_PALETTE_BIN
+  if override and override ~= "" then
+    return override
   end
-  local decode_ok, data = pcall(vim.json.decode, table.concat(lines, "\n"))
-  if not decode_ok or not data or not data["scheme-expressive"] or not data["scheme-expressive"][mode] then
-    return FALLBACK[mode]
-  end
-  return vim.tbl_deep_extend("force", FALLBACK[mode], data["scheme-expressive"][mode])
+  return minimal_palette_bin
 end
 
--- role -> our internal palette name, following the ANSI mapping already
--- established in kitty's matugen-*.conf: red=error green=tertiary
--- yellow=primary blue=secondary (M3 has no native red/green/blue roles).
+local function valid_hex(value)
+  return type(value) == "string" and value:match("^#%x%x%x%x%x%x$") ~= nil
+end
+
+-- Contract: minimal-palette <dark|light> --json prints one JSON object whose
+-- 14 string values are #RRGGBB. Any failure falls back to the static palette.
+local function read_roles(mode)
+  local ok, output = pcall(vim.fn.system, { palette_bin(), mode, "--json" })
+  if not ok or vim.v.shell_error ~= 0 then
+    return FALLBACK[mode]
+  end
+
+  local decode_ok, data = pcall(vim.json.decode, output)
+  if not decode_ok or type(data) ~= "table" or vim.islist(data) then
+    return FALLBACK[mode]
+  end
+
+  for _, key in ipairs(ROLES) do
+    if not valid_hex(data[key]) then
+      return FALLBACK[mode]
+    end
+  end
+
+  return data
+end
+
+-- Minimal-palette role -> internal palette name. Aliases keep the highlight
+-- group set unchanged while the shared contract supplies the colors.
 local function build_colors(mode)
   local r = read_roles(mode)
   return {
-    bg = r.background,
-    bgDim = r.surface_dim,
-    bgContainer = r.surface_container,
-    bgContainerHigh = r.surface_container_high,
-    bgContainerHighest = r.surface_container_highest,
+    bg = r.bg,
+    bgDim = r.surface,
+    bgContainer = r.surface,
+    bgContainerHigh = r.raised,
+    bgContainerHighest = r.selection,
 
-    fg = r.on_background,
-    fgMuted = r.on_surface_variant,
+    fg = r.text,
+    fgMuted = r.muted,
 
-    outline = r.outline,
-    outlineVariant = r.outline_variant,
+    outline = r.rule_strong,
+    outlineVariant = r.rule,
 
-    primary = r.primary,
-    primaryBright = r.primary_fixed_dim,
+    primary = r.accent,
+    primaryBright = r.accent,
 
-    secondary = r.secondary, -- "blue"
-    secondaryBright = r.secondary_fixed_dim,
+    secondary = r.muted,
+    secondaryBright = r.muted,
 
-    tertiary = r.tertiary, -- "green"
-    tertiaryBright = r.tertiary_fixed_dim,
+    tertiary = r.success,
+    tertiaryBright = r.success,
 
     red = r.error,
+    warning = r.warning,
+    faint = r.faint,
+    onAccent = r.on_accent,
   }
 end
 
 local function build_highlights(c)
   return {
     Normal       = { fg = c.fg,     bg = c.bg },
-    CursorLine   = { bg = c.bgContainer },
+    CursorLine   = { bg = c.bgContainerHigh },
     CursorLineNr = { fg = c.primary, bold = true },
-    Visual       = { bg = c.bgContainerHigh },
-    Search       = { bg = c.bgContainerHigh, fg = c.fg },
-    IncSearch    = { bg = c.primary, fg = c.bg },
+    Visual       = { bg = c.bgContainerHighest },
+    Search       = { bg = c.bgContainerHighest, fg = c.fg },
+    IncSearch    = { bg = c.primary, fg = c.onAccent },
     LineNr       = { fg = c.outline },
     SignColumn   = { bg = c.bg },
     VertSplit    = { fg = c.outlineVariant },
     WinSeparator = { fg = c.outlineVariant },
     StatusLine   = { fg = c.fg,     bg = c.bgContainerHigh, bold = true },
-    StatusLineNC = { fg = c.outline, bg = c.bgContainer },
+    StatusLineNC = { fg = c.fgMuted, bg = c.bgContainer },
     TermCursor   = { bg = c.fg,     fg = c.bg },
     Title        = { fg = c.tertiary, bold = true },
-    WarningMsg   = { fg = c.primary },
+    WarningMsg   = { fg = c.warning },
     ErrorMsg     = { fg = c.red },
 
     Statement    = { fg = c.primary },
@@ -115,8 +167,8 @@ local function build_highlights(c)
     Identifier   = { fg = c.fg },
     Function     = { fg = c.secondary },
     Underlined   = { fg = c.secondary, underline = true },
-    Todo         = { bg = c.primary, fg = c.bg, bold = true },
-    Comment      = { fg = c.outline, italic = true },
+    Todo         = { bg = c.primary, fg = c.onAccent, bold = true },
+    Comment      = { fg = c.faint, italic = true },
     Type         = { fg = c.secondaryBright },
     StorageClass = { fg = c.secondaryBright },
     Structure    = { fg = c.secondaryBright },
@@ -124,14 +176,14 @@ local function build_highlights(c)
     Special      = { fg = c.primary },
     SpecialChar  = { fg = c.primary },
     Tag          = { fg = c.primary },
-    Delimiter    = { fg = c.outline },
+    Delimiter    = { fg = c.outlineVariant },
     SpecialComment = { fg = c.outlineVariant, italic = true },
     Debug        = { fg = c.primary },
 
     DiagnosticError = { fg = c.red },
-    DiagnosticWarn  = { fg = c.primary },
+    DiagnosticWarn  = { fg = c.warning },
     DiagnosticInfo  = { fg = c.secondary },
-    DiagnosticHint  = { fg = c.fgMuted },
+    DiagnosticHint  = { fg = c.faint },
     DiagnosticOk    = { fg = c.tertiary },
 
     ["@variable"]              = { fg = c.fg },
@@ -150,12 +202,12 @@ local function build_highlights(c)
     ["@label"]                 = { fg = c.primary },
     ["@attribute"]             = { fg = c.secondaryBright },
     ["@property"]              = { fg = c.fg },
-    ["@punctuation.delimiter"] = { fg = c.outline },
-    ["@punctuation.bracket"]   = { fg = c.outline },
+    ["@punctuation.delimiter"] = { fg = c.outlineVariant },
+    ["@punctuation.bracket"]   = { fg = c.outlineVariant },
     ["@punctuation.special"]   = { fg = c.primary },
     ["@string"]                = { fg = c.tertiary },
-    ["@string.regexp"]         = { fg = c.primary },
-    ["@string.escape"]         = { fg = c.primary },
+    ["@string.regexp"]         = { fg = c.tertiary },
+    ["@string.escape"]         = { fg = c.tertiary },
     ["@character"]             = { fg = c.tertiary },
     ["@boolean"]               = { fg = c.primaryBright },
     ["@number"]                = { fg = c.primaryBright },
@@ -171,31 +223,31 @@ local function build_highlights(c)
     ["@keyword.function"]      = { fg = c.primary },
     ["@keyword.operator"]      = { fg = c.primary },
     ["@keyword.return"]        = { fg = c.primary },
-    ["@punctuation"]           = { fg = c.outline },
-    ["@comment"]               = { fg = c.outline, italic = true },
-    ["@comment.todo"]          = { bg = c.primary, fg = c.bg, bold = true },
+    ["@punctuation"]           = { fg = c.outlineVariant },
+    ["@comment"]               = { fg = c.faint, italic = true },
+    ["@comment.todo"]          = { bg = c.primary, fg = c.onAccent, bold = true },
     ["@comment.error"]         = { fg = c.red },
-    ["@comment.warning"]       = { fg = c.primary },
+    ["@comment.warning"]       = { fg = c.warning },
     ["@comment.hint"]          = { fg = c.secondary },
     ["@comment.info"]          = { fg = c.secondary },
 
     DiffAdd    = { fg = c.tertiary, bg = c.bg },
-    DiffChange = { fg = c.primary,  bg = c.bg },
+    DiffChange = { fg = c.warning,  bg = c.bg },
     DiffDelete = { fg = c.red,      bg = c.bg },
-    DiffText   = { fg = c.secondary, bg = c.bgContainer },
+    DiffText   = { fg = c.primary,  bg = c.bgContainer },
     GitSignsAdd    = { fg = c.tertiary },
-    GitSignsChange = { fg = c.primary },
+    GitSignsChange = { fg = c.warning },
     GitSignsDelete = { fg = c.red },
 
     Pmenu       = { fg = c.fg, bg = c.bgContainer },
-    PmenuSel    = { fg = c.bg, bg = c.primary },
+    PmenuSel    = { fg = c.onAccent, bg = c.primary },
     PmenuSbar   = { bg = c.bgContainerHigh },
-    PmenuThumb  = { bg = c.outline },
+    PmenuThumb  = { fg = c.fgMuted, bg = c.fgMuted },
     NormalFloat = { fg = c.fg, bg = c.bgContainer },
-    FloatBorder = { fg = c.outline, bg = c.bgContainer },
+    FloatBorder = { fg = c.outlineVariant, bg = c.bgContainer },
 
     TelescopeNormal = { fg = c.fg, bg = c.bgContainer },
-    TelescopeBorder = { fg = c.outline, bg = c.bgContainer },
+    TelescopeBorder = { fg = c.outlineVariant, bg = c.bgContainer },
     NvimTreeNormal  = { fg = c.fgMuted, bg = c.bgDim },
     NeoTreeNormal   = { fg = c.fgMuted, bg = c.bgDim },
   }

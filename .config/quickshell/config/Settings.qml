@@ -38,7 +38,7 @@ FileView {
     reduceMotion: false,
     spacingScale: 1.0,
     colorSource: "live",
-    colorPalette: "material3",
+    colorPalette: "catppuccin",
     colorVariant: "auto",
     colorContrast: "standard",
     themePreference: 0,
@@ -73,6 +73,11 @@ FileView {
       if (stored.schemaVersion < 3 && stored.notificationToastDurationMs === 5000)
         notificationToastDurationMs = root.defaults.notificationToastDurationMs
       adapter.schemaVersion = root.defaults.schemaVersion
+    }
+    if (stored.colorPalette === "material3") {
+      colorPalette = "catppuccin"
+      colorVariant = "auto"
+      needsSave = true
     }
     if (needsSave) root.save()
     initialLoadComplete = true

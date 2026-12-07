@@ -3,18 +3,18 @@ layout {
     
     focus-ring {
         width 2
-        active-color "#ffb5a0"
-        inactive-color "#a18c87"
+        active-color "#ffb0c9"
+        inactive-color "#484848"
     }
     border {
         off
         width 2
-        active-color "#ffb5a0"
-        inactive-color "#a18c87"
-        urgent-color "#ffb5a0"
+        active-color "#ffb0c9"
+        inactive-color "#484848"
+        urgent-color "#e06c75"
     }
 }
 window-rule {
-    geometry-corner-radius 16
+    geometry-corner-radius 0
     clip-to-geometry true
 }

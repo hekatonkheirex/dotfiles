@@ -31,13 +31,21 @@ Tracked generated outputs (`niri/colors.kdl`, `style.kdl`, `decorations.kdl`, ki
 
 The palette comes from the wallpaper (Matugen) or from a fixed palette chosen in Settings.
 
-1. `.config/quickshell/scripts/apply-wallpaper.sh` sets the wallpaper with `awww`.
-2. `.local/bin/matugen-and-cache.sh` renders the light and dark role cache.
+1. `.config/quickshell/scripts/apply-wallpaper.sh` sets the wallpaper with `awww` and renders a new wallpaper palette through `.local/bin/matugen-and-cache.sh`.
+2. `.config/quickshell/scripts/sync-active-palette.sh` activates the Live or Fixed cache, renders it with Matugen when needed, runs `.local/bin/generate-all-themes.sh` and `.local/bin/sync-theme-mode.sh`, and refreshes the terminal assets.
 3. `.local/bin/generate-all-themes.sh` rebuilds GTK, icon and Kvantum outputs.
 4. `.local/bin/sync-theme-mode.sh` applies light, dark or auto across GNOME, GTK, Kvantum, Qt, icons, kitty and niri.
-5. `.local/bin/sync-terminal-theme.sh` refreshes kitty, starship, btop and Neovim state. It reads `.config/quickshell/colorscheme` (`matugen` or `claude`).
+5. `.local/bin/sync-terminal-theme.sh` refreshes kitty, foot, starship, fzf, btop, Neovim and Niri/Mango state. It reads `.config/quickshell/colorscheme` (`matugen` or `claude`).
 
 `.local/bin/auto-detect-theme.sh` measures wallpaper brightness for auto mode.
+
+`.local/bin/minimal-palette` is the shared color source for the terminal and desktop outputs. It reads `~/Projects/minimal-gtk/src/palette-{dark,light}.css` and emits 14 keys: `bg`, `surface`, `raised`, `selection`, `rule`, `rule_strong`, `text`, `muted`, `faint`, `accent`, `on_accent`, `error`, `warning` and `success`. The chrome is static. Only `accent` and `on_accent` follow the active Matugen `scheme-expressive.<mode>.primary/on_primary`; if the cache is missing or malformed, both keep the palette file values.
+
+With the `matugen` colorscheme, `sync-active-palette.sh` writes Kitty `matugen-{dark,light}.conf`, Starship `matugen-{dark,light}.toml`, btop `minimal-{dark,light}.theme` and FZF `matugen-{dark,light}.sh`. `sync-terminal-theme.sh` regenerates Foot from the same Kitty palettes, so Foot mirrors `matugen-{dark,light}`, and keeps Kitty's active scheme on `matugen`. The existing `claude-*` files remain the legacy scheme.
+
+With `SCHEME=matugen`, btop uses the `minimal-*` themes and Neovim uses `matugen` or `matugen-light`. `SCHEME=claude` keeps the Claude terminal files and the Catppuccin btop theme. Niri and Mango receive `accent`, `rule_strong` and `error` for the active, inactive and urgent colors. Qt6ct sets `custom_palette=false` with Kvantum `Minimal-Dark`/`Minimal-Light`. `~/.config/gtk-3.0/gtk.css` no longer defines a palette; the GTK3 theme owns the colors.
+
+FZF receives `FZF_DEFAULT_OPTS` colors for `bg`, `bg+`, `fg`, `fg+`, `hl`, `hl+`, `info`, `prompt`, `pointer`, `marker`, `spinner`, `header`, `border`, `label`, `query` and `disabled`. The generated file replaces the whole `FZF_DEFAULT_OPTS` value; it does not append options set by the user elsewhere.
 
 ## Install
 

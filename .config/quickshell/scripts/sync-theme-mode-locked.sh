@@ -12,5 +12,5 @@ if ! bash "$script_dir/sync-niri-shape.sh"; then
   printf 'Could not clear the obsolete Niri shape override; keeping the existing file.\n' >&2
 fi
 
-# This is the external Matugen asset family, not a selectable shell style.
-exec "$HOME/.local/bin/sync-theme-mode.sh" "$mode" "$notify_mode" material3
+# Mode switching rebuilds the minimal themes from the active Matugen cache.
+exec "$HOME/.local/bin/sync-theme-mode.sh" "$mode" "$notify_mode"

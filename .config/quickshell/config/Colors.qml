@@ -127,64 +127,6 @@ QtObject {
   readonly property color barMuted: darkMode ? "#a6a5a0" : "#5e5d59"
   readonly property color barRule: darkMode ? "#313131" : "#d4d2cc"
 
-  function authoredMaterialPalette(mode) {
-    var dark = mode === "dark"
-    return {
-      background: dark ? d_background : l_background,
-      surface: dark ? d_surface : l_surface,
-      surface_dim: dark ? d_surfaceDim : l_surfaceDim,
-      surface_bright: dark ? d_surfaceBright : l_surfaceBright,
-      surface_container_lowest: dark ? d_surfaceContainerLowest : l_surfaceContainerLowest,
-      surface_container_low: dark ? d_surfaceContainerLow : l_surfaceContainerLow,
-      surface_container: dark ? d_surfaceContainer : l_surfaceContainer,
-      surface_container_high: dark ? d_surfaceContainerHigh : l_surfaceContainerHigh,
-      surface_container_highest: dark ? d_surfaceContainerHighest : l_surfaceContainerHighest,
-      surface_variant: dark ? d_surfaceVariant : l_surfaceVariant,
-      primary: dark ? d_primary : l_primary,
-      on_primary: dark ? d_onPrimary : l_onPrimary,
-      primary_container: dark ? d_primaryContainer : l_primaryContainer,
-      on_primary_container: dark ? d_onPrimaryContainer : l_onPrimaryContainer,
-      secondary: dark ? d_secondary : l_secondary,
-      on_secondary: dark ? d_onSecondary : l_onSecondary,
-      secondary_container: dark ? d_secondaryContainer : l_secondaryContainer,
-      on_secondary_container: dark ? d_onSecondaryContainer : l_onSecondaryContainer,
-      tertiary: dark ? d_tertiary : l_tertiary,
-      on_tertiary: dark ? d_onTertiary : l_onTertiary,
-      tertiary_container: dark ? d_tertiaryContainer : l_tertiaryContainer,
-      on_tertiary_container: dark ? d_onTertiaryContainer : l_onTertiaryContainer,
-      error: dark ? d_error : l_error,
-      on_error: dark ? d_onError : l_onError,
-      error_container: dark ? d_errorContainer : l_errorContainer,
-      on_error_container: dark ? d_onErrorContainer : l_onErrorContainer,
-      on_background: dark ? d_onSurface : l_onSurface,
-      on_surface: dark ? d_onSurface : l_onSurface,
-      on_surface_variant: dark ? d_onSurfaceVariant : l_onSurfaceVariant,
-      outline: dark ? d_outline : l_outline,
-      outline_variant: dark ? d_outlineVariant : l_outlineVariant,
-      inverse_surface: dark ? d_inverseSurface : l_inverseSurface,
-      inverse_on_surface: dark ? d_inverseOnSurface : l_inverseOnSurface,
-      inverse_primary: dark ? d_inversePrimary : l_inversePrimary,
-      source_color: dark ? d_primary : l_primary,
-      surface_tint: dark ? d_primary : l_primary,
-      shadow: dark ? d_shadow : l_shadow,
-      scrim: dark ? d_scrim : l_scrim,
-      // Material 3 fixed roles are shared by the light and dark schemes.
-      // Use the authored light/dark tone pair instead of switching the fixed
-      // roles with the active mode.
-      primary_fixed: l_primaryContainer,
-      primary_fixed_dim: d_primary,
-      on_primary_fixed: l_onPrimaryContainer,
-      on_primary_fixed_variant: d_primaryContainer,
-      secondary_fixed: l_secondaryContainer,
-      secondary_fixed_dim: d_secondary,
-      on_secondary_fixed: l_onSecondaryContainer,
-      on_secondary_fixed_variant: d_secondaryContainer,
-      tertiary_fixed: l_tertiaryContainer,
-      tertiary_fixed_dim: d_tertiary,
-      on_tertiary_fixed: l_onTertiaryContainer,
-      on_tertiary_fixed_variant: d_tertiaryContainer
-    }
-  }
 
   function applyContrast(palette) {
     if (!palette || !palette.on_surface || Settings.colorContrast === "standard") return palette
@@ -230,9 +172,7 @@ QtObject {
   function selectedPalette(mode) {
     var palette
     if (Settings.colorSource === "fixed") {
-      palette = Settings.colorPalette === "material3"
-        ? authoredMaterialPalette(mode)
-        : PaletteCatalog.palette(Settings.colorPalette, Settings.colorVariant, mode === "dark")
+      palette = PaletteCatalog.palette(Settings.colorPalette, Settings.colorVariant, mode === "dark")
     } else {
       palette = mode === "dark" ? darkPalette : lightPalette
     }

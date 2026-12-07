@@ -21,14 +21,6 @@ Flickable {
 
   property bool paletteSyncPending: false
 
-  function normalizeFixedPaletteSelection() {
-    if (Settings.colorSource !== "fixed" || Settings.colorPalette !== "material3") return
-    Settings.colorPalette = "catppuccin"
-    Settings.colorVariant = "auto"
-    Settings.save()
-  }
-
-  Component.onCompleted: appearanceTab.normalizeFixedPaletteSelection()
 
   function themeModeName() {
     return Settings.themePreference === 1 ? "light"
@@ -63,11 +55,6 @@ Flickable {
     }
   }
 
-  Connections {
-    target: Settings
-    function onColorSourceChanged() { appearanceTab.normalizeFixedPaletteSelection() }
-    function onColorPaletteChanged() { appearanceTab.normalizeFixedPaletteSelection() }
-  }
 
   ColumnLayout {
     id: mainColumn
@@ -159,10 +146,6 @@ Flickable {
               selected: Settings.colorSource === modelData.value
               onActivated: {
                 Settings.colorSource = modelData.value
-                if (modelData.value === "fixed" && Settings.colorPalette === "material3") {
-                  Settings.colorPalette = "catppuccin"
-                  Settings.colorVariant = "auto"
-                }
                 Settings.save()
                 appearanceTab.requestPaletteSync()
               }

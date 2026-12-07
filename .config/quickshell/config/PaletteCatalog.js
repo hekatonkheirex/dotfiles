@@ -5,7 +5,6 @@
 // curated palette below.
 
 var familyList = [
-  { value: "material3", label: "Material 3", icon: "auto_awesome" },
   { value: "catppuccin", label: "Catppuccin", icon: "palette" },
   { value: "gruvbox", label: "Gruvbox", icon: "tonality" },
   { value: "tokyonight", label: "TokyoNight", icon: "nights_stay" },
@@ -24,9 +23,6 @@ var familyList = [
 ]
 
 var variantLists = {
-  material3: [
-    { value: "auto", label: "Expressive", icon: "auto_awesome" }
-  ],
   catppuccin: [
     { value: "auto", label: "Auto", icon: "brightness_auto" },
     { value: "latte", label: "Latte", icon: "light_mode" },
@@ -107,11 +103,11 @@ function sourceOptions() {
 }
 
 function fixedFamilyOptions() {
-  return familyList.filter(function(f) { return f.value !== "material3" })
+  return familyList
 }
 
 function variantOptions(family) {
-  return variantLists[family] || variantLists.material3
+  return variantLists[family] || variantLists.terminal
 }
 
 function resolveVariant(family, variant, darkMode) {
@@ -145,7 +141,7 @@ function resolveVariant(family, variant, darkMode) {
     if (variant === "auto") return darkMode ? "dark" : "light"
     return ["light", "dark"].indexOf(variant) >= 0 ? variant : (darkMode ? "dark" : "light")
   }
-  return "expressive"
+  return darkMode ? "dark" : "light"
 }
 
 function semanticPalette(surface, accents) {

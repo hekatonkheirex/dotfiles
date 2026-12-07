@@ -50,8 +50,7 @@ binds {
   XF86Favorites  { spawn "footclient"; }
 
   // Open/close the Overview: a zoomed-out view of workspaces and windows.
-  // You can also move the mouse into the top-left hot corner,
-  // or do a four-finger swipe up on a touchpad.
+  // A four-finger swipe up on a touchpad also opens it.
   Mod+O repeat=false { toggle-overview; }
 
   Mod+W repeat=false { close-window; }

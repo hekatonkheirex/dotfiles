@@ -26,11 +26,22 @@ if [ -z "$MODE" ] || [ "$MODE" = "auto" ]; then
 fi
 
 BTOP_CONFIG="$HOME/.config/btop/btop.conf"
-BTOP_DEFAULT_THEME="$HOME/.config/btop/themes/catppuccin_mocha.theme"
 NVIM_THEME_STATE="$HOME/.cache/quickshell/nvim-colorscheme"
+MINIMAL_PALETTE_BIN="${MINIMAL_PALETTE_BIN:-$HOME/.local/bin/minimal-palette}"
+
+load_minimal_tokens() {
+  "$MINIMAL_PALETTE_BIN" "$1"
+}
 
 sync_editor_and_monitor_themes() {
-  local btop_theme="$BTOP_DEFAULT_THEME"
+  # btop follows the generated minimal palette under matugen; the legacy
+  # Catppuccin theme is kept for claude.
+  local btop_theme
+  if [ "$SCHEME" = "matugen" ]; then
+    btop_theme="$HOME/.config/btop/themes/minimal-$MODE.theme"
+  else
+    btop_theme="$HOME/.config/btop/themes/catppuccin_mocha.theme"
+  fi
   local nvim_colorscheme="claude"
 
   if [ "$SCHEME" = "matugen" ]; then
@@ -160,14 +171,14 @@ STARSHIP_CONF="$HOME/.config/starship/$STARSHIP_THEME_NAME"
       on_surface="${FG:-#f3dde0}"
       shadow="${FG:-#000000}"
     fi
+    urgent="$primary"
   else
-    cache_file="$HOME/.cache/matugen/current_palette.json"
-    if [ -f "$cache_file" ] && command -v jq &>/dev/null; then
-      primary=$(jq -r ".\"scheme-expressive\".$MODE.primary" "$cache_file")
-      outline=$(jq -r ".\"scheme-expressive\".$MODE.outline" "$cache_file")
-      on_surface=$(jq -r ".\"scheme-expressive\".$MODE.on_surface" "$cache_file")
-      shadow=$(jq -r ".\"scheme-expressive\".$MODE.shadow" "$cache_file")
-    fi
+    eval "$(load_minimal_tokens "$MODE")"
+    primary="$accent"
+    outline="$rule_strong"
+    on_surface="$text"
+    shadow="#000000"
+    urgent="$error"
   fi
 
   if [ -n "${primary:-}" ] && [ "$primary" != "null" ]; then
@@ -181,7 +192,7 @@ STARSHIP_CONF="$HOME/.config/starship/$STARSHIP_THEME_NAME"
     focus_width=2
     focus_active="$primary"
     focus_inactive="$outline"
-    niri_corner_radius=16
+    niri_corner_radius=0
     layout_gaps=""
 
     mkdir -p "$HOME/.config/niri"
@@ -201,7 +212,7 @@ layout {
         width $focus_width
         active-color "$focus_active"
         inactive-color "$focus_inactive"
-        urgent-color "$primary"
+        urgent-color "$urgent"
     }
 EOF
     cat <<EOF >>"$colors_tmp"
@@ -268,7 +279,7 @@ borderpx=$focus_width
 rootcolor=0x00000000
 bordercolor=$(mango_color "$focus_inactive")
 focuscolor=$(mango_color "$focus_active")
-urgentcolor=$(mango_color "$primary")
+urgentcolor=$(mango_color "$urgent")
 shadows=$mango_shadows
 shadow_only_floating=0
 shadows_size=$mango_shadow_size

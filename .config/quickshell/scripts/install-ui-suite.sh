@@ -3,21 +3,18 @@ set -euo pipefail
 
 script_dir=$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 source "$script_dir/theme-sources.sh"
-github_owner=${UI_THEME_GITHUB_OWNER:-hekatonkheirex}
 dry_run=0
 
 usage() {
   cat <<'EOF'
 Usage: install-ui-suite.sh [options]
 
-Clone and install the palette-driven Matugen desktop companions without storing
-their generated theme sources in yadm. Existing checkouts are reused only when
-clean and at the pinned commit.
+Build and install the local minimal GTK, icon and Kvantum themes. The sources
+stay in the projects directory and are not stored in yadm.
 
 Options:
-  --projects-dir PATH  Theme checkout directory (default: $UI_THEME_PROJECTS_DIR or ~/Projects)
-  --github-owner NAME  GitHub owner (default: hekatonkheirex)
-  --dry-run            Print clones and commands without changing the system
+  --projects-dir PATH  Theme source directory (default: $UI_THEME_PROJECTS_DIR or ~/Projects)
+  --dry-run            Print commands without changing the system
 EOF
 }
 
@@ -26,11 +23,6 @@ while [[ $# -gt 0 ]]; do
     --projects-dir)
       [[ -n ${2:-} ]] || { printf '%s\n' 'Missing value for --projects-dir.' >&2; exit 2; }
       theme_projects_dir=$2
-      shift 2
-      ;;
-    --github-owner)
-      [[ -n ${2:-} ]] || { printf '%s\n' 'Missing value for --github-owner.' >&2; exit 2; }
-      github_owner=$2
       shift 2
       ;;
     --dry-run)
@@ -49,39 +41,9 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-repo_url() {
-  printf 'https://github.com/%s/%s.git' "$github_owner" "$1"
-}
-
 die() {
   printf 'UI suite installation failed: %s\n' "$1" >&2
   exit 1
-}
-
-clone_repo() {
-  local name=$1 pin=$2
-  local destination="$theme_projects_dir/$name"
-
-  if [[ -e "$destination" || -L "$destination" ]]; then
-    theme_check_checkout "$destination" "$pin" "$dry_run"
-    return
-  fi
-  if (( dry_run )); then
-    printf '[dry-run] git init %s; git remote add origin %s; git fetch --depth 1 origin %s; git checkout -q FETCH_HEAD\n' \
-      "$destination" "$(repo_url "$name")" "$pin"
-    return
-  fi
-
-  mkdir -p -- "$theme_projects_dir"
-  mkdir -- "$destination"
-  git init -q "$destination"
-  git -C "$destination" remote add origin "$(repo_url "$name")"
-  if ! git -C "$destination" fetch --depth 1 origin "$pin"; then
-    rm -rf -- "$destination"
-    die "could not fetch $name at $pin from $(repo_url "$name")"
-  fi
-  git -C "$destination" checkout -q FETCH_HEAD
-  theme_check_checkout "$destination" "$pin"
 }
 
 run_step() {
@@ -101,19 +63,13 @@ run_step() {
 }
 
 if (( ! dry_run )); then
-  command -v git >/dev/null 2>&1 || die 'git is required'
   command -v python3 >/dev/null 2>&1 || die 'python3 is required'
+  theme_require_sources
 fi
 
-for source_pin in "${theme_source_pins[@]}"; do
-  clone_repo "${source_pin%%:*}" "${source_pin#*:}"
+for name in "${theme_projects[@]}"; do
+  run_step "Minimal ${name#minimal-}" "$theme_projects_dir/$name" bin/install
 done
-
-# Build the shared engine's palette-driven GTK, icon and Qt outputs.
-run_step 'Material 3 GTK theme' "$theme_projects_dir/material3-expressive-theme" python3 generate.py
-run_step 'Material 3 icon themes' "$theme_projects_dir/material3-expressive-icons" python3 generate.py
-run_step 'Material 3 Kvantum themes' "$theme_projects_dir/material3-expressive-kvantum" python3 generate.py
-
 
 sync_script="$script_dir/sync-theme-mode-locked.sh"
 if [[ -x "$sync_script" ]]; then

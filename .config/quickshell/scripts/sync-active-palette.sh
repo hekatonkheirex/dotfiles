@@ -208,10 +208,8 @@ render_matugen_cache() {
   mv -f -- "$rendered_cache" "$cache_file"
 }
 
-# Keep the existing Matugen Kitty, Starship, and btop paths in sync with the
-# active cache. These are generated in place so Kitty's existing include and
-# btop's existing color_theme setting continue to work without introducing a
-# second set of variant files.
+# Keep Kitty, Starship, btop, and FZF on the minimal palette. Chrome is static;
+# only the accent follows the active Matugen primary.
 refresh_matugen_terminal_assets() {
   local scheme
   scheme=$(cat "$HOME/.config/quickshell/colorscheme" 2>/dev/null || printf 'matugen')
@@ -222,107 +220,87 @@ refresh_matugen_terminal_assets() {
     return 1
   fi
 
+  local minimal_palette_bin="${MINIMAL_PALETTE_BIN:-$HOME/.local/bin/minimal-palette}"
+  if [[ ! -x "$minimal_palette_bin" ]]; then
+    printf 'Minimal palette executable not found: %s\n' "$minimal_palette_bin" >&2
+    return 1
+  fi
+
   local kitty_dir="$HOME/.config/kitty"
   local starship_dir="$HOME/.config/starship"
-  local btop_file="$HOME/.config/btop/themes/catppuccin_mocha.theme"
-  mkdir -p -- "$kitty_dir" "$starship_dir" "$(dirname "$btop_file")"
-
-  palette_role() {
-    local palette_mode=$1
-    local role=$2
-    jq -er --arg mode "$palette_mode" --arg role "$role" \
-      '."scheme-expressive"[$mode][$role] // empty
-       | select(type == "string" and test("^#[0-9A-Fa-f]{6}$"))' \
-      "$cache_file" 2>/dev/null
-  }
+  local btop_dir="$HOME/.config/btop/themes"
+  local fzf_dir="${FZF_THEME_DIR:-$HOME/.config/fzf}"
+  mkdir -p -- "$kitty_dir" "$starship_dir" "$btop_dir" "$fzf_dir"
 
   write_kitty_theme() {
     local palette_mode=$1
-    local background foreground selection_background selection_foreground
-    local primary on_primary tertiary secondary on_surface_variant surface_container
-    local primary_container tertiary_container secondary_container error outline
-    background=$(palette_role "$palette_mode" background)
-    foreground=$(palette_role "$palette_mode" on_surface)
-    selection_background=$(palette_role "$palette_mode" surface_container_high)
-    selection_foreground=$(palette_role "$palette_mode" on_surface)
-    primary=$(palette_role "$palette_mode" primary)
-    on_primary=$(palette_role "$palette_mode" on_primary)
-    tertiary=$(palette_role "$palette_mode" tertiary)
-    secondary=$(palette_role "$palette_mode" secondary)
-    on_surface_variant=$(palette_role "$palette_mode" on_surface_variant)
-    surface_container=$(palette_role "$palette_mode" surface_container)
-    primary_container=$(palette_role "$palette_mode" primary_container)
-    tertiary_container=$(palette_role "$palette_mode" tertiary_container)
-    secondary_container=$(palette_role "$palette_mode" secondary_container)
-    error=$(palette_role "$palette_mode" error)
-    outline=$(palette_role "$palette_mode" outline)
-
+    local palette
+    palette=$("$minimal_palette_bin" "$palette_mode") || return 1
+    eval "$palette"
     local output="$kitty_dir/matugen-$palette_mode.conf"
     local temporary
     temporary=$(mktemp "${output}.tmp.XXXXXX")
     if ! cat >"$temporary" <<EOF
-# Material 3 Expressive $palette_mode — generated from the active Matugen palette
-# ANSI role mapping: black=surface_container red=error green=tertiary
-# yellow=primary blue=secondary
-foreground            $foreground
-background            $background
-selection_foreground  $selection_foreground
-selection_background  $selection_background
+# Minimal $palette_mode — static chrome, accent from the active Matugen palette
+# ANSI: red=error green=success yellow=warning blue=accent
+foreground            $text
+background            $bg
+selection_foreground  $text
+selection_background  $selection
 
-cursor                $primary
-cursor_text_color     $on_primary
+cursor                $accent
+cursor_text_color     $on_accent
 
-url_color             $tertiary
+url_color             $accent
 
-active_tab_foreground   $on_primary
-active_tab_background   $primary
-inactive_tab_foreground $on_surface_variant
-inactive_tab_background $surface_container
+active_tab_foreground   $on_accent
+active_tab_background   $accent
+inactive_tab_foreground $muted
+inactive_tab_background $surface
 
 background_opacity         1.0
 dynamic_background_opacity yes
 
 # ANSI — Normal (0-7)
-color0  $surface_container
+color0  $raised
 color1  $error
-color2  $tertiary
-color3  $primary
-color4  $secondary
-color5  $tertiary_container
-color6  $secondary_container
-color7  $on_surface_variant
+color2  $success
+color3  $warning
+color4  $accent
+color5  $muted
+color6  $faint
+color7  $text
 
 # ANSI — Bright (8-15)
-color8  $outline
+color8  $rule_strong
 color9  $error
-color10 $tertiary
-color11 $primary_container
-color12 $secondary
-color13 $tertiary_container
-color14 $secondary_container
-color15 $foreground
+color10 $success
+color11 $warning
+color12 $accent
+color13 $muted
+color14 $faint
+color15 $text
 EOF
     then
       rm -f -- "$temporary"
       return 1
     fi
-    mv -f -- "$temporary" "$output"
+    if ! mv -f -- "$temporary" "$output"; then
+      rm -f -- "$temporary"
+      return 1
+    fi
   }
 
   write_starship_theme() {
     local palette_mode=$1
-    local foreground primary secondary tertiary error
-    foreground=$(palette_role "$palette_mode" on_surface)
-    primary=$(palette_role "$palette_mode" primary)
-    secondary=$(palette_role "$palette_mode" secondary)
-    tertiary=$(palette_role "$palette_mode" tertiary)
-    error=$(palette_role "$palette_mode" error)
-
+    local palette
+    palette=$("$minimal_palette_bin" "$palette_mode") || return 1
+    eval "$palette"
     local output="$starship_dir/matugen-$palette_mode.toml"
     local temporary
     temporary=$(mktemp "${output}.tmp.XXXXXX")
     if ! cat >"$temporary" <<EOF
-# Material 3 Expressive Starship prompt — generated from the active Matugen palette
+# Minimal Starship prompt — static chrome, accent from the active Matugen palette
 format = """
 \$username\\
 \$hostname\\
@@ -347,20 +325,20 @@ symbol = ' '
 
 [directory]
 read_only = " 󰌾"
-style = "$foreground"
+style = "$text"
 
 [character]
-success_symbol = "[❯]($tertiary)"
+success_symbol = "[❯]($accent)"
 error_symbol = "[❯]($error)"
-vimcmd_symbol = "[❮]($secondary)"
+vimcmd_symbol = "[❮]($muted)"
 
 [git_branch]
 format = "[\$branch](\$style)"
-style = "$secondary"
+style = "$accent"
 
 [git_status]
 format = "[[(*\$conflicted\$untracked\$modified\$staged\$renamed\$deleted)](218) (\$ahead_behind\$stashed)](\$style)"
-style = "$foreground"
+style = "$muted"
 conflicted = "​"
 untracked = "​"
 modified = "​"
@@ -371,11 +349,11 @@ stashed = "≡"
 
 [git_state]
 format = '\\([\$state( \$progress_current/\$progress_total)](\$style)\\) '
-style = "$primary"
+style = "$warning"
 
 [cmd_duration]
 format = " [\$duration](\$style) "
-style = "$primary"
+style = "$faint"
 
 [time]
 disabled = false
@@ -384,119 +362,137 @@ format = '\$time'
 
 [c]
 symbol = '󰙱 '
-style = "$primary"
+style = "$accent"
 
 [lua]
 symbol = "󰢱 "
-style = "$primary"
+style = "$accent"
 
 [nodejs]
 symbol = "⬢ "
-style = "$primary"
+style = "$accent"
 
 [perl]
 symbol = " "
-style = "$primary"
+style = "$accent"
 
 [php]
 symbol = " "
-style = "$primary"
+style = "$accent"
 
 [python]
 symbol = " "
-style = "$primary"
+style = "$accent"
 
 [ruby]
 symbol = " "
-style = "$primary"
+style = "$accent"
 
 [rust]
 symbol = " "
-style = "$primary"
+style = "$accent"
 EOF
     then
       rm -f -- "$temporary"
       return 1
     fi
-    mv -f -- "$temporary" "$output"
+    if ! mv -f -- "$temporary" "$output"; then
+      rm -f -- "$temporary"
+      return 1
+    fi
   }
 
   write_btop_theme() {
     local palette_mode=$1
-    local background foreground primary secondary tertiary error outline
-    local surface_container_high on_surface_variant
-    background=$(palette_role "$palette_mode" background)
-    foreground=$(palette_role "$palette_mode" on_surface)
-    primary=$(palette_role "$palette_mode" primary)
-    secondary=$(palette_role "$palette_mode" secondary)
-    tertiary=$(palette_role "$palette_mode" tertiary)
-    error=$(palette_role "$palette_mode" error)
-    outline=$(palette_role "$palette_mode" outline)
-    surface_container_high=$(palette_role "$palette_mode" surface_container_high)
-    on_surface_variant=$(palette_role "$palette_mode" on_surface_variant)
-
+    local palette
+    palette=$("$minimal_palette_bin" "$palette_mode") || return 1
+    eval "$palette"
+    local output="$btop_dir/minimal-$palette_mode.theme"
     local temporary
-    temporary=$(mktemp "${btop_file}.tmp.XXXXXX")
+    temporary=$(mktemp "${output}.tmp.XXXXXX")
     if ! cat >"$temporary" <<EOF
-# Matugen $palette_mode — generated from the active Matugen palette
-theme[main_bg]="$background"
-theme[main_fg]="$foreground"
-theme[title]="$foreground"
-theme[hi_fg]="$primary"
-theme[selected_bg]="$surface_container_high"
-theme[selected_fg]="$tertiary"
-theme[inactive_fg]="$on_surface_variant"
-theme[graph_text]="$tertiary"
-theme[meter_bg]="$surface_container_high"
-theme[proc_misc]="$tertiary"
-theme[cpu_box]="$primary"
-theme[mem_box]="$secondary"
-theme[net_box]="$tertiary"
-theme[proc_box]="$primary"
-theme[div_line]="$outline"
-theme[temp_start]="$tertiary"
-theme[temp_mid]="$primary"
+# Minimal $palette_mode — static chrome, accent from the active Matugen palette
+theme[main_bg]="$bg"
+theme[main_fg]="$text"
+theme[title]="$text"
+theme[hi_fg]="$accent"
+theme[selected_bg]="$selection"
+theme[selected_fg]="$text"
+theme[inactive_fg]="$muted"
+theme[graph_text]="$accent"
+theme[meter_bg]="$raised"
+theme[proc_misc]="$muted"
+theme[cpu_box]="$accent"
+theme[mem_box]="$success"
+theme[net_box]="$warning"
+theme[proc_box]="$text"
+theme[div_line]="$rule"
+theme[temp_start]="$success"
+theme[temp_mid]="$warning"
 theme[temp_end]="$error"
-theme[cpu_start]="$tertiary"
-theme[cpu_mid]="$primary"
+theme[cpu_start]="$success"
+theme[cpu_mid]="$warning"
 theme[cpu_end]="$error"
-theme[free_start]="$tertiary"
-theme[free_mid]="$primary"
+theme[free_start]="$success"
+theme[free_mid]="$warning"
 theme[free_end]="$error"
-theme[cached_start]="$tertiary"
-theme[cached_mid]="$primary"
+theme[cached_start]="$success"
+theme[cached_mid]="$warning"
 theme[cached_end]="$error"
-theme[available_start]="$tertiary"
-theme[available_mid]="$primary"
+theme[available_start]="$success"
+theme[available_mid]="$warning"
 theme[available_end]="$error"
-theme[used_start]="$tertiary"
-theme[used_mid]="$primary"
+theme[used_start]="$success"
+theme[used_mid]="$warning"
 theme[used_end]="$error"
-theme[download_start]="$tertiary"
-theme[download_mid]="$primary"
+theme[download_start]="$success"
+theme[download_mid]="$warning"
 theme[download_end]="$error"
-theme[upload_start]="$tertiary"
-theme[upload_mid]="$primary"
+theme[upload_start]="$success"
+theme[upload_mid]="$warning"
 theme[upload_end]="$error"
 EOF
     then
       rm -f -- "$temporary"
       return 1
     fi
-    mv -f -- "$temporary" "$btop_file"
+    if ! mv -f -- "$temporary" "$output"; then
+      rm -f -- "$temporary"
+      return 1
+    fi
   }
 
-  local active_mode=$mode
-  if [[ "$active_mode" == "auto" ]]; then
-    active_mode=$("$HOME/.local/bin/auto-detect-theme.sh" 2>/dev/null || printf 'dark')
-  fi
-  [[ "$active_mode" == "light" || "$active_mode" == "dark" ]] || active_mode=dark
+  write_fzf_theme() {
+    local palette_mode=$1
+    local palette
+    palette=$("$minimal_palette_bin" "$palette_mode") || return 1
+    eval "$palette"
+    local output="$fzf_dir/matugen-$palette_mode.sh"
+    local temporary
+    temporary=$(mktemp "${output}.tmp.XXXXXX")
+    if ! cat >"$temporary" <<EOF
+export FZF_DEFAULT_OPTS="--color=bg:$bg,bg+:$selection,fg:$text,fg+:$text,hl:$accent,hl+:$accent,info:$muted,prompt:$accent,pointer:$accent,marker:$warning,spinner:$accent,header:$muted,border:$rule,label:$muted,query:$text,disabled:$faint"
+EOF
+    then
+      rm -f -- "$temporary"
+      return 1
+    fi
+    if ! mv -f -- "$temporary" "$output"; then
+      rm -f -- "$temporary"
+      return 1
+    fi
+  }
 
-  write_kitty_theme light
-  write_kitty_theme dark
-  write_starship_theme light
-  write_starship_theme dark
-  write_btop_theme "$active_mode"
+  local failed=0
+  write_kitty_theme light || failed=1
+  write_kitty_theme dark || failed=1
+  write_starship_theme light || failed=1
+  write_starship_theme dark || failed=1
+  write_btop_theme light || failed=1
+  write_btop_theme dark || failed=1
+  write_fzf_theme light || failed=1
+  write_fzf_theme dark || failed=1
+  return "$failed"
 }
 
 if (( terminal_only )); then
