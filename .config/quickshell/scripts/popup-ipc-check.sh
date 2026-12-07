@@ -11,10 +11,10 @@ done
 qs ipc call shell dismissPopups >/dev/null
 [ "$(qs ipc call shell popup nope)" = false ] && echo "ok   unknown -> false" || { echo "FAIL unknown name"; fail=1; }
 [ -z "$(qs ipc call shell currentPopup)" ] && echo "ok   dismissed" || { echo "FAIL not dismissed"; fail=1; }
-# In-memory Settings tab selection round-trips (restores the persisted value).
-orig=$(python3 -c "import json,os;print(json.load(open(os.path.expanduser('~/.config/quickshell/settings.json')))['lastSettingsTab'])")
+# The Settings section probe works while the panel is open.
+qs ipc call shell popup settings >/dev/null
 [ "$(qs ipc call shell settingsTab 4)" = 4 ] && echo "ok   settingsTab" || { echo "FAIL settingsTab"; fail=1; }
-qs ipc call shell settingsTab "$orig" >/dev/null
+qs ipc call shell dismissPopups >/dev/null
 # forgetPrompt opens the networks window with the confirmation row only (no
 # forget runs); "" clears the row.
 qs ipc call shell dismissPopups >/dev/null; sleep 0.4

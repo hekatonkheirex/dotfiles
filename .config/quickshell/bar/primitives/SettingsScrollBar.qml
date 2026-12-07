@@ -13,6 +13,16 @@ ScrollBar {
   z: 10
   policy: ScrollBar.AlwaysOn
   minimumSize: Math.min(1, Config.spacingExtraLarge / Math.max(1, root.height))
+  hoverEnabled: false
+  interactive: root.opacity > 0
+  opacity: root.overflowing && root.active ? 1 : 0
+
+  Behavior on opacity {
+    SequentialAnimation {
+      PauseAnimation { duration: root.active ? 0 : 300 }
+      NumberAnimation { duration: root.active || Config.reducedMotion ? 0 : 150 }
+    }
+  }
 
   background: Rectangle {
     anchors.fill: parent

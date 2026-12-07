@@ -3,6 +3,7 @@
 // scrolling page. Logs OVERFLOW for any visible item that leaves the scroll
 // area on the right, checks the section list, then saves the grab to GOLDEN_OUT.
 import QtQuick
+import QtQuick.Controls
 import QtTest
 import Quickshell
 import "config"
@@ -51,7 +52,6 @@ ShellRoot {
       SettingsPopupContent {
         id: content
         anchors.fill: parent
-        active: true
       }
     }
 
@@ -62,7 +62,8 @@ ShellRoot {
         when: true
         function test_panel() {
           Config.reducedMotion = true
-          content.showSection(0, true)
+          tryVerify(function() { return Settings.initialLoadComplete })
+          content.active = true
           wait(2500)
           var scroller = win.find(content, "settingsScroller")
           win.check("every section is on the page", win.find(content, "section4") !== null)
@@ -80,6 +81,16 @@ ShellRoot {
           try { win.overflow(scroller.contentItem, scroller, out) } catch (e) { console.log("FAIL walk threw " + e); win.failures++ }
           for (var j = 0; j < out.length; j++) console.log(out[j])
           win.check("no item leaves the scroll area", out.length === 0)
+
+          var scrollbar = scroller.ScrollBar.vertical
+          win.check("scrollbar is hidden at rest", scrollbar.opacity === 0)
+          mouseMove(scroller, scroller.width - 2, scroller.height / 2)
+          win.check("hovering does not reveal the scrollbar", scrollbar.opacity === 0)
+          Config.reducedMotion = false
+          mouseWheel(scroller, scroller.width / 2, scroller.height / 2, 0, -120)
+          tryVerify(function() { return scroller.contentY > 0 && scrollbar.opacity > 0 })
+          tryVerify(function() { return scrollbar.opacity === 0 })
+          Config.reducedMotion = true
 
           // The list jumps to a section, and the section in view follows the scroll.
           mouseClick(win.find(content, "navEntry3"))
@@ -101,6 +112,13 @@ ShellRoot {
           content.escaped.connect(function() { escaped = true })
           keyClick(Qt.Key_Escape)
           win.check("escape emits escaped", escaped)
+
+          // Reopen after visiting another section without changing preferences.
+          content.active = false
+          content.active = true
+          win.check("reopening immediately shows the very top", scroller.contentY === 0 && content.currentSection === 0)
+          wait(100)
+          win.check("reopening stays at the top after layout", scroller.contentY === 0 && content.currentSection === 0)
           console.log("DONE settings-panel " + win.failures + " fail")
           quitTimer.start()
         }

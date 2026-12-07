@@ -58,16 +58,18 @@ Item {
       scrollAnim.restart()
     }
     host.currentSection = i
-    Settings.lastSettingsTab = i
   }
 
   focus: true
   Timer { id: focusTimer; interval: 50; onTriggered: host.forceActiveFocus() }
-  // The panel opens at the section it was last left on, once the sections have their heights.
-  Timer { id: restoreTimer; interval: 60; onTriggered: host.showSection(Settings.lastSettingsTab, true) }
   onActiveChanged: {
-    if (host.active) { focusTimer.restart(); restoreTimer.restart() }
-    else { focusTimer.stop(); restoreTimer.stop() }
+    if (host.active) {
+      scroller.cancelFlick()
+      host.showSection(0, true)
+      focusTimer.restart()
+    } else {
+      focusTimer.stop()
+    }
   }
 
   Keys.onPressed: function(event) {

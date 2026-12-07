@@ -22,13 +22,12 @@ FileView {
   // Keep persisted defaults in one place. JsonAdapter needs these values for
   // missing keys, while the reset actions reuse the same snapshot below.
   readonly property var defaults: ({
-    schemaVersion: 9,
+    schemaVersion: 10,
     doNotDisturb: false,
     fontPixelSize: 12,
     iconSize: 20,
     idleLockTimeoutSeconds: 300,
     idleSuspendTimeoutSeconds: 900,
-    lastSettingsTab: 0,
     notificationCriticalBypass: true,
     notificationQuietHoursEnabled: false,
     notificationQuietHoursEnd: 420,
@@ -93,7 +92,6 @@ FileView {
   property alias iconSize: adapter.iconSize
   property alias idleLockTimeoutSeconds: adapter.idleLockTimeoutSeconds
   property alias idleSuspendTimeoutSeconds: adapter.idleSuspendTimeoutSeconds
-  property alias lastSettingsTab: adapter.lastSettingsTab
   property alias notificationCriticalBypass: adapter.notificationCriticalBypass
   property alias notificationQuietHoursEnabled: adapter.notificationQuietHoursEnabled
   property alias notificationQuietHoursEnd: adapter.notificationQuietHoursEnd
@@ -127,7 +125,6 @@ FileView {
     property int iconSize: root.defaults.iconSize
     property int idleLockTimeoutSeconds: root.defaults.idleLockTimeoutSeconds
     property int idleSuspendTimeoutSeconds: root.defaults.idleSuspendTimeoutSeconds
-    property int lastSettingsTab: root.defaults.lastSettingsTab
     property bool notificationCriticalBypass: root.defaults.notificationCriticalBypass
     property bool notificationQuietHoursEnabled: root.defaults.notificationQuietHoursEnabled
     property int notificationQuietHoursEnd: root.defaults.notificationQuietHoursEnd
