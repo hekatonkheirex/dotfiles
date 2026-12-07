@@ -6,8 +6,8 @@ import "networks"
 import "../config"
 import "../config/NetworkList.js" as NetworkList
 
-// Her networks window (popup route "networks"): right and bottom anchored
-// overlay above the bottom bar, no reserved space. Dismiss paths: Esc and
+// The networks window (route "networks") opens below the right side of the
+// bar without reserving space. Dismiss paths: Esc and
 // middle click (NetworksContent), click outside (shell.qml's PopupShield),
 // focus moving to another window (FocusDismiss), the bar button again.
 // The services run only while it is shown.
@@ -15,6 +15,7 @@ PanelWindow {
   id: root
 
   signal dismissed()
+  required property real widgetCenter
 
   // IPC forgetPrompt sets this before opening; the hide reset clears it.
   property alias forgetFor: content.forgetFor
@@ -27,15 +28,15 @@ PanelWindow {
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.keyboardFocus: root.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-  anchors.right: true
-  anchors.bottom: true
-  margins.right: 0
-  margins.bottom: Config.bottomBarHeight + Config.dp(10)
+  anchors.left: true
+  anchors.top: true
+  margins.left: Config.popupLeft(root.screen ? root.screen.width : implicitWidth, implicitWidth, root.widgetCenter)
+  margins.top: Config.popupTop
   implicitWidth: Config.dp(300)
   implicitHeight: content.implicitHeight
 
   Binding { target: NetworkListService; property: "active"; value: root.visible }
-  Binding { target: SystemMetricsService; property: "networksActive"; value: root.visible }
+  Binding { target: NetworkTrafficService; property: "active"; value: root.visible }
 
   onVisibleChanged: {
     if (visible) { content.forceActiveFocus(); return }
@@ -56,11 +57,8 @@ PanelWindow {
     Rectangle {
       anchors.fill: parent
       color: Colors.surface
-      // Square right corners (the window touches the screen edge).
-      topLeftRadius: Config.dp(20)
-      bottomLeftRadius: Config.dp(20)
-      topRightRadius: 0
-      bottomRightRadius: 0
+      border.width: 1
+      border.color: Colors.outlineVariant
 
       NetworksContent {
         id: content
@@ -70,8 +68,8 @@ PanelWindow {
         pingText: NetworkListService.pingText
         vpnOn: NetworkStatusService.datasystemsVpn
         vpnBusy: NetworkStatusService.vpnBusy
-        downText: NetworkList.formatRate(SystemMetricsService.netDown)
-        upText: NetworkList.formatRate(SystemMetricsService.netUp)
+        downText: NetworkList.formatRate(NetworkTrafficService.netDown)
+        upText: NetworkList.formatRate(NetworkTrafficService.netUp)
         onConnectRequested: function(name, password) { NetworkListService.connect(name, password) }
         onDisconnectRequested: NetworkListService.disconnect()
         onForgetConfirmed: function(name) { NetworkListService.forget(name) }

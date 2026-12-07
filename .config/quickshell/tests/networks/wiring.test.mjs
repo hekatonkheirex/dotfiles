@@ -1,5 +1,5 @@
 // Gate test: node tests/networks/wiring.test.mjs
-// Static wiring for the networks window pieces (R4 task 2). The working
+// Static wiring for the networks window pieces. The working
 // nmcli commands are pinned here as literals (copied from the old
 // bar/WifiPanel.qml) so they survive that file's removal.
 import { existsSync, readFileSync, readdirSync } from "node:fs"
@@ -61,43 +61,38 @@ for (const f of files) {
   assert.doesNotMatch(src, /^\s*component\s+\w+\s*:/m, `${f}: no inline component`)
   assert.doesNotMatch(src, /—/, `${f}: no em dash`)
 }
-assert.match(rd("../../scripts/m3-qmllint-gate.sh"), /bar\/networks\/\*\.qml/)
+assert.match(rd("../../scripts/qmllint-gate.sh"), /bar\/networks\/\*\.qml/)
 // Task 3: the window, shell wiring, Settings Network tab removed.
 const win = rd("../../bar/NetworksWindow.qml")
 assert.match(win, /signal dismissed\(\)/)
 assert.match(win, /WlrLayershell\.layer: WlrLayer\.Overlay/)
 assert.match(win, /exclusionMode: ExclusionMode\.Ignore/)
 assert.match(win, /WlrLayershell\.keyboardFocus: root\.visible \? WlrKeyboardFocus\.OnDemand : WlrKeyboardFocus\.None/)
-assert.match(win, /anchors\.right: true/)
-assert.match(win, /anchors\.bottom: true/)
-assert.match(win, /margins\.bottom: Config\.bottomBarHeight \+ Config\.dp\(10\)/)
+assert.match(win, /anchors\.left: true/)
+assert.match(win, /anchors\.top: true/)
+assert.match(win, /margins\.top: Config\.popupTop/)
 assert.match(win, /implicitWidth: Config\.dp\(300\)/)
 assert.match(win, /Binding \{ target: NetworkListService; property: "active"; value: root\.visible \}/)
-assert.match(win, /Binding \{ target: SystemMetricsService; property: "networksActive"; value: root\.visible \}/)
+assert.match(win, /Binding \{ target: NetworkTrafficService; property: "active"; value: root\.visible \}/)
 assert.match(win, /onDismissRequested: root\.dismissed\(\)/)
 assert.match(win, /FocusDismiss \{/, "focus loss (click on another window) dismisses")
 assert.match(win, /property alias forgetFor: content\.forgetFor/)
-// SystemMetricsService: the sidebar and the window each own a want flag.
-const metrics = rd("../../config/SystemMetricsService.qml")
-assert.match(metrics, /readonly property bool active: root\.sidebarActive \|\| root\.networksActive/)
-assert.match(rd("../../bar/sidebar/HomePage.qml"), /Binding \{ target: SystemMetricsService; property: "sidebarActive"; value: root\.active \}/)
-assert.doesNotMatch(rd("../../bar/sidebar/HomePage.qml"), /target: SystemMetricsService; property: "active"/)
 
 const shell = rd("../../shell.qml")
 const winInst = shell.slice(shell.indexOf("\n  NetworksWindow {"))
 assert.ok(shell.includes("\n  NetworksWindow {\n    id: networksWindow\n"), "shell instantiates NetworksWindow")
 assert.match(winInst, /visible: bar\.openPopup === "networks" && !lockScreen\.locked && !lockScreen\.compositorLocked/)
 assert.match(winInst, /onDismissed: bar\.openPopup = ""/)
-const bb = shell.slice(shell.indexOf("\n  BottomBar {"))
-assert.match(bb, /onNetworkRequested: \{\s*if \(lockScreen\.locked\) return\s*bar\.togglePopupByName\("networks"\)\s*\}/, "network button toggles the window")
+const bb = shell.slice(shell.indexOf("\n  TopBar {"))
+assert.match(shell, /onNetworksRequested: bar\.openPopup = "networks"/, "the quick settings Wi-Fi chevron opens the window")
 assert.doesNotMatch(shell, /devForgetName/)
 assert.match(shell, /function forgetPrompt\(name: string\): string \{[^}]*networksWindow\.forgetFor = name[^}]*bar\.openPopup = "networks"/)
-assert.match(rd("../../bar/Bar.qml"), /\["sidebar", "settings", "networks", "tray", "quickmenu", "launcher"\]/)
+assert.match(rd("../../bar/TopBar.qml"), /\["calendar", "settings", "networks", "quickmenu", "quicksettings", "bluetooth", "launcher"\]/)
 assert.match(rd("../../scripts/popup-ipc-check.sh"), /\bnetworks\b/)
 
 assert.ok(!existsSync(path("../../bar/WifiPanel.qml")), "WifiPanel.qml removed")
 assert.ok(!existsSync(path("../../bar/settings/NetworkTab.qml")), "NetworkTab.qml removed")
-const panel = rd("../../bar/settingsbar/SettingsSidebarContent.qml")
+const panel = rd("../../bar/settings/SettingsPopupContent.qml")
 assert.doesNotMatch(panel, /NetworkTab|devForgetName|title: "Wi-Fi"/)
 for (const f of ["../../README.md", "../../shell.qml"]) assert.doesNotMatch(rd(f), /WifiPanel|NetworkTab\.qml/, `${f}: no stale refs`)
 console.log("networks wiring ok")

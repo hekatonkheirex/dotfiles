@@ -7,12 +7,13 @@ import "powermenu"
 import "../config"
 import "../config/PowerMenuModel.js" as Model
 
-// Her powermenu as a full-screen overlay (popup route "quickmenu").
+// Power commands below the battery widget; confirmation remains modal.
 // poweroff, reboot, exit set `pendingIndex` and close, so the confirmation
 // window owns keyboard focus alone; hibernate, suspend and lock run at once.
 PanelWindow {
   id: root
 
+  required property real widgetCenter
   property int pendingIndex: -1
 
   signal dismissed()
@@ -27,8 +28,7 @@ PanelWindow {
     hibernate: ["systemctl", "hibernate"],
     suspend: ["systemctl", "suspend"]
   })
-  // Confirmation dialog texts (same as the QuickMenu had). The dialog draws
-  // Material Symbols, so its icons are Material names, not her remix glyphs.
+  // Confirmation dialog texts. The dialog draws Material Symbols for its icons.
   readonly property var labels: ({ poweroff: "Shut Down", reboot: "Restart", exit: "Log Out" })
   readonly property var descriptions: ({
     poweroff: "The computer will power off.",
@@ -70,16 +70,18 @@ PanelWindow {
   }
 
   visible: false
-  color: Qt.rgba(Colors.surface.r, Colors.surface.g, Colors.surface.b, 0.7)
+  color: "transparent"
   exclusionMode: ExclusionMode.Ignore
   WlrLayershell.namespace: Config.layerNamespace("powermenu")
   WlrLayershell.layer: WlrLayer.Overlay
-  WlrLayershell.keyboardFocus: root.visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+  WlrLayershell.keyboardFocus: root.visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
   anchors.top: true
-  anchors.bottom: true
   anchors.left: true
-  anchors.right: true
+  implicitWidth: Math.min(content.implicitWidth, root.screen ? root.screen.width : content.implicitWidth)
+  implicitHeight: content.implicitHeight
+  margins.left: Config.popupLeft(root.screen ? root.screen.width : implicitWidth, implicitWidth, root.widgetCenter)
+  margins.top: Config.popupTop
 
   onVisibleChanged: {
     if (!visible) return
@@ -90,21 +92,15 @@ PanelWindow {
     content.forceActiveFocus()
   }
 
-  // The backdrop: content only covers its own box, so clicks around it land here.
-  MouseArea {
-    anchors.fill: parent
-    acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-    onClicked: root.dismissed()
+  FocusDismiss {
+    target: root
+    onDismissed: root.dismissed()
   }
-
   PowerMenuContent {
     id: content
-    anchors.centerIn: parent
-    width: implicitWidth
-    height: implicitHeight
+    anchors.fill: parent
     focus: true
     locked: false
-    revealed: root.visible
     onActivated: function(id) { root.activate(id) }
     onDismissRequested: root.dismissed()
   }

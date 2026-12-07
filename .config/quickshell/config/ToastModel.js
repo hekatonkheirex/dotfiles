@@ -1,15 +1,9 @@
 .pragma library
 
-// Pure toast rules from her dunstrc (R6b). Urgency numbers are the
-// freedesktop ones: 0 low, 1 normal, 2 critical.
+// Freedesktop urgency: 0 low, 1 normal, 2 critical.
 
 var LIMIT = 5
 var LOW_MS = 3000
-
-// Accent slot for text and glyphs: low x6, normal x2, critical x1.
-function urgencySlot(urgency) {
-  return urgency === 2 ? 1 : urgency === 0 ? 6 : 2
-}
 
 // Milliseconds until the card goes; 0 means it stays until closed.
 // `expireMs`: the app's own timeout as Quickshell reports it, in milliseconds

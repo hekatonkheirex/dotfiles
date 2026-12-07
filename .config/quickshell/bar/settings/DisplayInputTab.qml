@@ -12,24 +12,9 @@ Flickable {
   id: displayInputTab
   property QtObject root: null
   readonly property bool compactLayout: root ? root.compactLayout : false
-  readonly property var transformOptions: [
-    { value: "normal", label: "Normal" },
-    { value: "90", label: "90°" },
-    { value: "180", label: "180°" },
-    { value: "270", label: "270°" },
-    { value: "flipped", label: "Flipped" },
-    { value: "flipped-90", label: "Flipped 90°" },
-    { value: "flipped-180", label: "Flipped 180°" },
-    { value: "flipped-270", label: "Flipped 270°" }
-  ]
-  readonly property var scrollMethodOptions: [
-    { value: "no-scroll", label: "No scroll" },
-    { value: "two-finger", label: "Two-finger" },
-    { value: "edge", label: "Edge" },
-    { value: "on-button-down", label: "On button down" }
-  ]
+  // The rows read their values only while the panel is open.
+  readonly property bool rowsLive: displayInputTab.visible && displayInputTab.root && displayInputTab.root.visible
   anchors.fill: parent
-  visible: root.currentTab === 2
   clip: true
   contentWidth: width
   contentHeight: mainColumn.implicitHeight
@@ -44,26 +29,20 @@ Flickable {
     displayInputTab.statusMessage = message
   }
 
-  onVisibleChanged: {
-    if (!visible) displayInputTab.statusMessage = ""
-  }
-
   Process {
     id: listOutputsProc
     command: ["niri", "msg", "-j", "outputs"]
-    running: displayInputTab.visible && displayInputTab.root && displayInputTab.root.visible && Config.isNiri
+    running: displayInputTab.rowsLive && Config.isNiri
     stdout: StdioCollector {
       onStreamFinished: {
         try {
-          var parsed = JSON.parse(text)
-          var names = Object.keys(parsed)
+          var names = Object.keys(JSON.parse(text))
           names.sort()
           outputsRepeater.model = names
-          displayInputTab.outputsLoaded = true
         } catch (e) {
           outputsRepeater.model = []
-          displayInputTab.outputsLoaded = true
         }
+        displayInputTab.outputsLoaded = true
       }
     }
   }
@@ -75,33 +54,27 @@ Flickable {
 
     SettingsPageHeader {
       pageTitle: "Display & Input"
-      subtitle: "Tune displays, pointer behaviour, and edge gestures from one place."
+      subtitle: "Resolution, scale and the touchpad."
     }
 
     SettingsCard {
-      id: outputsSurface
       visible: Config.isNiri
       variant: "filled"
       Layout.fillWidth: true
-      Layout.preferredHeight: outputsColumn.implicitHeight + Config.spacingMedium * 2
-      radius: Config.settingsCardRadius
+      Layout.preferredHeight: rows.implicitHeight + Config.spacingSmall * 2
+      radius: Config.radius
       surfaceColor: Colors.surfaceContainer
       outlineColor: Colors.outlineVariant
       outlineWidth: Config.themeBorderWidth
 
       ColumnLayout {
-        id: outputsColumn
+        id: rows
         anchors.fill: parent
-        anchors.margins: Config.spacingMedium
+        anchors.margins: Config.spacingSmall
         spacing: Config.spacingSmall
-
-        SettingsSectionLabel {
-          text: "Outputs"
-        }
 
         Repeater {
           id: outputsRepeater
-          Layout.fillWidth: true
           model: []
 
           delegate: ColumnLayout {
@@ -109,310 +82,93 @@ Flickable {
             Layout.fillWidth: true
             spacing: Config.spacingSmall
 
-            RowLayout {
-              Layout.fillWidth: true
-              spacing: Config.spacingSmall
-
-              IconGlyph {
-                iconLabel: "monitor"
-                iconColor: Colors.primary
-                iconSize: Config.iconSize + 4
-                Layout.alignment: Qt.AlignVCenter
-              }
-
-              ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 0
-
-                Text {
-                  Layout.fillWidth: true
-                  text: modelData
-                  color: Colors.fgSurface
-                  font.family: Config.fontFamily
-                  font.pixelSize: Config.textBodyLargeSize
-                  font.weight: Config.themeFontWeight
-                  elide: Text.ElideRight
-                }
-
-                Text {
-                  Layout.fillWidth: true
-                  text: "Output configuration"
-                  color: Colors.fgSurfaceVariant
-                  font.family: Config.fontFamily
-                  font.pixelSize: Config.textCaptionSize
-                }
-              }
+            Text {
+              text: modelData
+              color: Colors.primary
+              font.family: Config.monoFontFamily
+              font.pixelSize: 12
+              font.weight: Font.Bold
             }
-
             RemoteTextRow {
-              Layout.fillWidth: true
-              live: displayInputTab.visible && displayInputTab.root && displayInputTab.root.visible
+              live: displayInputTab.rowsLive
               cliFile: "outputs"; cliField: "mode"; extraArgs: [modelData]
               label: "Mode"
-              leadingIcon: "aspect_ratio"
               onWriteFailed: displayInputTab.onFieldFailed(message)
             }
             RemoteSliderRow {
-              Layout.fillWidth: true
-              live: displayInputTab.visible && displayInputTab.root && displayInputTab.root.visible
+              live: displayInputTab.rowsLive
               cliFile: "outputs"; cliField: "scale"; extraArgs: [modelData]
               label: "Scale"; min: 0.5; max: 3.0; decimals: 2
-              leadingIcon: "zoom_in"
-              onWriteFailed: displayInputTab.onFieldFailed(message)
-            }
-            RemoteChoiceRow {
-              Layout.fillWidth: true
-              live: displayInputTab.visible && displayInputTab.root && displayInputTab.root.visible
-              cliFile: "outputs"; cliField: "transform"; extraArgs: [modelData]
-              label: "Transform"
-              leadingIcon: "screen_rotation"
-
-
-              options: displayInputTab.transformOptions
               onWriteFailed: displayInputTab.onFieldFailed(message)
             }
           }
         }
 
         Text {
-          visible: !displayInputTab.outputsLoaded
-          Layout.fillWidth: true
-          text: "Detecting displays…"
+          visible: displayInputTab.outputsLoaded && outputsRepeater.count === 0
+          text: "No displays detected"
           color: Colors.fgSurfaceVariant
-          font.family: Config.fontFamily
-          font.pixelSize: Config.textBodySize
-          horizontalAlignment: Text.AlignHCenter
+          font.family: Config.monoFontFamily
+          font.pixelSize: 11
+        }
+
+        Rectangle {   // rule between displays and the touchpad
+          Layout.fillWidth: true
+          Layout.preferredHeight: 1
+          color: Colors.outlineVariant
         }
 
         Text {
-          visible: displayInputTab.outputsLoaded && outputsRepeater.count === 0
+          text: "Touchpad"
+          color: Colors.primary
+          font.family: Config.monoFontFamily
+          font.pixelSize: 12
+          font.weight: Font.Bold
+        }
+        RemoteSwitchRow {
+          live: displayInputTab.rowsLive
+          cliFile: "inputs"; cliField: "touchpad-tap"
+          title: "Tap to click"
+          onWriteFailed: displayInputTab.onFieldFailed(message)
+        }
+        RemoteSwitchRow {
+          live: displayInputTab.rowsLive
+          cliFile: "inputs"; cliField: "touchpad-natural-scroll"
+          title: "Natural scrolling"
+          onWriteFailed: displayInputTab.onFieldFailed(message)
+        }
+
+        Text {
+          visible: displayInputTab.statusMessage !== ""
           Layout.fillWidth: true
-          text: "No displays detected"
-          color: Colors.fgSurfaceVariant
-          font.family: Config.fontFamily
-          font.pixelSize: Config.textBodySize
-          horizontalAlignment: Text.AlignHCenter
+          text: displayInputTab.statusMessage
+          color: Colors.error
+          font.family: Config.monoFontFamily
+          font.pixelSize: 11
+          wrapMode: Text.WordWrap
         }
       }
     }
 
     SettingsCard {
       visible: Config.isMango
+      variant: "filled"
       Layout.fillWidth: true
-      Layout.preferredHeight: mangoNoteText.implicitHeight + Config.spacingMedium * 2
-      radius: Config.settingsCardRadius
+      Layout.preferredHeight: mangoNote.implicitHeight + Config.spacingMedium * 2
+      radius: Config.radius
       surfaceColor: Colors.surfaceContainer
       outlineColor: Colors.outlineVariant
       outlineWidth: Config.themeBorderWidth
 
       Text {
-        id: mangoNoteText
+        id: mangoNote
         anchors.fill: parent
         anchors.margins: Config.spacingMedium
-        text: "Mango display and input settings are managed in ~/.config/mango/*.conf. Edit the focused configuration there, then use Mod + Shift + Alt + R to reload Mango."
+        text: "Mango display and input settings are managed in ~/.config/mango/*.conf. Reload with Mod + Shift + Alt + R after an edit."
         color: Colors.fgSurfaceVariant
-        font.family: Config.fontFamily
-        font.pixelSize: Config.typeBodySmallSize
-        font.letterSpacing: Config.typeBodyTracking
-        lineHeight: Config.typeBodySmallLineHeight
-        lineHeightMode: Text.FixedHeight
+        font.family: Config.monoFontFamily
+        font.pixelSize: 11
         wrapMode: Text.WordWrap
-      }
-    }
-
-    SettingsCard {
-      visible: Config.isNiri
-      variant: "filled"
-      Layout.fillWidth: true
-      Layout.preferredHeight: inputColumn.implicitHeight + Config.spacingMedium * 2
-      radius: Config.settingsCardRadius
-      surfaceColor: Colors.surfaceContainer
-      outlineColor: Colors.outlineVariant
-      outlineWidth: Config.themeBorderWidth
-
-      ColumnLayout {
-        id: inputColumn
-        anchors.fill: parent
-        anchors.margins: Config.spacingMedium
-        spacing: Config.spacingMedium
-
-        SettingsSectionLabel {
-          text: "Input"
-        }
-
-        ColumnLayout {
-          Layout.fillWidth: true
-          spacing: Config.spacingSmall
-
-          Text {
-            text: "Touchpad"
-            color: Colors.fgSurface
-            font.family: Config.fontFamily
-            font.pixelSize: Config.textTitleSize
-            font.weight: Config.themeFontWeight
-          }
-
-          RemoteSwitchRow {
-            Layout.fillWidth: true
-            live: displayInputTab.visible && displayInputTab.root && displayInputTab.root.visible
-            cliFile: "inputs"; cliField: "touchpad-tap"
-            leadingIcon: "touch_app"; title: "Tap to click"
-            subtitle: "Use a light tap instead of pressing the pad"
-            onWriteFailed: displayInputTab.onFieldFailed(message)
-          }
-          RemoteSwitchRow {
-            objectName: "touchpad-natural-scroll"
-            Layout.fillWidth: true
-            live: displayInputTab.visible && displayInputTab.root && displayInputTab.root.visible
-            cliFile: "inputs"; cliField: "touchpad-natural-scroll"
-            leadingIcon: "swap_vert"; title: "Natural scrolling"
-            subtitle: "Scroll content in the direction your fingers move"
-            onWriteFailed: displayInputTab.onFieldFailed(message)
-          }
-          RemoteChoiceRow {
-            Layout.fillWidth: true
-            live: displayInputTab.visible && displayInputTab.root && displayInputTab.root.visible
-            cliFile: "inputs"; cliField: "touchpad-scroll-method"
-            label: "Scroll method"
-            leadingIcon: "swipe"
-            options: displayInputTab.scrollMethodOptions
-            onWriteFailed: displayInputTab.onFieldFailed(message)
-          }
-        }
-
-        ColumnLayout {
-          Layout.fillWidth: true
-          spacing: Config.spacingSmall
-
-          Text {
-            text: "Mouse"
-            color: Colors.fgSurface
-            font.family: Config.fontFamily
-            font.pixelSize: Config.textTitleSize
-            font.weight: Config.themeFontWeight
-          }
-
-          RemoteSwitchRow {
-            objectName: "mouse-natural-scroll"
-            Layout.fillWidth: true
-            live: displayInputTab.visible && displayInputTab.root && displayInputTab.root.visible
-            cliFile: "inputs"; cliField: "mouse-natural-scroll"
-            leadingIcon: "mouse"; title: "Natural scrolling"
-            subtitle: "Reverse the mouse wheel direction"
-            onWriteFailed: displayInputTab.onFieldFailed(message)
-          }
-          RemoteSliderRow {
-            objectName: "mouse-accel-speed"
-            Layout.fillWidth: true
-            live: displayInputTab.visible && displayInputTab.root && displayInputTab.root.visible
-            cliFile: "inputs"; cliField: "mouse-accel-speed"
-            label: "Accel speed"; min: -1.0; max: 1.0; decimals: 2
-            leadingIcon: "speed"
-            onWriteFailed: displayInputTab.onFieldFailed(message)
-          }
-        }
-
-        ColumnLayout {
-          Layout.fillWidth: true
-          spacing: Config.spacingSmall
-
-          Text {
-            text: "Trackpoint"
-            color: Colors.fgSurface
-            font.family: Config.fontFamily
-            font.pixelSize: Config.textTitleSize
-            font.weight: Config.themeFontWeight
-          }
-
-          RemoteSwitchRow {
-            objectName: "trackpoint-natural-scroll"
-            Layout.fillWidth: true
-            live: displayInputTab.visible && displayInputTab.root && displayInputTab.root.visible
-            cliFile: "inputs"; cliField: "trackpoint-natural-scroll"
-            leadingIcon: "mouse"; title: "Natural scrolling"
-            subtitle: "Reverse the trackpoint scroll direction"
-            onWriteFailed: displayInputTab.onFieldFailed(message)
-          }
-          RemoteSliderRow {
-            Layout.fillWidth: true
-            live: displayInputTab.visible && displayInputTab.root && displayInputTab.root.visible
-            cliFile: "inputs"; cliField: "trackpoint-accel-speed"
-            label: "Accel speed"; min: -1.0; max: 1.0; decimals: 2
-            leadingIcon: "speed"
-            onWriteFailed: displayInputTab.onFieldFailed(message)
-          }
-        }
-
-        // ponytail: deliberately scoped out of this pass — mouse-accel-profile,
-        // the dnd-edge-* trigger-width/height/delay-ms fields, and all four
-        // hot-corners are left for a fast-follow once this Remote*Row pattern
-        // is confirmed working end-to-end. Same mechanical shape, add rows
-        // using the same three components when that follow-up lands.
-        ColumnLayout {
-          Layout.fillWidth: true
-          spacing: Config.spacingSmall
-
-          Text {
-            text: "Edge gestures"
-            color: Colors.fgSurface
-            font.family: Config.fontFamily
-            font.pixelSize: Config.textTitleSize
-            font.weight: Config.themeFontWeight
-          }
-
-          RemoteSliderRow {
-            Layout.fillWidth: true
-            live: displayInputTab.visible && displayInputTab.root && displayInputTab.root.visible
-            cliFile: "inputs"; cliField: "view-scroll-max-speed"
-            label: "View-scroll max speed"; min: 200; max: 4000; unit: "px/s"
-            leadingIcon: "swipe_vertical"
-            onWriteFailed: displayInputTab.onFieldFailed(message)
-          }
-          RemoteSliderRow {
-            Layout.fillWidth: true
-            live: displayInputTab.visible && displayInputTab.root && displayInputTab.root.visible
-            cliFile: "inputs"; cliField: "workspace-switch-max-speed"
-            label: "Workspace-switch max speed"; min: 200; max: 4000; unit: "px/s"
-            leadingIcon: "workspaces"
-            onWriteFailed: displayInputTab.onFieldFailed(message)
-          }
-        }
-      }
-    }
-
-    Rectangle {
-      visible: displayInputTab.statusMessage !== ""
-      Layout.fillWidth: true
-      implicitHeight: statusText.implicitHeight + Config.spacingMedium * 2
-      radius: Config.shapeMedium
-      color: Colors.errorContainer
-      border.width: Config.themeBorderWidth
-      border.color: Colors.error
-
-      RowLayout {
-        anchors.fill: parent
-        anchors.margins: Config.spacingSmall
-        spacing: Config.spacingSmall
-
-        IconGlyph {
-          iconLabel: "warning"
-          iconColor: Colors.error
-          iconSize: Config.iconSize
-          Layout.alignment: Qt.AlignTop
-        }
-
-        Text {
-          id: statusText
-          Layout.fillWidth: true
-          text: displayInputTab.statusMessage
-          color: Colors.fgErrorContainer
-          font.family: Config.fontFamily
-          font.pixelSize: Config.typeBodySmallSize
-          font.letterSpacing: Config.typeBodyTracking
-          lineHeight: Config.typeBodySmallLineHeight
-          lineHeightMode: Text.FixedHeight
-          wrapMode: Text.WordWrap
-        }
       }
     }
   }

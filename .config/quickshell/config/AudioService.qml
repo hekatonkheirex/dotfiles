@@ -15,14 +15,12 @@ QtObject {
   property bool observedMuted: false
   property real observedMicVolume: 0.5
   property bool observedMicMuted: false
-  property bool indicatorActive: false
   property bool popupActive: false
-  property bool sidebarActive: false
   property bool barActive: false
   property bool watcherEnabled: true
 
-  readonly property bool sinkActive: indicatorActive || popupActive || sidebarActive || barActive
-  readonly property bool micActive: popupActive || sidebarActive
+  readonly property bool sinkActive: popupActive || barActive
+  readonly property bool micActive: popupActive
 
   function pollSink() {
     if (!root.sinkActive || sinkControl.running || sinkVolumePending || sinkMutePending || sinkQuery.running) return
@@ -83,6 +81,18 @@ QtObject {
     root.muted = !root.muted
     sinkMutePending = true
     root.runSinkControl()
+  }
+
+  function setMicVolume(value) {
+    root.micVolume = Math.max(0, Math.min(1, value))
+    micVolumePending = true
+    root.runMicControl()
+  }
+
+  function toggleMicMute() {
+    root.micMuted = !root.micMuted
+    micMutePending = true
+    root.runMicControl()
   }
 
   function restartWatcher() {

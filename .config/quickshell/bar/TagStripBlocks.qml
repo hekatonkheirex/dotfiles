@@ -2,12 +2,8 @@ import QtQuick
 import "../config"
 import "../config/TagStrip.js" as TagStrip
 
-// Her workspaces row on niri: one equal-width block per existing workspace in
-// her color order. Focused is solid, occupied 0.3, the empty trailing
-// workspace is invisible (0.2 on hover), a non-focused block is 0.6 on hover.
-// Click focuses, right click moves the focused window there, the wheel steps
-// to the previous or next workspace. Pure view: the owner supplies the model
-// and performs the actions.
+// Click focuses, right click moves the focused window, and the wheel steps
+// between workspaces. The owner supplies the model and performs the actions.
 Item {
   id: root
 
@@ -15,6 +11,7 @@ Item {
   property int forceHoverIdx: -1   // render checks
   readonly property var blocks: TagStrip.tagStates(root.workspaces)
   property real wheelAccum: 0
+  implicitWidth: blocks.length * 24
 
   signal activated(int idx)
   signal moveRequested(int idx)
@@ -35,14 +32,30 @@ Item {
         readonly property bool hovered: mouse.containsMouse || (block !== null && root.forceHoverIdx === block.idx)
         width: root.blocks.length > 0 ? root.width / root.blocks.length : 0
         height: parent.height
+        clip: true
+        Accessible.role: Accessible.Button
+        Accessible.name: slot.block ? "Workspace " + slot.block.idx : ""
+        Accessible.description: slot.block ? slot.block.state : ""
+        Accessible.onPressAction: if (slot.block) root.activated(slot.block.idx)
 
         Rectangle {
-          objectName: "block"
           anchors.fill: parent
-          color: slot.block ? Colors.elenaAccent(slot.block.slot) : "transparent"
-          opacity: slot.block ? TagStrip.opacityFor(slot.block.state, slot.hovered) : 0
-          bottomLeftRadius: slot.block && slot.block.roundLeft ? height : 0
-          bottomRightRadius: slot.block && slot.block.roundRight ? height : 0
+          color: Colors.barSelection
+          visible: slot.hovered
+        }
+
+        // The workspace as a square: filled with the accent when focused,
+        // filled when occupied, an outline when empty.
+        Rectangle {
+          objectName: "block"
+          anchors.centerIn: parent
+          width: 10
+          height: 10
+          readonly property string state: slot.block ? slot.block.state : "empty"
+          color: state === "focused" ? Colors.primary : state === "occupied" ? Colors.barText : "transparent"
+          border.width: state === "empty" ? 1 : 0
+          border.color: Colors.barText
+          opacity: slot.block ? TagStrip.opacityFor(state, slot.hovered) : 0
           Behavior on opacity {
             enabled: !Config.reducedMotion
             NumberAnimation { duration: 200 }

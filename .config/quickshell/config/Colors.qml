@@ -1,4 +1,4 @@
-// Material 3 semantic palette for the elena style.
+// Semantic color roles shared by Quickshell surfaces and theme exports.
 //
 // Roles read the active two-mode Matugen cache. Live palettes come from the
 // wallpaper; fixed palettes are exported here before Matugen renders the
@@ -20,10 +20,9 @@ QtObject {
   signal fixedPaletteSaveFailed(var error)
 
   // The desktop synchronizer takes ~30s. It lives here, not in the Appearance
-  // tab: that tab sits in a Loader, and closing the sidebar or changing page
+  // tab: that tab sits in a Loader, and closing Settings or changing section
   // destroyed it and killed the script before Niri/kitty were refreshed.
   signal paletteSyncFinished(int exitCode)
-  property bool paletteSyncRunning: paletteSyncProc.running
   property bool paletteSyncQueued: false
   property string paletteSyncMode: "auto"
 
@@ -109,8 +108,7 @@ QtObject {
   property var lightPalette: ({})
   property var darkPalette: ({})
   readonly property bool dynamicPaletteLoaded: Object.keys(lightPalette).length > 0 && Object.keys(darkPalette).length > 0
-  // 0 = auto, 1 = light, 2 = dark. Settings is the persisted owner; this
-  // compatibility property keeps existing color bindings stable.
+  // 0 = auto, 1 = light, 2 = dark; Settings is the persisted owner.
   property int themePreference: Settings.themePreference
   property bool systemDark: false
   property bool darkMode: themePreference === 1 ? false : (themePreference === 2 ? true : systemDark)
@@ -121,39 +119,13 @@ QtObject {
     Settings.colorVariant,
     darkMode
   )
-  readonly property string paletteFamilyLabel: PaletteCatalog.familyLabel(Settings.colorPalette)
-  readonly property string paletteVariantLabel: PaletteCatalog.variantLabel(
-    Settings.colorPalette,
-    resolvedPaletteVariant
-  )
-  readonly property string paletteSource: Settings.colorSource === "fixed"
-    ? ("Fixed · " + paletteFamilyLabel + " · " + paletteVariantLabel)
-    : (dynamicPaletteLoaded ? "Live (wallpaper)" : "Live (fallback)")
 
-
-  // Reference-rice accent slots mapped onto this palette. The bottom bar and
-  // the dock cycle this ramp; change the table here, not in the bar.
-  // Slot 6 sits on `surface`, not on a tertiary container. Matugen's
-  // on_primary_container is near-white in light mode and dark in dark mode,
-  // which vanishes on surface. Take whichever of the two roles contrasts more.
-  // Primary family so it follows the wallpaper hue; slot 3 already holds tertiary.
-  function luma(c) { return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b }
-  readonly property color accent6:
-    Math.abs(luma(fgPrimaryContainer) - luma(surface)) >= Math.abs(luma(primaryContainer) - luma(surface))
-      ? fgPrimaryContainer : primaryContainer
-
-  function elenaAccent(n) {
-    switch (n) {
-    case 1: return error
-    case 2: return secondary
-    case 3: return tertiary
-    case 4: return primary
-    case 5: return inversePrimary
-    case 6: return accent6
-    case 8: return outline
-    default: return primary
-    }
-  }
+  // Neutral terminal chrome; semantic alerts still follow the system palette.
+  readonly property color barSurface: darkMode ? "#141414" : "#f4f3ef"
+  readonly property color barSelection: darkMode ? "#292929" : "#e2e0da"
+  readonly property color barText: darkMode ? "#e6e5e0" : "#242422"
+  readonly property color barMuted: darkMode ? "#a6a5a0" : "#5e5d59"
+  readonly property color barRule: darkMode ? "#313131" : "#d4d2cc"
 
   function authoredMaterialPalette(mode) {
     var dark = mode === "dark"
@@ -362,7 +334,7 @@ QtObject {
     }
   }
 
-  // Light M3 Expressive roles.
+  // Light Material roles.
   readonly property color l_background:                 "#fff8f7"
   readonly property color l_surface:                   "#fff8f7"
   readonly property color l_surfaceDim:                "#ead5d8"
@@ -399,7 +371,7 @@ QtObject {
   readonly property color l_shadow:                    "#000000"
   readonly property color l_scrim:                     "#000000"
 
-  // Dark M3 Expressive roles.
+  // Dark Material roles.
   readonly property color d_background:                 "#1b1013"
   readonly property color d_surface:                   "#1b1013"
   readonly property color d_surfaceDim:                "#1b1013"
@@ -446,60 +418,18 @@ QtObject {
   property color surfaceContainerHighest:   paletteRole(darkMode ? "dark" : "light", "surface_container_highest", darkMode ? d_surfaceContainerHighest : l_surfaceContainerHighest)
   property color primary:                   paletteRole(darkMode ? "dark" : "light", "primary", darkMode ? d_primary : l_primary)
   property color fgPrimary:                 paletteRole(darkMode ? "dark" : "light", "on_primary", darkMode ? d_onPrimary : l_onPrimary)
-  property color fgPrimaryContainer:        paletteRole(darkMode ? "dark" : "light", "on_primary_container", darkMode ? d_onPrimaryContainer : l_onPrimaryContainer)
-  property color primaryContainer:          paletteRole(darkMode ? "dark" : "light", "primary_container", darkMode ? d_primaryContainer : l_primaryContainer)
   property color secondary:                 paletteRole(darkMode ? "dark" : "light", "secondary", darkMode ? d_secondary : l_secondary)
-  property color secondaryContainer:        paletteRole(darkMode ? "dark" : "light", "secondary_container", darkMode ? d_secondaryContainer : l_secondaryContainer)
-  property color fgSecondaryContainer:      paletteRole(darkMode ? "dark" : "light", "on_secondary_container", darkMode ? d_onSecondaryContainer : l_onSecondaryContainer)
   property color tertiary:                  paletteRole(darkMode ? "dark" : "light", "tertiary", darkMode ? d_tertiary : l_tertiary)
-  property color tertiaryContainer:         paletteRole(darkMode ? "dark" : "light", "tertiary_container", darkMode ? d_tertiaryContainer : l_tertiaryContainer)
-  property color fgTertiaryContainer:       paletteRole(darkMode ? "dark" : "light", "on_tertiary_container", darkMode ? d_onTertiaryContainer : l_onTertiaryContainer)
   property color error:                    paletteRole(darkMode ? "dark" : "light", "error", darkMode ? d_error : l_error)
-  property color errorContainer:           paletteRole(darkMode ? "dark" : "light", "error_container", darkMode ? d_errorContainer : l_errorContainer)
-  property color fgErrorContainer:         paletteRole(darkMode ? "dark" : "light", "on_error_container", darkMode ? d_onErrorContainer : l_onErrorContainer)
   property color fgSurface:                paletteRole(darkMode ? "dark" : "light", "on_surface", darkMode ? d_onSurface : l_onSurface)
   property color fgSurfaceVariant:         paletteRole(darkMode ? "dark" : "light", "on_surface_variant", darkMode ? d_onSurfaceVariant : l_onSurfaceVariant)
   property color outline:                 paletteRole(darkMode ? "dark" : "light", "outline", darkMode ? d_outline : l_outline)
   property color outlineVariant:          paletteRole(darkMode ? "dark" : "light", "outline_variant", darkMode ? d_outlineVariant : l_outlineVariant)
-  property color inversePrimary:           paletteRole(darkMode ? "dark" : "light", "inverse_primary", darkMode ? d_inversePrimary : l_inversePrimary)
-  property color primaryFixed:              paletteRole(darkMode ? "dark" : "light", "primary_fixed", primary)
   property color shadow:                  paletteRole(darkMode ? "dark" : "light", "shadow", darkMode ? d_shadow : l_shadow)
   property color scrim:                   paletteRole(darkMode ? "dark" : "light", "scrim", darkMode ? d_scrim : l_scrim)
 
-
-  readonly property color chromeSurface: surfaceContainerHigh
-  readonly property color readingSurface: chromeSurface
-  // Fixed palette families intentionally reuse their source palette's surface
-  // tones for M3 containers. Some families therefore have the same value for
-  // secondaryContainer and the surrounding settings surface. Keep navigation
-  // selection visible with a restrained fixed-accent wash while preserving
-  // the normal M3 secondary container for Live palettes.
-    ? Qt.tint(surfaceContainerLow, Qt.rgba(primaryFixed.r, primaryFixed.g, primaryFixed.b, darkMode ? 0.22 : 0.12))
-    : secondaryContainer
-
-  // Semantic status roles. Components should use these aliases instead of
-  // introducing local status colors.
-
-  property color brightness:               primary
-  property color destructive:              error
-
-
-  function weatherIcon(desc) {
-    var d = (desc || "").toLowerCase();
-    if (d.indexOf("clear") !== -1) return "sunny";
-    if (d.indexOf("partly") !== -1 || d.indexOf("mainly") !== -1) return "partly_cloudy_day";
-    if (d.indexOf("cloudy") !== -1 || d.indexOf("overcast") !== -1) return "cloud";
-    if (d.indexOf("fog") !== -1) return "foggy";
-    if (d.indexOf("drizzle") !== -1 || d.indexOf("shower") !== -1) return "rainy";
-    if (d.indexOf("rain") !== -1) return "rainy";
-    if (d.indexOf("snow") !== -1) return "snowing";
-    if (d.indexOf("thunder") !== -1) return "thunderstorm";
-    return "sunny";
-  }
-
-  // M3 state layers. These are intentionally expressed from the active
-  // semantic colors so light/dark behavior stays coherent.
-  property color hoverOverlay:             Qt.rgba(fgSurface.r, fgSurface.g, fgSurface.b, darkMode ? 0.08 : 0.08)
-  property color pressOverlay:             Qt.rgba(fgSurface.r, fgSurface.g, fgSurface.b, darkMode ? 0.12 : 0.12)
+  // State layers, derived from the active semantic colors.
+  property color hoverOverlay:             Qt.rgba(fgSurface.r, fgSurface.g, fgSurface.b, 0.08)
+  property color pressOverlay:             Qt.rgba(fgSurface.r, fgSurface.g, fgSurface.b, 0.12)
   property color focusOverlay:             Qt.rgba(primary.r, primary.g, primary.b, 0.12)
 }

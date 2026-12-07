@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Apple Calendar events from a public iCloud link, via scripts/ics_events.py.
+// Google and Apple Calendar events from their public ICS links, via scripts/ics_events.py.
 // Fetches only while the agenda page is showing, for the month grid's range.
 QtObject {
   id: root

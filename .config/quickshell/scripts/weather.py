@@ -3,9 +3,15 @@ import datetime
 import urllib.request
 import urllib.parse
 import json
+import os
 import sys
+import time
 
 REQUEST_TIMEOUT = 4
+# ipapi.co rate-limits repeated lookups (every shell reload asks again), so the
+# result is cached; a stale copy still serves when the lookup fails.
+IP_CACHE = os.path.expanduser("~/.cache/quickshell/weather-ip-location.json")
+IP_CACHE_TTL = 6 * 3600
 
 
 def fetch_json(url):
@@ -39,7 +45,33 @@ def get_manual_location(query):
     return None
 
 
+def read_ip_cache():
+    try:
+        with open(IP_CACHE, encoding="utf-8") as f:
+            data = json.load(f)
+        return float(data["lat"]), float(data["lon"]), data["city"], data["country"], float(data["at"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 def get_ip_location():
+    cached = read_ip_cache()
+    if cached and time.time() - cached[4] < IP_CACHE_TTL:
+        return cached[:4]
+    location = lookup_ip_location()
+    if location:
+        try:
+            os.makedirs(os.path.dirname(IP_CACHE), exist_ok=True)
+            with open(IP_CACHE, "w", encoding="utf-8") as f:
+                json.dump({"lat": location[0], "lon": location[1], "city": location[2],
+                           "country": location[3], "at": time.time()}, f)
+        except OSError as e:
+            sys.stderr.write(f"Weather IP cache error: {e}\n")
+        return location
+    return cached[:4] if cached else None
+
+
+def lookup_ip_location():
     try:
         params = urllib.parse.urlencode({
             "fields": "status,lat,lon,city,countryCode",

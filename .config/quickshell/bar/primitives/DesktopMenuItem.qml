@@ -20,7 +20,7 @@ MenuItem {
     elide: Text.ElideRight
   }
   background: Rectangle {
-    radius: Config.shapeCompact
+    radius: Config.radius
     color: root.highlighted ? Qt.tint(Colors.surfaceContainerHigh, Colors.hoverOverlay) : "transparent"
     border.width: root.activeFocus ? 1 : 0
     border.color: Colors.primary

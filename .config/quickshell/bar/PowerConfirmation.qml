@@ -23,8 +23,8 @@ FocusScope {
   property int focusedButton: 0
   readonly property int dialogPadding: 24
   readonly property int dialogSpacing: 16
-  readonly property int dialogRadius: (Config.shapeLarge + Config.spacingSmall)
   readonly property int dialogButtonHeight: Config.controlHitSize
+  readonly property int dialogButtonBorderWidth: 1
 
   signal confirmed()
   signal cancelled()
@@ -117,16 +117,10 @@ FocusScope {
       Math.max(280,
         root.width - (48)))
     height: dialogContent.implicitHeight + root.dialogPadding * 2
-    radius: root.dialogRadius
     color: root.dialogColor
-    DashedFrame {
-      anchors.fill: parent
-      active: root.opened
-      radius: dialog.radius
-      strokeColor: root.dialogBorderColor
-    }
+    border.width: 1
+    border.color: root.dialogBorderColor
     z: 2
-
 
     Column {
       id: dialogContent
@@ -136,9 +130,9 @@ FocusScope {
 
       Text {
         width: parent.width
-        text: "/ CONFIRM ACTION /"
+        text: "CONFIRM ACTION"
         color: root.dialogSecondaryTextColor
-        font.family: "monospace"
+        font.family: Config.monoFontFamily
         font.pixelSize: Config.typeLabelSmallSize
         font.letterSpacing: Config.typeMonoTracking
       }
@@ -160,7 +154,7 @@ FocusScope {
           width: parent.width - (root.actionIcon !== "" ? 38 : 0)
           text: root.actionLabel !== "" ? "Confirm " + root.actionLabel + "?" : "Confirm power action"
           color: root.dialogTextColor
-          font.family: Config.fontFamily
+          font.family: Config.monoFontFamily
           font.pixelSize: Config.typeTitleLargeSize
           font.weight: Config.typeMediumWeight
           font.letterSpacing: Config.typeTitleTracking
@@ -176,7 +170,7 @@ FocusScope {
           ? root.actionDescription
           : "This action will take effect immediately."
         color: root.dialogSecondaryTextColor
-        font.family: Config.fontFamily
+        font.family: Config.monoFontFamily
         font.pixelSize: Config.typeBodyLargeSize
         font.letterSpacing: Config.typeBodyTracking
         lineHeight: Config.typeBodyLargeLineHeight
@@ -204,16 +198,11 @@ FocusScope {
           Layout.preferredWidth: Math.max(80, cancelLabel.implicitWidth + Config.spacingPage)
           implicitHeight: root.dialogButtonHeight
           height: root.dialogButtonHeight
-          radius: (height / 2)
           activeFocusOnTab: true
-          color: {
-            var overlay = cancelMouse.pressed ? Colors.pressOverlay
-              : (cancelMouse.containsMouse ? Colors.hoverOverlay
-                : Qt.rgba(0, 0, 0, 0))
-            return Qt.tint("transparent", overlay)
-          }
-          border.width: (root.focusedButton === 0 ? Config.themeFocusBorderWidth : 0)
-          border.color: Colors.primary
+          color: cancelMouse.pressed ? Colors.pressOverlay
+            : (cancelMouse.containsMouse ? Colors.hoverOverlay : "transparent")
+          border.width: root.focusedButton === 0 ? Config.themeFocusBorderWidth : root.dialogButtonBorderWidth
+          border.color: root.focusedButton === 0 ? Colors.primary : Colors.outlineVariant
 
           Accessible.role: Accessible.Button
           Accessible.name: "Cancel"
@@ -231,7 +220,7 @@ FocusScope {
             anchors.centerIn: parent
             text: "Cancel"
             color: root.cancelTextColor
-            font.family: Config.fontFamily
+            font.family: Config.monoFontFamily
             font.pixelSize: Config.typeLabelLargeSize
             font.weight: Config.typeMediumWeight
             font.letterSpacing: Config.typeLabelTracking
@@ -256,16 +245,11 @@ FocusScope {
           Layout.preferredWidth: Math.max(88, confirmLabel.implicitWidth + Config.spacingPage)
           implicitHeight: root.dialogButtonHeight
           height: root.dialogButtonHeight
-          radius: (height / 2)
           activeFocusOnTab: true
-          color: {
-            var overlay = confirmMouse.pressed ? Colors.pressOverlay
-              : (confirmMouse.containsMouse ? Colors.hoverOverlay
-                : Qt.rgba(0, 0, 0, 0))
-            return Qt.tint(Colors.errorContainer, overlay)
-          }
-          border.width: (root.focusedButton === 1 ? Config.themeFocusBorderWidth : 0)
-          border.color: Colors.primary
+          color: confirmMouse.pressed ? Colors.pressOverlay
+            : (confirmMouse.containsMouse ? Colors.hoverOverlay : "transparent")
+          border.width: root.focusedButton === 1 ? Config.themeFocusBorderWidth : root.dialogButtonBorderWidth
+          border.color: root.focusedButton === 1 ? Colors.primary : Colors.outlineVariant
 
           Accessible.role: Accessible.Button
           Accessible.name: root.actionLabel !== "" ? root.actionLabel : "Confirm"
@@ -282,8 +266,8 @@ FocusScope {
             id: confirmLabel
             anchors.centerIn: parent
             text: root.actionLabel !== "" ? root.actionLabel : "Confirm"
-            color: Colors.fgErrorContainer
-            font.family: Config.fontFamily
+            color: Colors.error
+            font.family: Config.monoFontFamily
             font.pixelSize: Config.typeLabelLargeSize
             font.weight: Config.typeMediumWeight
             font.letterSpacing: Config.typeLabelTracking
@@ -309,7 +293,7 @@ FocusScope {
         width: parent.width
         text: "ESC CANCEL · TAB CHOOSE"
         color: root.dialogSecondaryTextColor
-        font.family: "monospace"
+        font.family: Config.monoFontFamily
         font.pixelSize: Config.typeLabelSmallSize
         font.letterSpacing: Config.typeMonoTracking
         wrapMode: Text.Wrap

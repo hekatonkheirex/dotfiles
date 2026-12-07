@@ -1,4 +1,4 @@
-// Elena action-button input, focus and accessibility. The visual implementation
+// Action-button input, focus and accessibility. The visual implementation
 // supplies layout and colors and reads hovered / pressed for pointer state.
 import QtQuick
 import "../../config"
@@ -17,8 +17,7 @@ Item {
   property string accessibleName: ""
   property string accessibleDescription: ""
   property string tooltipText: ""
-  property bool expressiveSelectedShape: false
-  readonly property bool filled: root.selected || root.variant === "filled" || root.variant === "pill"
+  readonly property bool filled: root.selected || root.variant === "filled"
   property real iconSize: Config.iconSize + 4
   property real contentSpacing: Config.spacingMedium
 

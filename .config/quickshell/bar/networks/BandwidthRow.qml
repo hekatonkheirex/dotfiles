@@ -1,8 +1,8 @@
 import QtQuick
 import "../../config"
 
-// Her bandwidth row: down arrow x1 and up arrow x2, each half centered,
-// Mb/s text in monospace 14pt.
+// Bandwidth row: a down arrow and an up arrow, each half centered, with the
+// Mb/s value in mono beside it.
 Row {
   id: root
   property string downText: ""
@@ -19,22 +19,22 @@ Row {
       Row {
         id: pair
         anchors.centerIn: parent
-        spacing: Config.dp(3)
+        spacing: Config.dp(4)
         Text {
           objectName: half.up ? "bandUpSymbol" : "bandDownSymbol"
           anchors.verticalCenter: parent.verticalCenter
-          text: half.up ? "" : ""
-          color: Colors.elenaAccent(half.up ? 2 : 1)
-          font.family: BottomBarFonts.materialFamily
-          font.pixelSize: Math.round(17 * 4 / 3 * Config.elenaScale)   // 17pt
+          text: half.up ? "\uf062" : "\uf063"
+          color: Colors.fgSurfaceVariant
+          font.family: IconFonts.glyphFamily
+          font.pixelSize: 13
         }
         Text {
           objectName: half.up ? "bandUpText" : "bandDownText"
           anchors.verticalCenter: parent.verticalCenter
           text: half.up ? root.upText : root.downText
           color: Colors.fgSurface
-          font.family: "monospace"
-          font.pixelSize: Math.round(14 * 4 / 3 * Config.elenaScale)   // 14pt
+          font.family: Config.monoFontFamily
+          font.pixelSize: 13
         }
       }
     }

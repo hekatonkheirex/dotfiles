@@ -1,21 +1,15 @@
 .pragma library
 
-// Pure geometry for her rofi launcher layout (R6c).
+var LINES = 8
+var WIDTH_DP = 440
 
-var LINES = 8          // her listview `lines: 8`, fixed height
-var MIN_WIDTH_DP = 560
-
-// 50 percent of the screen, never narrower than `minPx`, never wider than the
-// screen less `gapPx` on each side.
-function windowWidth(screenW, minPx, gapPx) {
-  var w = Math.round(screenW * 0.5)
-  if (w < minPx) w = minPx
-  var cap = screenW - 2 * gapPx
-  return Math.max(0, Math.min(w, cap))
+function windowWidth(screenW, preferredPx, gapPx) {
+  return Math.max(0, Math.min(preferredPx, screenW - 2 * gapPx))
 }
 
-function listHeight(rowPx, spacingPx) {
-  return LINES * rowPx + (LINES - 1) * spacingPx
+function listHeight(count, rowPx, spacingPx) {
+  var rows = Math.min(count, LINES)
+  return rows * rowPx + Math.max(0, rows - 1) * spacingPx
 }
 
 // Centered position along one axis.

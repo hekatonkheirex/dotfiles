@@ -2,9 +2,9 @@ pragma Singleton
 import QtQml
 import Quickshell
 import Quickshell.Io
-import "BottomBarModel.js" as BottomBarModel
+import "TopBarModel.js" as TopBarModel
 
-// Wi-Fi signal bucket and VPN state for the bottom bar. nmcli monitor wakes a
+// Wi-Fi signal bucket, network name and VPN state for the top bar. nmcli monitor wakes a
 // refresh on any NetworkManager change; a 10 s timer is the fallback. Nothing
 // runs while no consumer sets `active`. `--rescan no` reads NetworkManager's
 // cached scan: the default (auto) would trigger a Wi-Fi rescan every ~30 s.
@@ -14,6 +14,7 @@ QtObject {
   property bool active: false
   property bool connected: false
   property int signal: 0
+  property string ssid: ""
   property bool nmVpn: false
   property bool datasystemsVpn: false
   property bool vpnBusy: false
@@ -31,12 +32,13 @@ QtObject {
   }
 
   property Process wifiQuery: Process {
-    command: ["sh", "-c", "nmcli -t -f ACTIVE,SIGNAL dev wifi list --rescan no"]
+    command: ["sh", "-c", "nmcli -t -f ACTIVE,SIGNAL,SSID dev wifi list --rescan no"]
     stdout: StdioCollector {
       onStreamFinished: {
-        var r = BottomBarModel.parseWifi(text)
+        var r = TopBarModel.parseWifi(text)
         root.connected = r.connected
         root.signal = r.signal
+        root.ssid = r.ssid
       }
     }
   }
@@ -44,7 +46,7 @@ QtObject {
   property Process vpnQuery: Process {
     command: ["sh", "-c", "nmcli -t -f TYPE,STATE con show --active"]
     stdout: StdioCollector {
-      onStreamFinished: root.nmVpn = BottomBarModel.parseVpn(text)
+      onStreamFinished: root.nmVpn = TopBarModel.parseVpn(text)
     }
   }
 

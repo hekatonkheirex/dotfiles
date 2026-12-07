@@ -3,9 +3,8 @@ import Quickshell
 import Quickshell.Io
 import "../config"
 
-// Niri (and mango) workspace state and actions for the top strip. No visuals:
-// Bar.qml keeps it visible with zero size because its refreshers are gated on
-// `visible`. `workspaces` is [{idx, isFocused, isOccupied}] sorted by idx.
+// Workspace state and actions for the bar. `workspaces` holds
+// {idx, isFocused, isOccupied} records sorted by index.
 Item {
   id: root
 

@@ -1,5 +1,5 @@
-// Bluetooth content for the Settings Bluetooth tab. Lifted out of the old
-// standalone Bluetooth popup.
+// Bluetooth content for the Settings Bluetooth section: power, connected
+// devices (disconnect) and a scan with pairing.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -14,9 +14,7 @@ Item {
   implicitHeight: contentColumn.implicitHeight
 
   property bool btOn: false
-  property bool discoverable: false
   property bool scanning: false
-  property string renameMac: ""
   property string statusMessage: ""
   property bool statusKnown: false
   property bool unavailable: false
@@ -36,9 +34,7 @@ Item {
     root.statusKnown = true
     root.unavailable = true
     root.btOn = false
-    root.discoverable = false
     root.scanning = false
-    root.renameMac = ""
     root.statusMessage = message
     btListModel.clear()
     scanListModel.clear()
@@ -62,7 +58,6 @@ Item {
         root.unavailable = false
         root.statusMessage = ""
         root.btOn = poweredYes
-        root.discoverable = out.indexOf("Discoverable: yes") >= 0
         if (root.btOn) {
           listQuery.running = true
         } else {
@@ -144,16 +139,6 @@ Item {
     }
   }
 
-  Process {
-    id: renameProcess
-    running: false
-    onExited: (exitCode) => {
-      root.statusMessage = exitCode === 0 ? "Bluetooth device renamed." : "Could not rename Bluetooth device."
-      root.renameMac = ""
-      refreshTimer.start()
-    }
-  }
-
   Timer {
     id: refreshTimer
     interval: 1000
@@ -176,62 +161,35 @@ Item {
     pairProcess.running = true
   }
 
-  function startRename(mac, name) {
-    root.renameMac = mac
-    renameField.input.text = name
-    renameField.input.forceActiveFocus()
-  }
-
-  function renameDevice() {
-    var name = renameField.input.text.trim()
-    if (!root.renameMac || name === "") return
-    root.statusMessage = "Renaming Bluetooth device..."
-    renameProcess.command = ["bluetoothctl", "set-alias", root.renameMac, name]
-    renameProcess.running = true
-  }
+  ListModel { id: btListModel }
 
   Column {
     id: contentColumn
     width: parent.width
-    spacing: Config.spacingMedium
+    spacing: Config.spacingSmall
 
     RowLayout {
       width: parent.width
-      spacing: Config.spacingMedium
+      spacing: Config.spacingSmall
 
-      Item { Layout.fillWidth: true }
-
-      IconButton {
-        iconLabel: "refresh"
-        size: 28
-        iconSize: 20
-        enabled: !listQuery.running
-        accessibleName: "Refresh Bluetooth devices"
-        tooltipText: "Refresh Bluetooth devices"
-        onClicked: root.refresh()
+      Text {
+        Layout.fillWidth: true
+        text: "Bluetooth"
+        color: Colors.fgSurface
+        font.family: Config.monoFontFamily
+        font.pixelSize: 12
+        font.weight: Font.Bold
       }
-
-      IconButton {
-        iconLabel: "bluetooth_searching"
-        size: 28
-        iconSize: 20
-        enabled: root.btOn && !root.scanning
-        accessibleName: "Scan for Bluetooth devices"
-        tooltipText: "Scan for Bluetooth devices"
-        onClicked: root.scanDevices()
+      OptionChip {
+        visible: root.btOn
+        label: root.scanning ? "Scanning…" : "Scan"
+        enabled: !root.scanning
+        onActivated: root.scanDevices()
       }
-
-      SwitchControl {
-        id: btSwitch
+      CompactToggle {
         checked: root.btOn
-        activeColor: Colors.primary
-        surfaceContainerHighest: Colors.surfaceContainerHighest
-        outline: Colors.outline
-        motionDuration: Config.motionMedium
-        reducedMotion: Config.reducedMotion
-        accessibleName: "Bluetooth enabled"
         enabled: root.statusKnown && !root.unavailable
-
+        accessibleName: "Bluetooth enabled"
         onToggled: {
           var newState = !root.btOn
           Quickshell.execDetached(["bluetoothctl", "power", newState ? "on" : "off"])
@@ -241,393 +199,91 @@ Item {
       }
     }
 
-    ListItem {
+    Text {
       width: parent.width
-      visible: root.statusKnown && !root.unavailable && root.btOn
-      leadingIcon: "visibility"
-      title: "Discoverable"
-      subtitle: root.discoverable ? "Nearby devices can find this computer" : "Hidden from nearby devices"
-      toggleControl: discoverableSwitch
-      SwitchControl {
-        id: discoverableSwitch
-        checked: root.discoverable
-        activeColor: Colors.primary
-        surfaceContainerHigh: Colors.surfaceContainerHigh
-        surfaceContainerHighest: Colors.surfaceContainerHighest
-        outline: Colors.outline
-        motionDuration: Config.motionMedium
-        reducedMotion: Config.reducedMotion
-        accessibleName: "Bluetooth discoverable"
-        onToggled: {
-          var next = !root.discoverable
-          Quickshell.execDetached(["bluetoothctl", "discoverable", next ? "on" : "off"])
-          root.discoverable = next
-        }
-      }
+      visible: !root.statusKnown || root.unavailable || !root.btOn
+      text: !root.statusKnown ? "Checking…"
+        : root.unavailable ? "Bluetooth unavailable"
+        : "Turned off"
+      color: root.unavailable ? Colors.error : Colors.fgSurfaceVariant
+      font.family: Config.monoFontFamily
+      font.pixelSize: 11
     }
 
-    ColumnLayout {
-      width: parent.width
-      spacing: Config.spacingSmall
-      visible: !root.statusKnown
-
-      Item { Layout.preferredHeight: 12 }
-
-      LoadingIndicator {
-        Layout.alignment: Qt.AlignHCenter
-        size: 40
-        contained: true
-        running: statusQuery.running
-        accessibleName: "Checking Bluetooth status"
-      }
-
-      Text {
-        Layout.alignment: Qt.AlignHCenter
-        text: "Checking Bluetooth status"
-        color: Colors.fgSurface
-        font.family: Config.fontFamily
-        font.pixelSize: Config.typeTitleLargeSize
-        font.weight: Config.typeStrongWeight
-        font.letterSpacing: Config.typeTitleTracking
-        lineHeight: Config.typeTitleLargeLineHeight
-        lineHeightMode: Text.FixedHeight
-      }
-    }
-
-    ColumnLayout {
-      width: parent.width
-      spacing: Config.spacingSmall
-      visible: root.unavailable
-
-      Item { Layout.preferredHeight: 12 }
-
-      IconGlyph {
-        Layout.alignment: Qt.AlignHCenter
-        iconLabel: "bluetooth_disabled"
-        iconColor: Colors.error
-        iconSize: 48
-        iconOpacity: 0.75
-      }
-
-      Text {
-        Layout.fillWidth: true
-        text: "Bluetooth unavailable"
-        horizontalAlignment: Text.AlignHCenter
-        color: Colors.fgSurface
-        font.family: Config.fontFamily
-        font.pixelSize: Config.typeTitleLargeSize
-        font.weight: Config.typeStrongWeight
-        font.letterSpacing: Config.typeTitleTracking
-        lineHeight: Config.typeTitleLargeLineHeight
-        lineHeightMode: Text.FixedHeight
-      }
-
-      Text {
-        Layout.fillWidth: true
-        text: "bluetoothctl is unavailable or returned an error."
-        horizontalAlignment: Text.AlignHCenter
-        wrapMode: Text.WordWrap
-        color: Colors.fgSurfaceVariant
-        font.family: Config.fontFamily
-        font.pixelSize: Config.typeBodyMediumSize
-        font.letterSpacing: Config.typeBodyTracking
-        lineHeight: Config.typeBodyMediumLineHeight
-        lineHeightMode: Text.FixedHeight
-      }
-    }
-
-    // Bluetooth is Off
-    ColumnLayout {
-      width: parent.width
-      spacing: Config.spacingSmall
-      visible: root.statusKnown && !root.unavailable && !root.btOn
-
-      Item {
-        Layout.preferredHeight: 12
-      }
-
-      IconGlyph {
-        Layout.alignment: Qt.AlignHCenter
-        iconLabel: "bluetooth_disabled"
-        iconColor: Colors.fgSurfaceVariant
-        iconSize: 48
-        iconOpacity: 0.25
-      }
-
-      Text {
-        Layout.alignment: Qt.AlignHCenter
-        text: "Bluetooth is turned off"
-        color: Colors.fgSurface
-        font.family: Config.fontFamily
-        font.pixelSize: Config.typeTitleLargeSize
-        font.weight: Config.typeStrongWeight
-        font.letterSpacing: Config.typeTitleTracking
-        lineHeight: Config.typeTitleLargeLineHeight
-        lineHeightMode: Text.FixedHeight
-      }
-
-      Text {
-        Layout.alignment: Qt.AlignHCenter
-        text: "Enable Bluetooth to view connected devices."
-        color: Colors.fgSurfaceVariant
-        font.family: Config.fontFamily
-        font.pixelSize: Config.typeBodyMediumSize
-        font.letterSpacing: Config.typeBodyTracking
-        lineHeight: Config.typeBodyMediumLineHeight
-        lineHeightMode: Text.FixedHeight
-      }
-    }
-
-    // Bluetooth is On
-    ColumnLayout {
-      width: parent.width
-      spacing: Config.spacingSmall
-      visible: root.statusKnown && !root.unavailable && root.btOn
-
-      ListModel {
-        id: btListModel
-      }
-
-      ListView {
-        id: listView
-        Layout.fillWidth: true
-        Layout.preferredHeight: contentHeight
-        interactive: false // the Settings page scrolls, not the list
-        model: btListModel
-        clip: true
-        spacing: 0
-        delegate: btItemDelegate
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: SettingsScrollBar { scrollTarget: listView }
-      }
-
-      Text {
-        Layout.fillWidth: true
-        text: "No connected devices found"
-        visible: btListModel.count === 0 && !listQuery.running
-        horizontalAlignment: Text.AlignHCenter
-        color: Colors.fgSurfaceVariant
-        font.family: Config.fontFamily
-        font.pixelSize: Config.typeTitleSmallSize
-        font.letterSpacing: Config.typeTitleTracking
-        lineHeight: Config.typeTitleSmallLineHeight
-        lineHeightMode: Text.FixedHeight
-      }
-    }
-
-    ColumnLayout {
-      width: parent.width
-      spacing: Config.spacingSmall
-      visible: root.statusKnown && !root.unavailable && root.btOn && (root.scanning || scanListModel.count > 0)
-
-      RowLayout {
-        Layout.fillWidth: true
+    Repeater {
+      model: root.btOn ? btListModel : null
+      delegate: RowLayout {
+        required property string name
+        required property string mac
+        required property string battery
+        width: contentColumn.width
         spacing: Config.spacingSmall
 
         Text {
           Layout.fillWidth: true
-          text: root.scanning ? "Scanning..." : "Nearby Devices"
-          color: Colors.fgSurfaceVariant
-          font.family: Config.fontFamily
-          font.pixelSize: Config.typeLabelSmallSize
-          font.weight: Config.typeMediumWeight
-          font.letterSpacing: Config.typeLabelTracking
-          lineHeight: Config.typeLabelSmallLineHeight
-          lineHeightMode: Text.FixedHeight
+          text: name
+          elide: Text.ElideRight
+          color: Colors.fgSurface
+          font.family: Config.monoFontFamily
+          font.pixelSize: 12
         }
-
-        LoadingIndicator {
-          visible: root.scanning
-          size: 20
-          running: root.scanning
-          accessibleName: "Scanning for Bluetooth devices"
-          Layout.preferredWidth: root.scanning ? 20 : 0
-          Layout.preferredHeight: 20
+        Text {
+          visible: battery !== ""
+          text: battery + "%"
+          color: parseInt(battery) <= 20 ? Colors.error : Colors.fgSurfaceVariant
+          font.family: Config.monoFontFamily
+          font.pixelSize: 11
         }
-      }
-
-      ListView {
-        id: scanListView
-        Layout.fillWidth: true
-        Layout.preferredHeight: contentHeight
-        interactive: false // the Settings page scrolls, not the list
-        model: scanListModel
-        clip: true
-        spacing: 0
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: SettingsScrollBar { scrollTarget: scanListView }
-
-        delegate: Item {
-          id: scanDelegate
-          width: ListView.view.width
-          height: scanRow.height + (hasDivider ? listDivider.height : 0)
-          readonly property bool hasDivider: index < ListView.view.count - 1
-
-          ListItem {
-            id: scanRow
-            width: parent.width
-            leadingIcon: "bluetooth"
-            title: model.name
-            subtitle: model.mac
-            accessibleName: "Pair with " + model.name
-            IconButton {
-              size: 28
-              iconSize: 18
-              iconLabel: "link"
-              accessibleName: "Pair with " + model.name
-              tooltipText: "Pair device"
-              onClicked: root.pairDevice(model.mac)
-            }
-          }
-
-          ListDivider {
-            id: listDivider
-            anchors.bottom: parent.bottom
-            insetStart: 48
-            insetEnd: Config.spacingSmall
-            visible: scanDelegate.hasDivider
+        OptionChip {
+          label: "Disconnect"
+          onActivated: {
+            Quickshell.execDetached(["bluetoothctl", "disconnect", mac])
+            refreshTimer.start()
           }
         }
-      }
-    }
-
-    RowLayout {
-      Layout.fillWidth: true
-      visible: root.renameMac !== ""
-      spacing: Config.spacingSmall
-
-      TextFieldControl {
-        id: renameField
-        Layout.fillWidth: true
-        Layout.preferredHeight: 36
-        placeholder: "New device name"
-        accessibleName: "New Bluetooth device name"
-      }
-
-      ActionButton {
-        Layout.preferredWidth: 72
-        Layout.preferredHeight: 36
-        labelText: "Save"
-        variant: "filled"
-        accessibleName: "Save Bluetooth device name"
-        onActivated: root.renameDevice()
       }
     }
 
     Text {
       width: parent.width
-      text: root.statusMessage
-      color: Colors.primary
-      font.family: Config.fontFamily
-      font.pixelSize: Config.typeBodyMediumSize
-      font.letterSpacing: Config.typeBodyTracking
-      lineHeight: Config.typeBodyMediumLineHeight
-      lineHeightMode: Text.FixedHeight
-      wrapMode: Text.Wrap
-      visible: root.statusMessage !== ""
+      visible: root.btOn && btListModel.count === 0 && !listQuery.running
+      text: "No connected devices"
+      color: Colors.fgSurfaceVariant
+      font.family: Config.monoFontFamily
+      font.pixelSize: 11
     }
-  }
 
-  Component {
-    id: btItemDelegate
+    Repeater {
+      model: root.btOn ? scanListModel : null
+      delegate: RowLayout {
+        required property string name
+        required property string mac
+        width: contentColumn.width
+        spacing: Config.spacingSmall
 
-    Item {
-      id: connectedDelegate
-      width: ListView.view.width
-      height: itemRow.height + (hasDivider ? listDivider.height : 0)
-      readonly property bool hasDivider: index < ListView.view.count - 1
-
-      ListItem {
-        id: itemRow
-        width: parent.width
-        leadingIcon: "bluetooth"
-        leadingIconColor: Colors.primary
-        title: model.name
-        subtitle: model.mac
-        accessibleName: model.name + " Bluetooth device"
-
-        Item {
-          id: deviceActionArea
-          width: (Config.controlHitSize * 2 + Config.spacingCompact)
-          height: Config.controlHitSize
-          anchors.verticalCenter: parent.verticalCenter
-          readonly property bool showActions: itemRow.hovered || disconnectButton.hovered || renameButton.hovered
-
-          Row {
-            spacing: Config.spacingCompact
-            anchors.centerIn: parent
-            visible: model.battery !== "" && !deviceActionArea.showActions
-
-            Text {
-              text: model.battery + "%"
-              color: parseInt(model.battery) <= 20 ? Colors.error : Colors.fgSurfaceVariant
-              font.family: Config.fontFamily
-              font.pixelSize: Config.typeBodyMediumSize
-              font.weight: Config.typeStrongWeight
-              font.letterSpacing: Config.typeBodyTracking
-              lineHeight: Config.typeBodyMediumLineHeight
-              lineHeightMode: Text.FixedHeight
-              anchors.verticalCenter: parent.verticalCenter
-            }
-
-            IconGlyph {
-              iconLabel: {
-                var b = parseInt(model.battery)
-                if (isNaN(b)) return "battery_unknown"
-                if (b <= 10) return "battery_alert"
-                if (b <= 20) return "battery_1_bar"
-                if (b <= 40) return "battery_2_bar"
-                if (b <= 60) return "battery_3_bar"
-                if (b <= 80) return "battery_4_bar"
-                if (b <= 95) return "battery_5_bar"
-                return "battery_full"
-              }
-              iconColor: parseInt(model.battery) <= 20 ? Colors.error : Colors.fgSurfaceVariant
-              iconSize: 18
-              anchors.verticalCenter: parent.verticalCenter
-            }
-          }
-
-          Row {
-            spacing: Config.spacingCompact
-            anchors.centerIn: parent
-            visible: deviceActionArea.showActions
-
-            IconButton {
-              id: disconnectButton
-              size: 28
-              iconSize: 20
-              iconLabel: "link_off"
-              iconColor: Colors.error
-              accessibleName: "Disconnect " + model.name
-              tooltipText: accessibleName
-              onClicked: {
-                Quickshell.execDetached(["bluetoothctl", "disconnect", model.mac])
-                refreshTimer.start()
-              }
-            }
-
-            IconButton {
-              id: renameButton
-              size: 28
-              iconSize: 20
-              iconLabel: "edit"
-              iconColor: Colors.primary
-              accessibleName: "Rename " + model.name
-              tooltipText: accessibleName
-              onClicked: root.startRename(model.mac, model.name)
-            }
-          }
+        Text {
+          Layout.fillWidth: true
+          text: name
+          elide: Text.ElideRight
+          color: Colors.fgSurfaceVariant
+          font.family: Config.monoFontFamily
+          font.pixelSize: 12
+        }
+        OptionChip {
+          label: "Pair"
+          onActivated: root.pairDevice(mac)
         }
       }
+    }
 
-      ListDivider {
-        id: listDivider
-        anchors.bottom: parent.bottom
-        insetStart: 48
-        insetEnd: Config.spacingSmall
-        visible: connectedDelegate.hasDivider
-      }
+    Text {
+      width: parent.width
+      visible: root.statusMessage !== "" && root.statusKnown && !root.unavailable
+      text: root.statusMessage
+      color: Colors.fgSurfaceVariant
+      font.family: Config.monoFontFamily
+      font.pixelSize: 11
+      wrapMode: Text.Wrap
     }
   }
 }

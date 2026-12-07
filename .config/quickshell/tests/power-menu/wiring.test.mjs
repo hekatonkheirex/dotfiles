@@ -3,21 +3,6 @@ import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import assert from "node:assert/strict"
 const rd = p => readFileSync(fileURLToPath(new URL(p, import.meta.url)), "utf8")
-const settings = rd("../../config/Settings.qml")
-const tab = rd("../../bar/settings/AppearanceTab.qml")
-
-assert.match(settings, /powerMenuQuote: "Take a breath\."/)
-assert.match(settings, /powerMenuQuoteAuthor: ""/)
-for (const k of ["powerMenuQuote", "powerMenuQuoteAuthor"]) {
-  assert.match(settings, new RegExp(`property alias ${k}: adapter\\.${k}`))
-  assert.match(settings, new RegExp(`property string ${k}: root\\.defaults\\.${k}`))
-  assert.match(settings, new RegExp(`${k} = root\\.defaults\\.${k}`))
-  assert.match(tab, new RegExp(`Settings\\.${k}\\b`))
-}
-assert.match(tab, /accessibleName: "Power menu quote"/)
-assert.match(tab, /accessibleName: "Power menu quote author"/)
-console.log("power-menu wiring ok")
-
 // Task 3: the overlay replaces the QuickMenu; route name stays "quickmenu".
 import { existsSync } from "node:fs"
 const shell = rd("../../shell.qml")
@@ -26,9 +11,8 @@ assert.ok(!existsSync(fileURLToPath(new URL("../../bar/QuickMenu.qml", import.me
 assert.doesNotMatch(shell, /\bQuickMenu\s*\{|quickMenu\./, "shell.qml no longer uses QuickMenu")
 assert.match(shell, /PowerMenu \{\s*id: powerMenu/)
 assert.match(shell, /visible: bar\.openPopup === "quickmenu" && !lockScreen\.locked && !lockScreen\.compositorLocked/)
-const logout = shell.match(/onLogoutRequested: \{[^}]*\}/)[0]
-assert.match(logout, /bar\.togglePopupByName\("quickmenu"\)/)
-assert.doesNotMatch(logout, /until R3/)
+assert.match(shell, /onPowerRequested: bar\.openPopup = "quickmenu"/, "the quick settings power button opens the power menu")
+assert.match(shell, /PowerMenu \{[^}]*widgetCenter: bar\.content\.widgetCenter\("quick"\)/, "the power menu opens under the status button")
 assert.match(shell, /"qsquickmenu-trigger": "quickmenu"/)
 assert.match(shell, /function quickmenu\(\) \{\s*if \(lockScreen\.locked\) return\s*bar\.openPopup = bar\.openPopup === "quickmenu" \? "" : "quickmenu"/)
 const confirm = shell.match(/id: powerConfirmationWindow[\s\S]*?\n  \}\n/)[0]
@@ -40,9 +24,10 @@ assert.match(confirm, /onCancelled: powerMenu\.cancelPending\(\)/)
 // Window contract.
 assert.match(menu, /WlrLayershell\.layer: WlrLayer\.Overlay/)
 assert.match(menu, /exclusionMode: ExclusionMode\.Ignore/)
-assert.match(menu, /keyboardFocus: root\.visible \? WlrKeyboardFocus\.Exclusive : WlrKeyboardFocus\.None/)
+assert.match(menu, /keyboardFocus: root\.visible \? WlrKeyboardFocus\.OnDemand : WlrKeyboardFocus\.None/)
 assert.match(menu, /Config\.layerNamespace\("powermenu"\)/)
-for (const e of ["top", "bottom", "left", "right"]) assert.match(menu, new RegExp(`anchors\\.${e}: true`))
+for (const e of ["top", "left"]) assert.match(menu, new RegExp(`anchors\\.${e}: true`))
+assert.doesNotMatch(menu, /anchors\.(right|bottom): true/)
 assert.match(menu, /PowerMenuContent \{[\s\S]*locked: false/)
 assert.match(menu, /property int pendingIndex: -1/)
 assert.match(menu, /signal dismissed\(\)/)
@@ -50,14 +35,17 @@ assert.match(menu, /signal lockRequested\(\)/)
 // Commands: exit via safe-logout, hibernate/suspend via systemctl.
 assert.match(menu, /scripts\/safe-logout\.sh/)
 for (const c of ["poweroff", "reboot", "hibernate", "suspend"]) assert.match(menu, new RegExp(`\\["systemctl", "${c}"\\]`))
-// Backdrop click outside the panel dismisses (window-level MouseArea).
-assert.match(menu, /MouseArea \{\s*anchors\.fill: parent[\s\S]*?onClicked: root\.dismissed\(\)/)
+assert.match(menu, /FocusDismiss \{[\s\S]*?onDismissed: root\.dismissed\(\)/)
 console.log("power-menu task 3 wiring ok")
 
-// Task 2 review fixes.
-assert.match(rd("../../bar/powermenu/TerminalLine.qml"), /running: root\.visible && root\.live && !Config\.reducedMotion/, "cursor stays solid under reduced motion")
-assert.match(rd("../../bar/powermenu/PaletteRow.qml"), /leftPadding: Config\.dp\(16\) - Config\.dp\(15\)/, "first circle takes her -15 S margin too")
-console.log("power-menu review fixes ok")
+// Flat terminal design: no Elena palette, scale or icon-font artifacts in the owned files.
+const owned = ["../../bar/PowerMenu.qml", "../../bar/PowerConfirmation.qml", "../../config/PowerMenuModel.js",
+  "../../bar/powermenu/PowerButton.qml", "../../bar/powermenu/PowerMenuContent.qml", "../../bar/powermenu/LockSurfaceContent.qml"]
+for (const f of owned) {
+  const s = rd(f)
+  assert.doesNotMatch(s, /elenaAccent|elenaScale|IconFonts\.(family|textFamily|materialFamily)\b|icomoon|IcoMoon|ElenaIcons|\\ue[0-9a-f]{3}/i, f + " has no Elena or IcoMoon artifacts")
+}
+console.log("power-menu flat design ok")
 
 // Logout safety routing (Task 3 review): exit goes through safe-logout.sh,
 // confirm ids park in pendingIndex before any immediate run, and only
@@ -74,14 +62,5 @@ assert.match(menu, /onVisibleChanged: \{\s*if \(!visible\) return[\s\S]*?root\.p
 assert.match(shell, /function requestLock\(\) \{[^}]*powerMenu\.cancelPending\(\)/)
 console.log("power-menu logout safety ok")
 
-// Final review: Reset Appearance restores the quote; the rows keep visible labels.
-const resetFn = settings.slice(settings.indexOf("function resetAppearanceToDefaults()"), settings.indexOf("JsonAdapter {"))
-for (const k of ["powerMenuQuote", "powerMenuQuoteAuthor"]) {
-  assert.match(resetFn, new RegExp(`${k} = root\\.defaults\\.${k}`), "Reset Appearance resets " + k)
-  assert.match(tab, new RegExp(`function on${k[0].toUpperCase() + k.slice(1)}Changed\\(\\) \\{\\s*if \\(!${k}Field\\.input\\.activeFocus\\) ${k}Field\\.input\\.text = Settings\\.${k}`), k + " field follows resets")
-}
-assert.match(tab, /SettingsSectionLabel \{ text: "Power menu" \}\s*Text \{\s*text: "Quote"[\s\S]*?id: powerMenuQuoteField[\s\S]*?Text \{\s*text: "Author line"[\s\S]*?id: powerMenuQuoteAuthorField/, "visible labels")
-assert.match(tab, /accessibleName: "Power menu quote author"\s*accessibleDescription: "The author line under the power menu quote/)
-assert.match(rd("../../bar/powermenu/PowerMenuContent.qml"), /live: root\.revealed/)
-assert.match(menu, /revealed: root\.visible/)
+assert.doesNotMatch(menu, /revealed:/, "the overlay has no reveal state")
 console.log("power-menu final review ok")

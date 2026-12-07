@@ -5,7 +5,6 @@ import Quickshell.Wayland
 import Quickshell.Io
 import "../config"
 import "primitives"
-import "sidebar"
 
 PanelWindow {
   id: root
@@ -15,13 +14,9 @@ PanelWindow {
   property bool muted: false
   readonly property bool continuous: osdType === "volume" || osdType === "brightness" || osdType === "kbdlight"
   readonly property bool meterVisible: continuous && !(osdType === "volume" && muted)
-  // Volume and brightness use her icomoon glyphs (same as the sidebar tiles).
-  // The rest have no glyph in her fonts and keep Material Symbols, like the
-  // sidebar weather disc.
-  readonly property bool materialGlyph: osdType !== "volume" && osdType !== "brightness" && osdType !== "kbdlight"
   readonly property string symbol: {
-    if (osdType === "volume") return "\uef74"
-    if (osdType === "brightness" || osdType === "kbdlight") return "\ue983"
+    if (osdType === "volume") return muted ? "volume_off" : "volume_up"
+    if (osdType === "brightness" || osdType === "kbdlight") return "brightness_6"
     if (osdType === "mic") return muted ? "mic_off" : "mic"
     if (osdType === "airplane") return muted ? "airplanemode_active" : "airplanemode_inactive"
     if (osdType === "bluetooth") return muted ? "bluetooth_disabled" : "bluetooth"
@@ -42,22 +37,18 @@ PanelWindow {
     if (osdType === "bluetooth") return muted ? "Disabled" : "Enabled"
     return Math.round(value * 100) + "%"
   }
-  // Her slider colors: volume x5, brightness x1, off states x8 (SliderTile).
   readonly property bool off: (osdType === "volume" || osdType === "mic" || osdType === "bluetooth") && muted
-  readonly property color signalColor: off ? Colors.elenaAccent(8) : Colors.elenaAccent(accentSlot)
-  readonly property int accentSlot: osdType === "volume" ? 5
-    : (osdType === "mic" ? 2 : (osdType === "bluetooth" || osdType === "airplane" ? 4 : 1))
-  readonly property int pad: Config.dp(8) + Config.dp(16)   // frame + inner padding
-  readonly property int textPx: Math.round(12 * 4 / 3 * Config.elenaScale)
+  readonly property color signalColor: off ? Colors.fgSurfaceVariant : Colors.primary
+  readonly property int pad: Config.spacingMedium
+  readonly property int textPx: Math.max(12, Config.typeBodyMediumSize)
 
-  implicitWidth: Config.dp(340)
-  implicitHeight: Config.dp(112)
+  implicitWidth: 320
+  implicitHeight: 70
   color: "transparent"
   exclusionMode: ExclusionMode.Normal
   WlrLayershell.namespace: Config.layerNamespace("osd")
   anchors.bottom: true
-  // Above the 48 px bottom bar.
-  margins.bottom: Config.bottomBarHeight + Config.dp(20)
+  margins.bottom: Config.dp(20)
 
   visible: false
 
@@ -220,52 +211,50 @@ PanelWindow {
     }
   }
 
-  // Same card as the toasts: solid surface in a surfaceContainer frame.
+  // Same one-pixel frame as the notification toasts.
   Rectangle {
     id: osdSurface
     objectName: "osdSurface"
     anchors.fill: parent
-    radius: Config.dp(18)
     opacity: root.osdOpacity
     color: Colors.surface
-    border.width: Config.dp(8)
-    border.color: Colors.surfaceContainer
-
-    SymbolDisc {
-      id: disc
-      objectName: "osdDisc"
-      x: root.pad
-      anchors.verticalCenter: parent.verticalCenter
-      width: Config.dp(46)
-      color: root.signalColor
-      glyph: root.symbol
-      family: root.materialGlyph ? Config.iconFont : BottomBarFonts.family
-      glyphSize: Math.round(14 * 4 / 3 * Config.elenaScale)
-    }
+    border.width: 1
+    border.color: Colors.outlineVariant
 
     Column {
-      x: root.pad + disc.width + Config.dp(14)
-      width: parent.width - x - root.pad
+      x: root.pad
+      width: parent.width - 2 * root.pad
       anchors.verticalCenter: parent.verticalCenter
-      spacing: Config.dp(10)
+      spacing: Config.spacingSmall
 
       Row {
         width: parent.width
+        spacing: Config.spacingSmall
+
+        IconGlyph {
+          id: glyph
+          iconLabel: root.symbol
+          iconColor: root.signalColor
+          iconSize: 18
+          anchors.verticalCenter: parent.verticalCenter
+        }
         Text {
           objectName: "osdTitle"
-          width: parent.width - readoutText.implicitWidth
+          width: parent.width - glyph.width - readoutText.implicitWidth - 2 * parent.spacing
+          anchors.verticalCenter: parent.verticalCenter
           text: root.osdTitle
           color: Colors.fgSurface
-          font.family: BottomBarFonts.textFamily
+          font.family: Config.monoFontFamily
           font.pixelSize: root.textPx
           elide: Text.ElideRight
         }
         Text {
           id: readoutText
           objectName: "osdReadout"
+          anchors.verticalCenter: parent.verticalCenter
           text: root.readout
           color: root.off ? root.signalColor : Colors.fgSurface
-          font.family: BottomBarFonts.textFamily
+          font.family: Config.monoFontFamily
           font.pixelSize: root.textPx
         }
       }
@@ -274,15 +263,13 @@ PanelWindow {
         objectName: "osdMeter"
         visible: root.meterVisible
         width: parent.width
-        height: Config.dp(10)
-        radius: height / 2
+        height: Config.dp(3)
         color: Colors.surfaceContainerHighest
 
         Rectangle {
           objectName: "osdFill"
           width: parent.width * Math.max(0, Math.min(1, root.value))
           height: parent.height
-          radius: parent.radius
           color: root.signalColor
           Behavior on width {
             enabled: !Config.reducedMotion

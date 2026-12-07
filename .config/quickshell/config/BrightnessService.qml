@@ -9,12 +9,10 @@ QtObject {
 
   property real pct: 0
   property bool initialized: false
-  property bool indicatorActive: false
   property bool popupActive: false
-  property bool sidebarActive: false
   property bool watcherEnabled: true
 
-  readonly property bool active: indicatorActive || popupActive || sidebarActive
+  readonly property bool active: popupActive
 
   function poll() {
     if (!root.active) return

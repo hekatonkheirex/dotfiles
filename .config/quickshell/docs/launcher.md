@@ -23,6 +23,8 @@ Fewer than 3 results and no calculation: fallback rows appear in order: Brave Se
 
 `Ctrl+K` (also `Shift+F10`, `Menu`) opens the action panel for the selected row. Enter runs the first action. Existing keys are unchanged (`Ctrl+N/P`, `Tab`, `Alt+J/K`, `Esc`).
 
+Typing selects the top-ranked result. Use the arrow keys to move selection or click a result to open it. Right-click opens that result’s actions. Hovering never changes selection.
+
 | Row | Actions |
 |---|---|
 | app | Open, Run in terminal, Copy launch command |

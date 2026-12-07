@@ -6,7 +6,6 @@ import QtQml
 import Quickshell
 import Quickshell.Io
 import "PaletteCatalog.js" as PaletteCatalog
-import "DockModel.js" as DockModel
 
 FileView {
   id: root
@@ -23,15 +22,7 @@ FileView {
   // Keep persisted defaults in one place. JsonAdapter needs these values for
   // missing keys, while the reset actions reuse the same snapshot below.
   readonly property var defaults: ({
-    schemaVersion: 4,
-    dockEnabled: true,
-    dockPinned: "brave-origin,kitty",
-    sidebarEdgeHover: true,
-    micIndicator: true,
-    powerMenuQuote: "Take a breath.",
-    powerMenuQuoteAuthor: "",
-    calendarWeekStartsMonday: false,
-    clock24h: true,
+    schemaVersion: 9,
     doNotDisturb: false,
     fontPixelSize: 12,
     iconSize: 20,
@@ -53,8 +44,7 @@ FileView {
     themePreference: 0,
     weatherAllowIpGeolocation: false,
     weatherLocation: "",
-    weatherRefreshIntervalMinutes: 15,
-    weatherUnits: "metric"
+    weatherEnabled: true
   })
 
   // FileView's preload flag only arms the asynchronous read. Explicitly
@@ -79,20 +69,10 @@ FileView {
     var stored = JSON.parse(root.text())
     var needsSave = stored.schemaVersion !== root.defaults.schemaVersion
     if (needsSave) {
-      // R6: her normal toast timeout is 8 s; only the old untouched 5 s default moves.
+      // Only the old untouched 5 s default moves to the current duration.
       if (stored.schemaVersion < 3 && stored.notificationToastDurationMs === 5000)
         notificationToastDurationMs = root.defaults.notificationToastDurationMs
       adapter.schemaVersion = root.defaults.schemaVersion
-    }
-    var migratedPalette = PaletteCatalog.migratePaletteId(colorPalette)
-    if (migratedPalette !== colorPalette) {
-      colorPalette = migratedPalette
-      needsSave = true
-    }
-    var normalizedPins = DockModel.pinnedToCsv(dockPinned)
-    if (normalizedPins !== dockPinned) {
-      dockPinned = normalizedPins
-      needsSave = true
     }
     if (needsSave) root.save()
     initialLoadComplete = true
@@ -103,14 +83,6 @@ FileView {
   }
 
   // Every key here has a reader. Delete a key from this file and settings.json together.
-  property alias dockEnabled: adapter.dockEnabled
-  property alias dockPinned: adapter.dockPinned
-  property alias sidebarEdgeHover: adapter.sidebarEdgeHover
-  property alias micIndicator: adapter.micIndicator
-  property alias powerMenuQuote: adapter.powerMenuQuote
-  property alias powerMenuQuoteAuthor: adapter.powerMenuQuoteAuthor
-  property alias calendarWeekStartsMonday: adapter.calendarWeekStartsMonday
-  property alias clock24h: adapter.clock24h
   property alias doNotDisturb: adapter.doNotDisturb
   property alias fontPixelSize: adapter.fontPixelSize
   property alias iconSize: adapter.iconSize
@@ -132,26 +104,11 @@ FileView {
   property alias themePreference: adapter.themePreference
   property alias weatherAllowIpGeolocation: adapter.weatherAllowIpGeolocation
   property alias weatherLocation: adapter.weatherLocation
-  property alias weatherRefreshIntervalMinutes: adapter.weatherRefreshIntervalMinutes
-  property alias weatherUnits: adapter.weatherUnits
+  property alias weatherEnabled: adapter.weatherEnabled
 
 
   function save() {
     root.writeAdapter()
-  }
-
-  function resetAppearanceToDefaults() {
-    fontPixelSize = root.defaults.fontPixelSize
-    iconSize = root.defaults.iconSize
-    spacingScale = root.defaults.spacingScale
-    colorSource = root.defaults.colorSource
-    colorPalette = root.defaults.colorPalette
-    colorVariant = root.defaults.colorVariant
-    colorContrast = root.defaults.colorContrast
-    themePreference = root.defaults.themePreference
-    powerMenuQuote = root.defaults.powerMenuQuote
-    powerMenuQuoteAuthor = root.defaults.powerMenuQuoteAuthor
-    root.save()
   }
 
   JsonAdapter {
@@ -160,14 +117,6 @@ FileView {
     // Persisted format marker. Increment before a breaking key rename/removal
     // and migrate the stored data before writing the new schema.
     property int schemaVersion: root.defaults.schemaVersion
-    property bool dockEnabled: root.defaults.dockEnabled
-    property string dockPinned: root.defaults.dockPinned
-    property bool sidebarEdgeHover: root.defaults.sidebarEdgeHover
-    property bool micIndicator: root.defaults.micIndicator
-    property string powerMenuQuote: root.defaults.powerMenuQuote
-    property string powerMenuQuoteAuthor: root.defaults.powerMenuQuoteAuthor
-    property bool calendarWeekStartsMonday: root.defaults.calendarWeekStartsMonday
-    property bool clock24h: root.defaults.clock24h
     property bool doNotDisturb: root.defaults.doNotDisturb
     property int fontPixelSize: root.defaults.fontPixelSize
     property int iconSize: root.defaults.iconSize
@@ -192,7 +141,6 @@ FileView {
     property int themePreference: root.defaults.themePreference
     property bool weatherAllowIpGeolocation: root.defaults.weatherAllowIpGeolocation
     property string weatherLocation: root.defaults.weatherLocation
-    property int weatherRefreshIntervalMinutes: root.defaults.weatherRefreshIntervalMinutes
-    property string weatherUnits: root.defaults.weatherUnits
+    property bool weatherEnabled: root.defaults.weatherEnabled
   }
 }

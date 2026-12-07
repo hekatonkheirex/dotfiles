@@ -1,6 +1,6 @@
 .pragma library
 
-// Pure nmcli parsers for the networks sidebar page.
+// Pure nmcli parsers for the networks window.
 
 // nmcli -e yes escaping: backslash escapes a colon or a backslash.
 function parseTerseFields(line) {

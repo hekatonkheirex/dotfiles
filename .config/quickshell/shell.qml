@@ -8,9 +8,8 @@ import Quickshell.Services.Notifications
 import Quickshell.Services.UPower
 import Quickshell.Io
 import "config"
-import "config/DockModel.js" as DockModel
 import "config/LauncherLayout.js" as LauncherLayout
-import "config/BottomBarModel.js" as BottomBarModel
+import "config/TopBarModel.js" as TopBarModel
 import "bar"
 
 ShellRoot {
@@ -174,59 +173,6 @@ ShellRoot {
     }
   }
 
-  // Bottom-bar page buttons: closed opens at the page, the open page closes
-  // it, another page switches (BottomBarModel.sidebarToggle).
-  property real sidebarClosedAt: 0
-  property real settingsClosedAt: 0
-  function openSidebarPage(n) {
-    if (lockScreen.locked) return false
-    var r = BottomBarModel.sidebarToggle(bar.openPopup, sidebar.currentPage, n, sidebar.pageCount)
-    if (r.open) {
-      sidebar.showPage(r.page)
-      bar.openPopup = "sidebar"
-    } else {
-      bar.openPopup = ""
-    }
-    return true
-  }
-
-  // niri's socket path changes per session; pick the newest like the other
-  // niri helpers in this config.
-  function niriAction(args) {
-    Quickshell.execDetached(["sh", "-c",
-      "NIRI_SOCKET=$(ls -t /run/user/$(id -u)/niri.*.sock 2>/dev/null | head -1) niri msg action " + args])
-  }
-
-  function dockLaunch(appId) {
-    var entry = DesktopEntries.heuristicLookup(appId)
-    if (entry) entry.execute()
-    else Quickshell.execDetached([appId])
-  }
-
-  function dockActivate(appId) {
-    var windows = WindowService.windows
-    var own = DockModel.dockItems([appId], windows)[0]
-    if (!own || own.count === 0) { shell.dockLaunch(appId); return }
-    var id = own.focused
-      ? DockModel.nextWindow(windows, appId, WindowService.focusedWindowId, 1)
-      : DockModel.relevantWindow(windows, appId)
-    if (id !== null) shell.niriAction("focus-window --id " + Math.floor(id))
-  }
-
-  function dockClose(appId) {
-    var id = DockModel.relevantWindow(WindowService.windows, appId)
-    if (id !== null) shell.niriAction("close-window --id " + Math.floor(id))
-  }
-
-  function dockCycle(appId, direction) {
-    var id = DockModel.nextWindow(WindowService.windows, appId, WindowService.focusedWindowId, direction)
-    if (id !== null) shell.niriAction("focus-window --id " + Math.floor(id))
-  }
-
-  function resetAppearanceToDefaults() {
-    Settings.resetAppearanceToDefaults()
-  }
-
   LockScreen {
     id: lockScreen
   }
@@ -249,7 +195,7 @@ ShellRoot {
     }
 
 
-    // Toggles the full-screen power menu (route name kept for callers).
+    // Toggle the battery's command popover.
     function quickmenu() {
       if (lockScreen.locked) return
       bar.openPopup = bar.openPopup === "quickmenu" ? "" : "quickmenu"
@@ -259,16 +205,23 @@ ShellRoot {
       bar.togglePopupByName("settings")
     }
 
-    // popup("quickmenu" | "launcher" | "sidebar" | "settings" | "networks" | "tray"): toggle a popup.
+    // Toggle the quick settings panel.
+    function quicksettings() {
+      if (lockScreen.locked) return
+      bar.togglePopupByName("quicksettings")
+    }
+
+    // Toggle one named popup.
     function popup(name: string): bool {
       return bar.togglePopupByName(name)
     }
 
-    // Dev/testing: show Settings page `index` (0-5: General, Appearance,
-    // Display & Input, Bluetooth, Lock & Power, Notifications) in memory.
+    // Dev/testing: scroll Settings to section `index` (0-4: General, Appearance,
+    // Display & Input, Lock & Power, Notifications) and return the
+    // section in view.
     function settingsTab(index: int): int {
-      settingsSidebar.showPage(index)
-      return settingsSidebar.currentPage
+      settingsPopup.showSection(index, true)
+      return settingsPopup.currentSection
     }
 
     // Dev/testing: open the networks window with the "forget <name>?" row
@@ -282,16 +235,13 @@ ShellRoot {
     }
 
 
-    // Bottom-bar page request: same toggle as the bar buttons.
-    function openSidebarPage(n: int): bool { return shell.openSidebarPage(n) }
-
-    // Dev/testing: bottom bar inputs as JSON.
-    function bottomBarState(): string {
-      var c = bottomBar.content
-      return JSON.stringify({ items: bottomBar.items, clockText: c.clockText, dateText: c.dateText,
+    // Dev/testing: top bar inputs as JSON.
+    function barState(): string {
+      var c = bar.content
+      return JSON.stringify({ clockText: c.clockText, dateText: c.dateText,
         volume: c.volume, muted: c.muted, batteryPct: c.batteryPct, charging: c.charging,
-        signal: c.signal, connected: c.connected, vpn: c.vpn, trayCount: c.trayCount,
-        height: bottomBar.implicitHeight, page: sidebar.currentPage })
+        signal: c.signal, connected: c.connected, vpn: c.vpn, trayCount: c.trayItems.length,
+        height: bar.implicitHeight })
     }
 
     function currentPopup(): string {
@@ -403,36 +353,36 @@ ShellRoot {
     onShieldClicked: bar.openPopup = ""
   }
 
-  Bar {
-    id: bar
-    sessionLocked: lockScreen.locked || lockScreen.compositorLocked
-    // Wait for persisted settings before exposing the panel so the first
-    // mapped surface uses the final bar geometry and style.
-    visible: bar.surfaceReady
-      && Settings.initialLoadComplete
-      && !lockScreen.locked
-      && !lockScreen.compositorLocked
-  }
-
-  Sidebar {
-    id: sidebar
-    visible: bar.openPopup === "sidebar" && !lockScreen.locked
+  CalendarPopup {
+    id: calendarPopup
+    visible: bar.openPopup === "calendar" && !lockScreen.locked && !lockScreen.compositorLocked
+    widgetCenter: bar.content.widgetCenter("clock")
     screen: bar.screen
     onDismissed: bar.openPopup = ""
-    // Every close path (Esc, middle click, bar button, click outside) passes here.
-    onVisibleChanged: if (!visible) shell.sidebarClosedAt = Date.now()
   }
 
-  MicIndicator {
-    id: micIndicator
+  QuickSettingsPopup {
+    id: quickSettingsPopup
+    visible: bar.openPopup === "quicksettings" && !lockScreen.locked && !lockScreen.compositorLocked
     screen: bar.screen
-    allowed: !lockScreen.locked && !lockScreen.compositorLocked
+    widgetCenter: bar.content.widgetCenter("quick")
+    mixerCommand: bar.pavucontrolCommand
+    onDismissed: bar.openPopup = ""
+    onSettingsRequested: bar.openPopup = "settings"
+    onLockRequested: {
+      bar.openPopup = ""
+      shell.requestLock()
+    }
+    onPowerRequested: bar.openPopup = "quickmenu"
+    onNetworksRequested: bar.openPopup = "networks"
+    onBluetoothRequested: bar.openPopup = "bluetooth"
   }
 
-  TrayWindow {
-    id: trayWindow
-    visible: bar.openPopup === "tray" && !lockScreen.locked && !lockScreen.compositorLocked
+  BluetoothWindow {
+    id: bluetoothWindow
+    visible: bar.openPopup === "bluetooth" && !lockScreen.locked && !lockScreen.compositorLocked
     screen: bar.screen
+    widgetCenter: bar.content.widgetCenter("quick")
     onDismissed: bar.openPopup = ""
   }
 
@@ -440,58 +390,26 @@ ShellRoot {
     id: networksWindow
     visible: bar.openPopup === "networks" && !lockScreen.locked && !lockScreen.compositorLocked
     screen: bar.screen
+    widgetCenter: bar.content.widgetCenter("quick")
     onDismissed: bar.openPopup = ""
   }
 
-  // Left-edge hover opens the sidebar at the page last shown; an open sidebar
-  // stays open (openSidebarPage would toggle it closed).
-  SidebarActivator {
-    id: sidebarActivator
-    screen: bar.screen
-    enabledByState: !lockScreen.locked
-    // A close with the pointer resting on the edge must not reopen at once.
-    onActivated: if (bar.openPopup !== "sidebar" && Date.now() - shell.sidebarClosedAt >= 300)
-      shell.openSidebarPage(sidebar.currentPage)
-  }
-
-  // Right-edge hover opens Settings, same toggle and dwell as the left edge.
-  SidebarActivator {
-    rightEdge: true
-    screen: bar.screen
-    enabledByState: !lockScreen.locked
-    onActivated: if (bar.openPopup !== "settings" && Date.now() - shell.settingsClosedAt >= 300)
-      bar.openPopup = "settings"
-  }
-
-  BottomBar {
-    id: bottomBar
-    visible: bar.visible && !lockScreen.locked
-    screen: bar.screen
-    items: !Settings.dockEnabled ? [] : DockModel.dockItems(DockModel.normalizePinned(Settings.dockPinned), WindowService.windows)
-    onSidebarPageRequested: function(page) { shell.openSidebarPage(page) }
-    // Same anchor and toggle as the launcher() IPC call.
-    // ipc.launcher() anchors, then toggles (an open launcher closes).
+  TopBar {
+    id: bar
+    visible: bar.surfaceReady && Settings.initialLoadComplete
+      && !lockScreen.locked && !lockScreen.compositorLocked
+    onCalendarRequested: {
+      if (lockScreen.locked || lockScreen.compositorLocked) return
+      bar.togglePopupByName("calendar")
+    }
     onLauncherRequested: {
       if (lockScreen.locked) return
-      ipc.launcher()
+      bar.togglePopupByName("launcher")
     }
-    // The tray window; a second click closes it.
-    onTrayRequested: {
+    onQuickSettingsRequested: {
       if (lockScreen.locked) return
-      bar.togglePopupByName("tray")
+      bar.togglePopupByName("quicksettings")
     }
-    // Her networks window; a second click closes it.
-    onNetworkRequested: {
-      if (lockScreen.locked) return
-      bar.togglePopupByName("networks")
-    }
-    onLogoutRequested: {
-      if (lockScreen.locked) return
-      bar.togglePopupByName("quickmenu")
-    }
-    onItemActivated: function(appId) { shell.dockActivate(appId) }
-    onItemClosed: function(appId) { shell.dockClose(appId) }
-    onItemCycled: function(appId, direction) { shell.dockCycle(appId, direction) }
   }
 
 
@@ -499,6 +417,7 @@ ShellRoot {
     id: powerMenu
     visible: bar.openPopup === "quickmenu" && !lockScreen.locked && !lockScreen.compositorLocked
     screen: bar.screen
+    widgetCenter: bar.content.widgetCenter("quick")
     onDismissed: bar.openPopup = ""
     onLockRequested: shell.requestLock()
   }
@@ -531,13 +450,11 @@ ShellRoot {
     }
   }
 
-  SettingsSidebar {
-    id: settingsSidebar
+  SettingsPopup {
+    id: settingsPopup
     screen: bar.screen
     visible: bar.openPopup === "settings" && !lockScreen.locked && !lockScreen.compositorLocked
     onDismissed: bar.openPopup = ""
-    onResetAppearance: shell.resetAppearanceToDefaults()
-    onVisibleChanged: if (!visible) shell.settingsClosedAt = Date.now()
   }
 
   OsdOverlay {
@@ -566,7 +483,7 @@ ShellRoot {
     anchors.right: false
     anchors.top: true
     anchors.bottom: false
-    // Her rofi window sits at the screen center (location 0).
+    // Always centered, whether it comes from the bar button or a keybind.
     margins.left: LauncherLayout.centered(bar.screen.width, implicitWidth)
     margins.top: LauncherLayout.centered(bar.screen.height, implicitHeight)
   }

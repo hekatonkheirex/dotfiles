@@ -14,7 +14,7 @@ Item {
   property color surfaceColor: Colors.surface
   property color outlineColor: Colors.outlineVariant
   property real outlineWidth: Config.themeBorderWidth
-  property real radius: Config.shapeLarge
+  property real radius: Config.radius
   property bool clipContent: false
   readonly property color renderedSurfaceColor: (root.variant === "elevated"
       ? Colors.surfaceContainerLow

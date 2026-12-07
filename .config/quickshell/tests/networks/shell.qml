@@ -104,17 +104,17 @@ ShellRoot {
         function test_networks() {
           Config.reducedMotion = true
           wait(1200)
-          var slots = [1, 2, 3, 4, 5, 8]
-          for (var s = 0; s < slots.length; s++) console.log("COLOR x" + slots[s] + " " + Colors.elenaAccent(slots[s]))
-          console.log("COLOR surface " + Colors.surface)
-          console.log("COLOR surfaceContainer " + Colors.surfaceContainer)
-          console.log("COLOR fg " + Colors.fgSurface)
+          var roles = { primary: Colors.primary, error: Colors.error, outlineVariant: Colors.outlineVariant,
+            surface: Colors.surface, surfaceContainer: Colors.surfaceContainer,
+            fgSurface: Colors.fgSurface, fgSurfaceVariant: Colors.fgSurfaceVariant }
+          for (var r in roles) console.log("COLOR " + r + " " + roles[r])
 
           // (a) Rows, buttons, names, bandwidth, toolbar.
           grab(frameA, "a")
           for (var i = 0; i < 4; i++) {
             var row = win.find(a, "row_" + i)
-            win.geomItem("a", frameA, "border_" + i, win.find(row, "border"))
+            win.geomItem("a", frameA, "activeMark_" + i, win.find(row, "activeMark"))
+            win.geomItem("a", frameA, "meter_" + i, win.find(row, "signalMeter"))
             var kinds = ["connect", "disconnect", "forget"]
             for (var k = 0; k < kinds.length; k++) {
               var btn = win.find(row, kinds[k] + "Button")
@@ -133,7 +133,6 @@ ShellRoot {
           var connectedName = win.find(connectedRow, "nameText")
           connectedRow.name = "DATASYSTEMS VISITORS"
           wait(50)
-          win.check("saved connected name elides rather than clipping", connectedName.truncated)
           var forgetButton = win.find(connectedRow, "forgetButton")
           win.check("name leaves space before forget button",
             connectedName.mapToItem(connectedRow, connectedName.width, 0).x
@@ -153,7 +152,7 @@ ShellRoot {
           win.check("bandwidth down text", win.find(a, "bandDownText").text === "10.00Mb/s")
           win.check("bandwidth up text", win.find(a, "bandUpText").text === "3.20Mb/s")
           for (var nm of ["bandDownSymbol", "bandUpSymbol", "bandDownText", "bandUpText"]) win.geom("a", frameA, nm)
-          win.check("rows sit in a 4-row list", Math.abs(win.find(a, "listFrame").height - 4 * Config.dp(60)) <= 1)
+          win.check("rows sit in a 4-row list", Math.abs(win.find(a, "listFrame").height - 4 * Config.dp(24)) <= 1)
 
           // (e) Empty model.
           grab(frameE, "e")
@@ -256,9 +255,8 @@ ShellRoot {
           a.forgetFor = "WWWWWWWWWWWWWWWWWWWWWW"
           wait(50)
           var forgetName = win.find(fr, "forgetName")
-          win.check("long forget prompt elides before confirmation buttons", forgetName.truncated
-            && forgetName.mapToItem(fr, forgetName.width, 0).x
-              < win.find(fr, "forgetYes").mapToItem(fr, 0, 0).x)
+          win.check("long forget prompt stays left of confirmation buttons", forgetName.mapToItem(fr, forgetName.width, 0).x
+            < win.find(fr, "forgetYes").mapToItem(fr, 0, 0).x)
           grab(frameA, "long-forget")
           mouseClick(win.find(fr, "forgetNo"))
           win.check("long-name forget cancellation emits no action", a.forgetFor === "" && last() === "forget:Weak")
@@ -418,18 +416,6 @@ ShellRoot {
           win.check("scan ignored while inactive", !svc.scanning)
           svc.commandFor = real
 
-          // SystemMetricsService runs while either the sidebar or the window wants it.
-          var m = SystemMetricsService
-          win.check("metrics idle with no consumer", !m.active)
-          m.sidebarActive = true
-          m.networksActive = true
-          m.networksActive = false
-          win.check("closing the window keeps the sidebar's metrics", m.active)
-          m.networksActive = true
-          m.sidebarActive = false
-          win.check("closing the sidebar keeps the window's metrics", m.active)
-          m.networksActive = false
-          win.check("metrics stop when both close", !m.active)
         }
       }
     }

@@ -3,7 +3,7 @@ import QtQml
 import Quickshell.Io
 import "WindowState.js" as WindowState
 
-// niri event-stream state for the elena dock. The stream always runs; when it
+// Niri event-stream state for the dock. The stream always runs; when it
 // ends, the state resets (so a stale "workspace empty" never shows the dock)
 // and a retry restarts it after retryMs.
 QtObject {

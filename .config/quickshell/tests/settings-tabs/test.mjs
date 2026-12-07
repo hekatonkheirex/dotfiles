@@ -1,25 +1,25 @@
 // Gate test: node tests/settings-tabs/test.mjs
-// Settings lives in the right sidebar (bar/SettingsSidebar.qml): six pages,
-// each page file shows itself for its own index, and the retired pages and
-// sections stay removed.
+// Settings opens as one centered panel with five sections on a single scrolling
+// page (no hidden pages); the retired pages and sections stay removed.
 import assert from "node:assert/strict"
 import { existsSync, readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 
 const path = p => fileURLToPath(new URL(p, import.meta.url))
 const read = p => readFileSync(path(p), "utf8")
-const content = read("../../bar/settingsbar/SettingsSidebarContent.qml")
+const content = read("../../bar/settings/SettingsPopupContent.qml")
 
-// Page order: switch case N -> component -> bar/settings/<Name>.qml shows itself for N.
-const order = ["GeneralTab", "AppearanceTab", "DisplayInputTab", "BluetoothTab", "LockMediaTab", "NotificationsTab"]
-assert.match(content, /readonly property int pageCount: 6\b/)
+// Section order: switch case N -> component -> bar/settings/<Name>.qml.
+const order = ["GeneralTab", "AppearanceTab", "DisplayInputTab", "LockPowerTab", "NotificationsTab"]
+assert.match(content, /readonly property var sectionNames: \["General", "Appearance", "Display & Input", "Lock & Power", "Notifications"\]/)
+assert.match(content, /model: host\.sectionCount\b/, "every section is stacked")
 const comps = Object.fromEntries([...content.matchAll(/Component \{ id: (\w+); (\w+) \{ root: host \} \}/g)].map(m => [m[1], m[2]]))
 const cases = [...content.matchAll(/case (\d+): return (\w+)/g)].map(m => [+m[1], comps[m[2]]])
 const byIndex = [comps.generalPage, ...cases.sort((a, b) => a[0] - b[0]).map(c => c[1])]
-assert.deepEqual(byIndex, order, "pages in order (default case is General)")
+assert.deepEqual(byIndex, order, "sections in order (default case is General)")
 order.forEach((name, i) => {
   const src = read(`../../bar/settings/${name}.qml`)
-  assert.ok(new RegExp(`visible: root\\.currentTab === ${i}\\b`).test(src), `${name} shows itself for page ${i}`)
+  assert.doesNotMatch(src, /root\.currentTab/, `${name} no longer hides itself behind a page index`)
 })
 
 // Retired pages and sections are gone.
@@ -31,18 +31,15 @@ assert.doesNotMatch(general, /text: "Behavior"|Show uptime|Reduced motion/, "Gen
 const appearance = read("../../bar/settings/AppearanceTab.qml")
 assert.doesNotMatch(appearance, /AccentSwatch|AccentPalette|Interface sizing|sizingCard|Active accent/, "Appearance has no accent or scaling cards")
 
-// Sidebar wiring: right and bottom anchored, same single-open-popup route model.
-const side = read("../../bar/SettingsSidebar.qml")
-assert.match(side, /anchors\.right: true/)
-assert.match(side, /anchors\.bottom: true/)
-assert.match(side, /anchors\.left: false/)
+// A bounded centered popup, no edge sidebar.
+const panel = read("../../bar/SettingsPopup.qml")
+assert.doesNotMatch(panel, /anchors\.right: true|anchors\.bottom: true/)
+assert.match(panel, /margins\.top: Config\.popupTop \+ Math\.max/)
 const shell = read("../../shell.qml")
-assert.match(shell, /SettingsSidebar \{\n\s+id: settingsSidebar\n/)
+assert.match(shell, /SettingsPopup \{\n\s+id: settingsPopup\n/)
 assert.match(shell, /visible: bar\.openPopup === "settings" && !lockScreen\.locked && !lockScreen\.compositorLocked/)
-assert.match(shell, /SidebarActivator \{\n\s+rightEdge: true/)
-assert.match(read("../../bar/Bar.qml"), /"settings"/)
-const act = read("../../bar/SidebarActivator.qml")
-assert.match(act, /anchors \{ left: !root\.rightEdge; right: root\.rightEdge;/)
+assert.match(shell, /function settings\(\) \{\s*bar\.togglePopupByName\("settings"\)/)
+assert.match(read("../../bar/TopBar.qml"), /"settings"/)
 
 // The appearance page still owns the wallpaper entry point and the shell exposes both actions.
 assert.ok(/text: "Wallpaper"/.test(appearance), "wallpaper row exists")

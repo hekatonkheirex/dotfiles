@@ -9,7 +9,7 @@ var familyList = [
   { value: "catppuccin", label: "Catppuccin", icon: "palette" },
   { value: "gruvbox", label: "Gruvbox", icon: "tonality" },
   { value: "tokyonight", label: "TokyoNight", icon: "nights_stay" },
-  { value: "elenapan", label: "Elenapan", icon: "palette" },
+  { value: "terminal", label: "Terminal", icon: "terminal" },
   { value: "nord", label: "Nord", icon: "ac_unit" },
   { value: "dracula", label: "Dracula", icon: "bedtime" },
   { value: "rosepine", label: "Rosé Pine", icon: "local_florist" },
@@ -50,7 +50,9 @@ var variantLists = {
     { value: "moon", label: "Moon", icon: "brightness_2" },
     { value: "night", label: "Night", icon: "dark_mode" }
   ],
-  elenapan: [
+  terminal: [
+    { value: "auto", label: "Auto", icon: "brightness_auto" },
+    { value: "light", label: "Light", icon: "light_mode" },
     { value: "dark", label: "Dark", icon: "dark_mode" }
   ],
   nord: [
@@ -104,40 +106,12 @@ function sourceOptions() {
   ]
 }
 
-function contrastOptions() {
-  return [
-    { value: "standard", label: "Standard", icon: "contrast" },
-    { value: "medium", label: "Medium", icon: "contrast" },
-    { value: "high", label: "High", icon: "contrast" }
-  ]
-}
-
-function familyOptions() {
-  return familyList
-}
-
 function fixedFamilyOptions() {
   return familyList.filter(function(f) { return f.value !== "material3" })
 }
 
 function variantOptions(family) {
   return variantLists[family] || variantLists.material3
-}
-
-function familyLabel(family) {
-  var options = familyOptions()
-  for (var i = 0; i < options.length; i++) {
-    if (options[i].value === family) return options[i].label
-  }
-  return "Material 3"
-}
-
-function variantLabel(family, variant) {
-  var options = variantOptions(family)
-  for (var i = 0; i < options.length; i++) {
-    if (options[i].value === variant) return options[i].label
-  }
-  return options[0].label
 }
 
 function resolveVariant(family, variant, darkMode) {
@@ -159,7 +133,7 @@ function resolveVariant(family, variant, darkMode) {
       ? variant
       : (darkMode ? "night" : "day")
   }
-  if (family === "elenapan" || family === "nord" || family === "dracula" ||
+  if (family === "nord" || family === "dracula" ||
       family === "vapourwave" || family === "synthwave" || family === "monokai" ||
       family === "oxocarbon") return "dark"
   if (family === "kanagawa") return "wave"
@@ -167,7 +141,7 @@ function resolveVariant(family, variant, darkMode) {
     if (variant === "auto") return darkMode ? "main" : "dawn"
     return ["dawn", "main", "moon"].indexOf(variant) >= 0 ? variant : (darkMode ? "main" : "dawn")
   }
-  if (family === "everforest" || family === "solarized" || family === "claude") {
+  if (family === "terminal" || family === "everforest" || family === "solarized" || family === "claude") {
     if (variant === "auto") return darkMode ? "dark" : "light"
     return ["light", "dark"].indexOf(variant) >= 0 ? variant : (darkMode ? "dark" : "light")
   }
@@ -388,31 +362,31 @@ function tokyonightPalette(variant) {
   return semanticPalette(s, a)
 }
 
-// elenapan: navy cards with pink, purple and cyan accents, after the older
-// AwesomeWM rice by elenapan (github.com/elenapan/dotfiles; her current
-// `amarena` colorscheme is the updated version of this palette). Dark only;
-// light mode reuses it.
-function elenapanPalette() {
-  var s = {
-    base: "#1a1f2b", dim: "#151922", bright: "#2a3140", lowest: "#131720",
-    low: "#1e2430", container: "#232a37", high: "#2a3140", highest: "#343c4d",
-    variant: "#2a3140", text: "#f2f4f8", subtext: "#a3acbd",
-    outline: "#5b6578", outlineVariant: "#3a4254"
+// Neutral substrate with blue focus and red error states.
+function terminalPalette(dark) {
+  var s = dark ? {
+    base: "#141414", dim: "#101010", bright: "#313131", lowest: "#101010",
+    low: "#191919", container: "#212121", high: "#292929", highest: "#313131",
+    variant: "#292929", text: "#e6e5e0", subtext: "#a6a5a0",
+    outline: "#777771", outlineVariant: "#393939"
+  } : {
+    base: "#f4f3ef", dim: "#deddd7", bright: "#fcfbf8", lowest: "#fcfbf8",
+    low: "#efeeea", container: "#eae9e3", high: "#e2e0da", highest: "#d9d7d1",
+    variant: "#e2e0da", text: "#242422", subtext: "#5e5d59",
+    outline: "#77756f", outlineVariant: "#cfcdc6"
   }
-  var a = {
-    primary: "#c77dc8", onPrimary: "#1a1f2b", primaryContainer: "#4a2f4d", onPrimaryContainer: "#f3d4f4",
-    secondary: "#f06292", onSecondary: "#1a1f2b", secondaryContainer: "#522a39", onSecondaryContainer: "#ffd6e3",
-    tertiary: "#5bb8d4", onTertiary: "#1a1f2b", tertiaryContainer: "#1f4452", onTertiaryContainer: "#cfeefa",
-    error: "#ff6b6b", onError: "#1a1f2b", errorContainer: "#5a2a2a", onErrorContainer: "#ffd9d9",
-    inversePrimary: "#8e4f90"
-  }
-  return semanticPalette(s, a)
+  return semanticPalette(s, {
+    primary: dark ? "#9cb5fb" : "#355a9e", onPrimary: dark ? "#10182c" : "#ffffff",
+    primaryContainer: dark ? "#293650" : "#dce5fb", onPrimaryContainer: dark ? "#dce5fb" : "#1c376c",
+    secondary: s.subtext, onSecondary: s.base, onSecondaryContainer: s.text,
+    tertiary: s.subtext, onTertiary: s.base, onTertiaryContainer: s.text,
+    error: dark ? "#ff9b94" : "#a42525", onError: dark ? "#370907" : "#ffffff",
+    errorContainer: dark ? "#482423" : "#fbe0dd", onErrorContainer: dark ? "#ffd9d4" : "#741717",
+    inversePrimary: dark ? "#355a9e" : "#9cb5fb"
+  })
 }
 
-// Nord, Dracula and Kanagawa ship one variant each; light mode reuses it, like
-// elenapan. Hex values are the upstream palettes (nordtheme.com, draculatheme.com,
-// rebelot/kanagawa.nvim). Container tones step through the upstream surface
-// ramp so GTK/Kvantum/kitty/nvim generators get distinct surface levels.
+// Single-variant palettes keep their upstream surface ramps.
 function nordPalette() {
   var s = {
     base: "#2e3440", dim: "#242933", bright: "#3b4252", lowest: "#242933",
@@ -685,7 +659,7 @@ function palette(family, variant, darkMode) {
   if (family === "catppuccin") return catppuccinPalette(resolved)
   if (family === "gruvbox") return gruvboxPalette(resolved)
   if (family === "tokyonight") return tokyonightPalette(resolved)
-  if (family === "elenapan") return elenapanPalette()
+  if (family === "terminal") return terminalPalette(resolved === "dark")
   if (family === "nord") return nordPalette()
   if (family === "dracula") return draculaPalette()
   if (family === "kanagawa") return kanagawaPalette()
@@ -698,10 +672,4 @@ function palette(family, variant, darkMode) {
   if (family === "oxocarbon") return oxocarbonPalette()
   if (family === "claude") return claudePalette(resolved)
   return null
-}
-
-// The palette id was spelled "elenapan" before 2026-10-13; settings written
-// then still carry it. Map old ids to current ones, pass everything else through.
-function migratePaletteId(id) {
-  return id === "elenapam" ? "elenapan" : id
 }

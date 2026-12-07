@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Events from a public iCloud (Apple Calendar) ICS link, as JSON for the sidebar.
+"""Events from public ICS links (Google Calendar secret address, iCloud public calendar), as JSON for the calendar.
 
 usage: ics_events.py START END      dates YYYY-MM-DD, START inclusive, END exclusive
 One link per line (webcal:// or https://), optionally followed by #rrggbb to color
@@ -247,7 +247,7 @@ def parse_line(line):
 
 
 def run(start, end):
-    hint = "Put one iCloud public calendar link per line into " + URL_FILE
+    hint = "Put one Google Calendar secret iCal address or iCloud public calendar link per line into " + URL_FILE
     try:
         lines = open(URL_FILE, encoding="utf-8").read().splitlines()
     except OSError:

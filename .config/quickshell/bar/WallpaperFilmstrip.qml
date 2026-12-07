@@ -331,8 +331,9 @@ PanelWindow {
       anchors.topMargin: 12
       width: captionRow.implicitWidth + 28
       height: captionRow.implicitHeight + 14
-      radius: height / 2
-      color: Qt.rgba(Colors.surfaceContainer.r, Colors.surfaceContainer.g, Colors.surfaceContainer.b, 1)
+      color: Colors.surfaceContainer
+      border.width: 1
+      border.color: Colors.outlineVariant
       visible: walls.count > 0 && strip.currentIndex >= 0 && strip.currentIndex < walls.count
 
       Row {

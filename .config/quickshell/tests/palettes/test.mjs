@@ -8,7 +8,7 @@ import assert from "node:assert/strict"
 
 const src = readFileSync(fileURLToPath(new URL("../../config/PaletteCatalog.js", import.meta.url)), "utf8")
   .replace(/^\.pragma library$/m, "")
-const P = new Function(src + "; return { palette, resolveVariant, fixedFamilyOptions, variantOptions, familyLabel }")()
+const P = new Function(src + "; return { palette, resolveVariant, fixedFamilyOptions, variantOptions }")()
 
 const lum = hex => {
   const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -22,17 +22,18 @@ const ratio = (a, b) => {
 
 const roles = Object.keys(P.palette("tokyonight", "night", true))
 const families = P.fixedFamilyOptions().map(f => f.value)
-for (const f of ["catppuccin", "gruvbox", "tokyonight", "elenapan",
+for (const f of ["catppuccin", "gruvbox", "tokyonight", "terminal",
                  "nord", "dracula", "rosepine", "everforest", "kanagawa", "solarized",
                  "vapourwave", "synthwave", "monokai", "oxocarbon", "claude"]) {
   assert.ok(families.includes(f), `fixedFamilyOptions lacks ${f}`)
 }
 assert.ok(!families.includes("material3"))
+assert.equal(P.resolveVariant("terminal", "auto", false), "light")
+assert.equal(P.resolveVariant("terminal", "auto", true), "dark")
 
 for (const fam of families) {
   const variants = P.variantOptions(fam).map(v => v.value)
   assert.ok(variants.length > 0, `${fam} has no variants`)
-  assert.ok(P.familyLabel(fam) !== "Material 3", `${fam} has no label`)
   for (const v of [...variants, "junk"]) {
     for (const dark of [true, false]) {
       const p = P.palette(fam, v, dark)

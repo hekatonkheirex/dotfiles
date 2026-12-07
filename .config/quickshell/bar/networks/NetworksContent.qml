@@ -2,7 +2,7 @@ import QtQuick
 import "../../config"
 import "../../config/NetworkList.js" as NetworkList
 
-// Window-less body of her networks window: the 4-row network list (or the
+// Window-less body of the networks window: the 4-row network list (or the
 // empty state), the inline passphrase or forget confirmation row, the
 // bandwidth row and the toolbar. The host (NetworksWindow) feeds the model
 // and texts and acts on the signals; the render stage drives it directly.
@@ -28,7 +28,8 @@ Item {
   signal dismissRequested()
 
   readonly property int count: root.networksModel ? root.networksModel.length : 0
-  readonly property int inner: width - 2 * Config.dp(14)
+  readonly property int pad: Config.dp(8)
+  readonly property int inner: width - 2 * root.pad
 
   // Saved or open networks connect directly; a new secured one asks first.
   function requestConnect(net) {
@@ -55,18 +56,19 @@ Item {
   Column {
     id: body
     width: parent.width
-    topPadding: Config.dp(14)
-    bottomPadding: Config.dp(14)
-    spacing: Config.dp(14)
+    topPadding: root.pad
+    bottomPadding: root.pad
+    spacing: root.pad
 
     Rectangle {
       id: listFrame
       objectName: "listFrame"
-      x: Config.dp(14)
+      x: root.pad
       width: root.inner
-      height: 4 * Config.dp(60)
-      radius: Config.dp(8)
-      color: Colors.surfaceContainer
+      height: 4 * Config.dp(24)
+      color: Colors.surface
+      border.width: 1
+      border.color: Colors.outlineVariant
       clip: true
 
       ListView {
@@ -93,29 +95,29 @@ Item {
         objectName: "emptyState"
         anchors.centerIn: parent
         visible: root.count === 0
-        spacing: Config.dp(14)
+        spacing: Config.dp(6)
         Text {
           objectName: "emptySymbol"
           anchors.horizontalCenter: parent.horizontalCenter
-          text: ""
-          color: Colors.elenaAccent(8)
-          font.family: BottomBarFonts.family
-          font.pixelSize: Math.round(50 * 4 / 3 * Config.elenaScale)   // 50pt
+          text: "\uf1eb"
+          color: Colors.fgSurfaceVariant
+          font.family: IconFonts.glyphFamily
+          font.pixelSize: 20
         }
         Text {
           objectName: "emptyText"
           anchors.horizontalCenter: parent.horizontalCenter
           text: "No networks found"
-          color: Colors.elenaAccent(8)
-          font.family: BottomBarFonts.textFamily
-          font.pixelSize: Math.round(12 * 4 / 3 * Config.elenaScale)   // 12pt
+          color: Colors.fgSurfaceVariant
+          font.family: Config.monoFontFamily
+          font.pixelSize: 12
         }
       }
     }
 
     PassphraseRow {
       objectName: "passphraseRow"
-      x: Config.dp(14)
+      x: root.pad
       width: root.inner
       visible: root.passphraseFor !== ""
       name: root.passphraseFor
@@ -131,29 +133,28 @@ Item {
     Rectangle {
       id: forgetRow
       objectName: "forgetRow"
-      x: Config.dp(14)
+      x: root.pad
       width: root.inner
-      height: Config.dp(44)
-      radius: Config.dp(8)
+      height: Config.dp(24)
       color: Colors.surfaceContainer
       visible: root.forgetFor !== ""
       Text {
         objectName: "forgetName"
         anchors.left: parent.left
-        anchors.leftMargin: Config.dp(11)
+        anchors.leftMargin: Config.dp(8)
         anchors.right: forgetChoices.left
         anchors.rightMargin: Config.dp(6)
         anchors.verticalCenter: parent.verticalCenter
         text: "forget " + NetworkList.shortName(root.forgetFor) + "?"
         color: Colors.fgSurface
-        font.family: BottomBarFonts.textFamily
-        font.pixelSize: Math.round(8 * 4 / 3 * Config.elenaScale)
+        font.family: Config.monoFontFamily
+        font.pixelSize: 12
         elide: Text.ElideRight
       }
       Row {
         id: forgetChoices
         anchors.right: parent.right
-        anchors.rightMargin: Config.dp(6)
+        anchors.rightMargin: Config.dp(8)
         anchors.verticalCenter: parent.verticalCenter
         spacing: Config.dp(6)
         Repeater {
@@ -162,18 +163,19 @@ Item {
             id: choice
             required property string modelData
             objectName: choice.modelData === "yes" ? "forgetYes" : "forgetNo"
-            width: Config.dp(40)
-            height: Config.dp(32)
-            radius: Config.dp(14)
-            color: Colors.surface
+            width: label.implicitWidth + 2 * Config.dp(4)
+            height: Config.dp(14)
+            color: "transparent"
+            border.width: 1
+            border.color: choice.modelData === "yes" ? Colors.error : Colors.outlineVariant
             Text {
               objectName: "label"
+              id: label
               anchors.centerIn: parent
               text: choice.modelData
-              color: Colors.elenaAccent(choice.modelData === "yes" ? 1 : 8)
-              font.family: BottomBarFonts.textFamily
-              font.pixelSize: Math.round(10 * 4 / 3 * Config.elenaScale)
-              font.weight: Font.Bold
+              color: choice.modelData === "yes" ? Colors.error : Colors.fgSurfaceVariant
+              font.family: Config.monoFontFamily
+              font.pixelSize: 12
             }
             MouseArea {
               anchors.fill: parent
@@ -190,7 +192,7 @@ Item {
     }
 
     BandwidthRow {
-      x: Config.dp(14)
+      x: root.pad
       width: root.inner
       downText: root.downText
       upText: root.upText
@@ -198,15 +200,16 @@ Item {
 
     Row {
       id: toolbar
-      anchors.horizontalCenter: parent.horizontalCenter
-      height: Config.dp(66)
-      spacing: Config.dp(6)
-      readonly property int buttonWidth: Math.min(Config.dp(64), Math.floor((root.inner - 3 * spacing) / 4))
+      x: root.pad
+      width: root.inner
+      height: Config.dp(44)
+      spacing: Config.dp(4)
+      readonly property int buttonWidth: Math.floor((root.inner - 3 * spacing) / 4)
       ToolbarButton {
         objectName: "tool_vpn"
         width: toolbar.buttonWidth; height: parent.height
-        glyph: ""
-        accent: root.vpnBusy ? 8 : (root.vpnOn ? 4 : 8)
+        glyph: "\uf132"
+        accent: root.vpnOn ? Colors.primary : Colors.fgSurfaceVariant
         loading: root.vpnBusy
         label: root.vpnBusy ? "vpn..." : ("vpn " + (root.vpnOn ? "on" : "off"))
         onClicked: root.vpnRequested()
@@ -214,8 +217,8 @@ Item {
       ToolbarButton {
         objectName: "tool_scan"
         width: toolbar.buttonWidth; height: parent.height
-        glyph: ""
-        accent: 2
+        glyph: "\uf021"
+        accent: Colors.primary
         loading: root.scanning
         label: root.count + " net" + (root.count !== 1 ? "s" : "")
         onClicked: root.scanRequested()
@@ -223,16 +226,16 @@ Item {
       ToolbarButton {
         objectName: "tool_speed"
         width: toolbar.buttonWidth; height: parent.height
-        glyph: ""
-        accent: 5
+        glyph: "\uf0e4"
+        accent: Colors.fgSurface
         label: "speedtest"
         onClicked: root.speedtestRequested()
       }
       ToolbarButton {
         objectName: "tool_ping"
         width: toolbar.buttonWidth; height: parent.height
-        glyph: ""
-        accent: 3
+        glyph: "\uf012"
+        accent: Colors.fgSurface
         label: root.pingText
         onClicked: root.pingRequested()
       }

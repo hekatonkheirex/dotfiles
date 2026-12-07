@@ -21,7 +21,7 @@ PanelWindow {
   // Scale origin of the entry animation: 0 grows from the left edge.
   property real entryOriginX: 0
 
-  property color surfaceColor: Colors.readingSurface
+  property color surfaceColor: Colors.surface
   readonly property alias bg: bg
   default property alias content: bg.data
 
@@ -39,7 +39,7 @@ PanelWindow {
 
   anchors.left: true
 
-  margins.left: Config.barWidth + Config.spacingMedium
+  margins.left: Config.spacingMedium
   property int screenH: root.screen ? root.screen.height : Screen.desktopAvailableHeight
 
   anchors.top: true
@@ -85,7 +85,7 @@ PanelWindow {
     Rectangle {
       id: bg
       anchors.fill: parent
-      radius: Config.popupRadius
+      radius: Config.radius
       color: root.surfaceColor
       clip: true
       border.width: Config.themeBorderWidth
@@ -96,7 +96,7 @@ PanelWindow {
         Scale { id: scaleTransform; origin.x: root.entryOriginX; origin.y: bg.height / 2; xScale: 1.0; yScale: 1.0 }
       ]
 
-      MaterialEntrance {
+      SurfaceEntrance {
         id: materialEntryAnimation
         surfaceTarget: bg
         scaleTarget: scaleTransform

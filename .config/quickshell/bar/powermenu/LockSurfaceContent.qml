@@ -1,27 +1,24 @@
 import QtQuick
+import Quickshell
 import "../../config"
+import "../../config/TopBarModel.js" as TopBarModel
 
-// The lock surface in her look: opaque surface backdrop, PowerMenuContent in
-// locked mode (ring + "[ L O C K D O W N ]" with the masked input), and a
-// hidden password TextInput that keeps keyboard focus. LockScreen.qml stays
-// the source of truth: it binds `password` to lockInputText, copies `typed`
-// back on `edited`, and runs tryLockAuth() on `submitted`.
+// The lock surface hosts the masked prompt, the time and date above it and a
+// status line (battery, network, weather) below it, and keeps focus on a hidden
+// password field. LockScreen.qml owns input state and authentication.
 Item {
   id: root
 
   property string password: ""
   property bool authFailed: false
-  property string lastAction: "clear"
-  // Fade the content in once mapped; the backdrop is opaque from the first frame.
-  property bool shown: false
   readonly property alias typed: input.text
 
   signal submitted()
-  signal edited(string action)
+  signal edited()
 
   function focusInput() { input.forceActiveFocus() }
 
-  Component.onCompleted: { root.shown = true; root.focusInput() }
+  Component.onCompleted: root.focusInput()
   onVisibleChanged: if (visible) root.focusInput()
 
   Rectangle {
@@ -40,23 +37,104 @@ Item {
     onWheel: (wheel) => { wheel.accepted = true }
   }
 
-  PowerMenuContent {
-    objectName: "lockContent"
-    anchors.centerIn: parent
-    width: implicitWidth
-    height: implicitHeight
-    locked: true
-    revealed: true
-    inputLength: input.text.length
-    lastAction: root.lastAction
-    authFailed: root.authFailed
-    opacity: root.shown ? 1 : 0
-    Behavior on opacity {
-      NumberAnimation { duration: Config.reducedMotion ? 0 : 1200; easing.type: Easing.OutCubic }
+  SystemClock {
+    id: clock
+    precision: SystemClock.Minutes
+    enabled: root.visible
+  }
+
+  Column {   // the time and date above the prompt
+    objectName: "lockClock"
+    anchors { horizontalCenter: parent.horizontalCenter; bottom: lockContent.top; bottomMargin: Config.dp(28) }
+    spacing: Config.dp(4)
+
+    Text {
+      anchors.horizontalCenter: parent.horizontalCenter
+      text: Qt.formatDateTime(clock.date, "HH:mm")
+      color: Colors.fgSurface
+      font.family: Config.monoFontFamily
+      font.pixelSize: Config.dp(44)
+    }
+    Text {
+      anchors.horizontalCenter: parent.horizontalCenter
+      text: Qt.formatDateTime(clock.date, "dddd, MMMM d")
+      color: Colors.fgSurfaceVariant
+      font.family: Config.monoFontFamily
+      font.pixelSize: Config.dp(10)
     }
   }
 
-  // Hidden field: the terminal line shows only the mask, never the text.
+  PowerMenuContent {
+    id: lockContent
+    objectName: "lockContent"
+    anchors.centerIn: parent
+    locked: true
+    inputLength: input.text.length
+    authFailed: root.authFailed
+  }
+
+  Row {   // battery, network and weather below the prompt
+    objectName: "lockStatusRow"
+    anchors { horizontalCenter: parent.horizontalCenter; top: lockContent.bottom; topMargin: Config.dp(28) }
+    spacing: Config.dp(16)
+
+    Row {
+      visible: BatteryService.pct >= 0
+      spacing: Config.dp(4)
+      Text {
+        anchors.verticalCenter: parent.verticalCenter
+        text: BatteryService.charging ? "\uf0e7" : "\uf240"
+        color: BatteryService.pct <= 20 && !BatteryService.charging ? Colors.error : Colors.fgSurfaceVariant
+        font.family: IconFonts.glyphFamily
+        font.pixelSize: Config.dp(9)
+      }
+      Text {
+        anchors.verticalCenter: parent.verticalCenter
+        text: Math.round(BatteryService.pct) + "%"
+        color: BatteryService.pct <= 20 && !BatteryService.charging ? Colors.error : Colors.fgSurfaceVariant
+        font.family: Config.monoFontFamily
+        font.pixelSize: Config.dp(8)
+      }
+    }
+    Row {
+      visible: NetworkStatusService.connected && NetworkStatusService.ssid !== ""
+      spacing: Config.dp(4)
+      Text {
+        anchors.verticalCenter: parent.verticalCenter
+        text: "\uf1eb"
+        color: Colors.fgSurfaceVariant
+        font.family: IconFonts.glyphFamily
+        font.pixelSize: Config.dp(9)
+      }
+      Text {
+        anchors.verticalCenter: parent.verticalCenter
+        text: NetworkStatusService.ssid
+        color: Colors.fgSurfaceVariant
+        font.family: Config.monoFontFamily
+        font.pixelSize: Config.dp(8)
+      }
+    }
+    Row {
+      visible: Settings.weatherEnabled && WeatherService.status === "ok"
+      spacing: Config.dp(4)
+      Text {
+        anchors.verticalCenter: parent.verticalCenter
+        text: TopBarModel.weatherGlyph(WeatherService.desc)
+        color: Colors.fgSurfaceVariant
+        font.family: IconFonts.glyphFamily
+        font.pixelSize: Config.dp(11)
+      }
+      Text {
+        anchors.verticalCenter: parent.verticalCenter
+        text: WeatherService.temp
+        color: Colors.fgSurfaceVariant
+        font.family: Config.monoFontFamily
+        font.pixelSize: Config.dp(8)
+      }
+    }
+  }
+
+  // Hidden field: the prompt shows only the mask, never the text.
   TextInput {
     id: input
     objectName: "lockInput"
@@ -68,15 +146,8 @@ Item {
     echoMode: TextInput.Password
     cursorVisible: false
     selectByMouse: false
-    property int previousLength: 0
 
-    onTextChanged: {
-      var n = text.length
-      var action = n === 0 ? "clear" : n >= previousLength ? "insert" : "delete"
-      previousLength = n
-      root.lastAction = action
-      root.edited(action)
-    }
+    onTextChanged: root.edited()
 
     Keys.onPressed: function(event) {
       if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {

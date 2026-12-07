@@ -25,9 +25,7 @@ niri msg action focus-workspace "$empty"; sleep 0.8
 ipc dismissPopups; sleep 0.6
 shot desktop
 ipc launcher;            shot launcher
-ipc openSidebarPage 0;   shot sidebar-home
-ipc openSidebarPage 1;   shot sidebar-agenda
-ipc openSidebarPage 2;   shot sidebar-media
+ipc popup calendar;      shot calendar
 ipc settings;            shot settings
 ipc quickmenu;           shot powermenu
 ipc wallpapers;          shot wallpapers

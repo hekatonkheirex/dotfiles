@@ -19,7 +19,7 @@ ToolTip {
     wrapMode: Text.Wrap
   }
   background: Rectangle {
-    radius: Config.shapeCompact
+    radius: Config.radius
     color: Colors.surfaceContainerHighest
     border.width: 1
     border.color: Colors.outlineVariant

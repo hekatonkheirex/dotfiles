@@ -14,37 +14,26 @@ RowLayout {
   property string cliField: ""
   property var extraArgs: []
   property string label: ""
-  property string leadingIcon: ""
   property bool live: true
   property string value: ""
   signal writeFailed(string message)
 
   Layout.fillWidth: true
-  spacing: Config.spacingMedium
-
-  IconGlyph {
-    visible: root.leadingIcon !== ""
-    iconLabel: root.leadingIcon
-    iconColor: Colors.fgSurfaceVariant
-    iconSize: Config.iconSize
-    Layout.preferredWidth: 20
-  }
+  spacing: Config.spacingSmall
 
   Text {
     text: root.label
-    color: Colors.fgSurfaceVariant
-    font.family: Config.fontFamily
-    font.pixelSize: Config.typeBodyMediumSize
-    font.letterSpacing: Config.typeBodyTracking
-    lineHeight: Config.typeBodyMediumLineHeight
-    lineHeightMode: Text.FixedHeight
-    Layout.preferredWidth: Math.max(Config.settingsRowLabelWidth, implicitWidth)
-    Layout.minimumWidth: Math.max(Config.settingsRowLabelWidth, implicitWidth)
+    color: Colors.fgSurface
+    font.family: Config.monoFontFamily
+    font.pixelSize: 12
+    Layout.preferredWidth: 72
   }
 
   TextFieldControl {
     id: field
+    compact: true
     Layout.fillWidth: true
+    Layout.preferredHeight: Config.compactControlHeight
     enabled: !writeProc.running
     text: root.value
     accessibleName: root.label

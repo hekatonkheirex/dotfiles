@@ -1,12 +1,11 @@
 import QtQuick
 import "../../config"
 import "../../config/NetworkList.js" as NetworkList
-import "../sidebar"
 
-// One network (her .network): a 6 S left border colored by signal bucket,
-// dotted, solid on the connected row; the saved/new type disc; the name cut
-// at 22 characters; forget (x3, saved), disconnect (x1, connected) or
-// connect (x2) buttons at the right.
+// One network as a flat terminal row: a primary bar at the left edge when it
+// is connected, the saved (bookmark) or new (circle) type glyph, the name cut
+// at 22 characters, a four-bar signal meter, then text buttons at the right:
+// [forget] for saved networks, and [disconnect] when connected or [connect].
 Item {
   id: row
   property string name: ""
@@ -18,77 +17,97 @@ Item {
   signal disconnectClicked()
   signal forgetClicked()
 
-  readonly property string bucket: NetworkList.signalBucket(row.signal)
-  readonly property int borderSlot: row.bucket === "ok" ? 3 : row.bucket === "bad" ? 8 : 4
+  readonly property int level: ({ excellent: 4, good: 3, ok: 2, bad: 1 })[NetworkList.signalBucket(row.signal)]
   readonly property var buttons: (row.saved ? ["forget"] : []).concat([row.active ? "disconnect" : "connect"])
 
-  implicitHeight: Config.dp(60)
+  implicitHeight: Config.dp(24)
 
-  Item {
-    id: edge
-    objectName: "border"
-    x: Config.dp(11)
-    width: Config.dp(6)
-    height: parent.height
-    clip: true
-    readonly property color tint: Colors.elenaAccent(row.borderSlot)
-    // `edge`, not `border`: inside a Rectangle that name is its own border.
-    Rectangle { anchors.fill: parent; visible: row.active; color: edge.tint }
-    Column {
-      visible: !row.active
-      spacing: edge.width
-      Repeater {
-        model: Math.max(0, Math.ceil(edge.height / Config.dp(12)))
-        Rectangle { width: edge.width; height: edge.width; color: edge.tint }
-      }
-    }
+  Rectangle {
+    objectName: "activeMark"
+    anchors.left: parent.left
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    width: Config.dp(2)
+    visible: row.active
+    color: Colors.primary
   }
 
-  SymbolDisc {
-    id: typeDisc
+  Text {
+    id: typeGlyph
     objectName: "typeDisc"
-    x: edge.x + edge.width + Config.dp(11)
+    property string glyph: row.saved ? "\uf02e" : "\uf10c"
+    anchors.left: parent.left
+    anchors.leftMargin: Config.dp(8)
     anchors.verticalCenter: parent.verticalCenter
-    glyph: row.saved ? "" : ""
+    text: typeGlyph.glyph
+    color: Colors.fgSurfaceVariant
+    font.family: IconFonts.glyphFamily
+    font.pixelSize: 12
   }
 
   Text {
     objectName: "nameText"
-    anchors.left: typeDisc.right
-    anchors.leftMargin: Config.dp(11)
-    anchors.right: buttonRow.left
-    anchors.rightMargin: Config.dp(6)
+    anchors.left: typeGlyph.right
+    anchors.leftMargin: Config.dp(6)
+    anchors.right: meter.left
+    anchors.rightMargin: Config.dp(8)
     anchors.verticalCenter: parent.verticalCenter
     text: NetworkList.shortName(row.name)
     color: Colors.fgSurface
-    font.family: BottomBarFonts.textFamily
-    font.pixelSize: Math.round(8 * 4 / 3 * Config.elenaScale)   // 8pt
+    font.family: Config.monoFontFamily
+    font.pixelSize: 13
     elide: Text.ElideRight
+  }
+
+  Item {
+    id: meter
+    objectName: "signalMeter"
+    readonly property int barWidth: Config.dp(2)
+    readonly property int gap: Config.dp(1)
+    width: 4 * meter.barWidth + 3 * meter.gap
+    height: 15
+    anchors.right: buttonRow.left
+    anchors.rightMargin: Config.dp(8)
+    anchors.verticalCenter: parent.verticalCenter
+    Repeater {
+      model: 4
+      Rectangle {
+        required property int index
+        x: index * (meter.barWidth + meter.gap)
+        width: meter.barWidth
+        height: 6 + 3 * index
+        y: meter.height - height
+        visible: index < row.level
+        color: Colors.fgSurface
+      }
+    }
   }
 
   Row {
     id: buttonRow
     anchors.right: parent.right
-    anchors.rightMargin: Config.dp(13 + 11)
+    anchors.rightMargin: Config.dp(8)
     anchors.verticalCenter: parent.verticalCenter
-    spacing: Config.dp(11)
+    spacing: Config.dp(6)
     Repeater {
       model: row.buttons
       Rectangle {
         id: btn
         required property string modelData
         objectName: btn.modelData + "Button"
-        readonly property int glyphPx: Math.round(10 * 4 / 3 * Config.elenaScale)   // 10pt
-        width: btn.glyphPx + 2 * Config.dp(14)
-        height: width
-        radius: btn.modelData === "connect" ? width / 2 : Config.dp(14)
-        color: Colors.surface
+        readonly property color ink: btn.modelData === "forget" ? Colors.fgSurfaceVariant : Colors.primary
+        width: label.implicitWidth + 2 * Config.dp(4)
+        height: Config.dp(14)
+        color: "transparent"
+        border.width: 1
+        border.color: btn.modelData === "forget" ? Colors.outlineVariant : Colors.primary
         Text {
+          id: label
           anchors.centerIn: parent
-          text: btn.modelData === "forget" ? "" : btn.modelData === "disconnect" ? "" : ""
-          color: Colors.elenaAccent(btn.modelData === "forget" ? 3 : btn.modelData === "disconnect" ? 1 : 2)
-          font.family: BottomBarFonts.family
-          font.pixelSize: btn.glyphPx
+          text: btn.modelData
+          color: btn.ink
+          font.family: Config.monoFontFamily
+          font.pixelSize: 12
         }
         MouseArea {
           anchors.fill: parent
@@ -101,5 +120,13 @@ Item {
         }
       }
     }
+  }
+
+  Rectangle {
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 1
+    color: Colors.outlineVariant
   }
 }

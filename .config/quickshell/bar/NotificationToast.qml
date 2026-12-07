@@ -23,12 +23,14 @@ PanelWindow {
   property int nextUid: 1
   property var objs: ({})        // uid -> Notification
 
-  readonly property int pad: Config.dp(22)
-  readonly property int textPx: Math.round(12 * 4 / 3 * Config.elenaScale)
-  readonly property int glyphPx: Math.round(21 / 18 * root.textPx)
+  readonly property int pad: Config.spacingLarge
+  // Taller than its text needs: extra air above and below, and a minimum height.
+  readonly property int padY: Math.round(root.pad * 1.5)
+  readonly property int minCardHeight: Config.dp(46)
+  readonly property int textPx: Math.max(12, Config.typeBodySmallSize)
   readonly property int count: stack.count
 
-  implicitWidth: Math.min(Config.dp(700), Math.max(Config.dp(280), column.implicitWidth))
+  implicitWidth: Math.min(Math.round((root.screen ? root.screen.width : 800) * 0.9), 340)
   implicitHeight: column.implicitHeight
   color: "transparent"
   exclusionMode: ExclusionMode.Ignore
@@ -38,11 +40,8 @@ PanelWindow {
   anchors.top: Settings.notificationToastPosition !== "bottom-right"
   anchors.bottom: Settings.notificationToastPosition === "bottom-right"
   margins.right: Config.dp(20)
-  margins.top: Settings.notificationToastPosition === "bottom-right" ? 0 : Config.dp(20)
-  // Bottom placement clears the elena bottom bar's right cluster.
-  margins.bottom: Settings.notificationToastPosition === "bottom-right"
-    ? Config.spacingLarge + Config.bottomBarHeight
-    : 0
+  margins.top: anchors.top ? Config.barHeight + Config.spacingLarge : 0
+  margins.bottom: anchors.bottom ? Config.spacingLarge : 0
   visible: stack.count > 0
 
   ListModel { id: stack }
@@ -168,7 +167,7 @@ PanelWindow {
         required property string appName
         required property int urgency
 
-        readonly property color tint: Colors.elenaAccent(ToastModel.urgencySlot(card.urgency))
+        readonly property color tint: urgency === 2 ? Colors.error : urgency === 0 ? Colors.fgSurfaceVariant : Colors.fgSurface
         readonly property var actionList: {
           var n = root.objs[card.uid]
           var out = []
@@ -180,12 +179,10 @@ PanelWindow {
 
         objectName: "toast_" + uid
         width: column.width
-        implicitWidth: Math.max(summaryRow.implicitWidth, bodyRow.implicitWidth) + 2 * (root.pad + Config.dp(8))
-        height: content.implicitHeight + 2 * (root.pad + Config.dp(8))
-        radius: Config.dp(18)
+        height: Math.max(content.implicitHeight + 2 * root.padY, root.minCardHeight)
         color: Colors.surface
-        border.width: Config.dp(8)
-        border.color: Colors.surfaceContainer
+        border.width: 1
+        border.color: Colors.outlineVariant
 
         opacity: 0
         Component.onCompleted: opacity = 1
@@ -211,59 +208,47 @@ PanelWindow {
 
         Column {
           id: content
-          x: root.pad + Config.dp(8)
-          y: root.pad + Config.dp(8)
-          width: card.width - 2 * (root.pad + Config.dp(8))
+          x: root.pad
+          y: Math.round((card.height - content.implicitHeight) / 2)
+          width: card.width - 2 * root.pad
           spacing: Config.dp(6)
 
           Row {
             id: summaryRow
             width: parent.width
-            spacing: Config.dp(10)
+            spacing: Config.spacingSmall
             Text {
               id: summaryGlyph
               objectName: "summaryGlyph"
-              text: "\ue9a0"
+              text: card.urgency === 2 ? "\uf071" : "\uf0f3"
               color: card.tint
-              font.family: BottomBarFonts.family
-              font.pixelSize: root.glyphPx
+              font.family: IconFonts.glyphFamily
+              font.pixelSize: root.textPx
             }
             Text {
               objectName: "summaryText"
               width: parent.width - summaryGlyph.width - parent.spacing
               text: ToastModel.title(card.summary, card.count)
-              color: Colors.fgSurface
-              font.family: Config.fontFamily
+              color: card.tint
+              font.family: Config.monoFontFamily
               font.pixelSize: root.textPx
+              font.weight: Font.DemiBold
               elide: Text.ElideMiddle
               maximumLineCount: 1
             }
           }
 
-          Row {
-            id: bodyRow
+          Text {
+            objectName: "bodyText"
             width: parent.width
-            spacing: Config.dp(10)
             visible: card.body !== ""
-            Text {
-              id: bodyGlyph
-              objectName: "bodyGlyph"
-              text: "\ue90d"
-              color: Colors.elenaAccent(8)
-              font.family: BottomBarFonts.family
-              font.pixelSize: root.glyphPx
-            }
-            Text {
-              objectName: "bodyText"
-              width: parent.width - bodyGlyph.width - parent.spacing
-              text: card.body
-              color: Colors.fgSurface
-              font.family: Config.fontFamily
-              font.pixelSize: root.textPx
-              wrapMode: Text.WordWrap
-              maximumLineCount: 3
-              elide: Text.ElideRight
-            }
+            text: card.body
+            color: Colors.fgSurfaceVariant
+            font.family: Config.monoFontFamily
+            font.pixelSize: root.textPx
+            wrapMode: Text.WordWrap
+            maximumLineCount: 4
+            elide: Text.ElideRight
           }
 
           // App-defined actions; "default" is the middle-click action.
@@ -277,7 +262,7 @@ PanelWindow {
               delegate: ActionButton {
                 required property var modelData
                 height: implicitHeight
-                width: Math.max(72, (actionRow.width - actionRow.spacing * (card.actionList.length - 1)) / card.actionList.length)
+                width: (actionRow.width - actionRow.spacing * (card.actionList.length - 1)) / card.actionList.length
                 labelText: modelData.text
                 horizontalContent: true
                 variant: "tonal"

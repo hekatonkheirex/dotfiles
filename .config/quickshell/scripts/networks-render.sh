@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Usage: networks-render.sh [quickshell-root]   (env NETWORKS_RENDER_ROOT overrides it;
 # KEEP_DIR=path keeps a copy of the renders, even when the check fails)
-# Renders NetworksContent under the elenapan palette in a scratch HOME
+# Renders NetworksContent under the nord palette in a scratch HOME
 # (tests/networks/shell.qml): four fixture rows (a), passphrase row open with
 # vpn on and scanning (b), forget confirmation (f) and an empty model (e).
 # Runs the click/key checks and NetworkListService against fixture nmcli
-# output (never the real nmcli), then pixel-checks row border colors per
-# signal bucket, the connected row's solid border, button accents, the empty
+# output (never the real nmcli), then pixel-checks the connected row's primary
+# bar, the signal meter bars per bucket, button and toolbar accents, the empty
 # state, bandwidth and toolbar glyphs. Boxes come from the GEOM log lines.
 set -euo pipefail
 root=$(realpath "${NETWORKS_RENDER_ROOT:-${1:-$(dirname "$0")/..}}")
@@ -20,7 +20,7 @@ cp "$root/tests/networks/shell.qml" "$home/cfg/shell.qml"
 mkdir -p "$home/.config/fontconfig"
 ln -s "$real_home/.config/fontconfig/conf.d" "$home/.config/fontconfig/conf.d"
 ln -s "$real_home/.local/share/fonts" "$home/.local/share/fonts"
-printf '{"colorSource":"fixed","colorPalette":"elenapan","colorVariant":"auto","themePreference":2}\n' \
+printf '{"colorSource":"fixed","colorPalette":"nord","colorVariant":"auto","themePreference":2}\n' \
   > "$home/.config/quickshell/settings.json"
 # Fixture nmcli output (terse, escaped) for the service checks.
 printf '%s\n' 'yes:HomeNet:90:WPA2' 'no:Cafe\:Guest:60:' 'no:Weak:10:WPA2' 'no::40:WPA2' 'no:HomeNet:50:WPA2' > "$home/fx/list.txt"
@@ -55,7 +55,8 @@ C = {}
 for line in open(sys.argv[3]):
     _, name, col = line.split()
     C[name] = hx(col)
-X = {n: C[f"x{n}"] for n in (1, 2, 3, 4, 5, 8)}
+PRI, ERR = C["primary"], C["error"]
+FG, FGV = C["fgSurface"], C["fgSurfaceVariant"]
 SURF, CONT = C["surface"], C["surfaceContainer"]
 imgs = {}
 def im(name):
@@ -77,47 +78,47 @@ def check(name, n, lo, hi=None):
     print(f"{'ok  ' if ok else 'FAIL'} {name}: {n} (want {lo}..{hi if hi is not None else 'inf'})")
     checks.append(ok)
 
-# (a) Border per signal bucket (spec: excellent, good x4; ok x3; bad x8).
-# Fixture signals 90, 60, 30, 10. Row 0 is connected: solid border; the
-# others dotted (about half the box).
-BUCKET = [4, 4, 3, 8]
-for i, n in enumerate(BUCKET):
-    b = box("a", f"border_{i}")
-    area = (b[2] - b[0]) * (b[3] - b[1])
-    hit = count("a", b, X[n])
-    others = sum(count("a", b, X[m], 4) for m in (1, 2, 3, 4, 8) if X[m] != X[n])
-    check(f"a: row {i} border is x{n} (no other accent)", others, 0, 3)
-    if i == 0:
-        check("a: connected row border solid (% of box)", round(100 * hit / area), 90)
-    else:
-        check(f"a: row {i} border dotted (% of box)", round(100 * hit / area), 30, 70)
-# Buttons: connect x2 (rows 1,2,3), disconnect x1 (row 0), forget x3 (rows 0,3).
-BTN = {"connect": (2, [1, 2, 3]), "disconnect": (1, [0]), "forget": (3, [0, 3])}
-for kind, (n, rows) in BTN.items():
+# (a) Connected row: solid primary bar; the other rows carry none.
+b = box("a", "activeMark_0")
+area = (b[2] - b[0]) * (b[3] - b[1])
+check("a: connected row bar solid primary (% of box)", round(100 * count("a", b, PRI) / area), 90)
+for i in (1, 2, 3):
+    check(f"a: row {i} has no primary bar", count("a", box("a", f"activeMark_{i}"), PRI), 0, 3)
+# Signal meter: fixture signals 90, 60, 30, 10 fill 4, 3, 2, 1 bars. Bars are
+# 3 px wide at heights 6, 9, 12, 15 (cumulative ink 18, 45, 81, 126 px).
+for i, want in enumerate((126, 81, 45, 18)):
+    check(f"a: row {i} signal meter ink px", ink("a", box("a", f"meter_{i}"), SURF), int(0.8 * want), int(1.2 * want) + 4)
+# Buttons: connect x2 (rows 1,2,3), disconnect x1 (row 0), forget x2 (rows 0,3).
+BTN = {"connect": [1, 2, 3], "disconnect": [0], "forget": [0, 3]}
+for kind, rows in BTN.items():
     found = sorted(int(k[1].split("_")[1]) for k in G if k[0] == "a" and k[1].startswith(kind + "_"))
     check(f"a: {kind} buttons on rows {rows}", int(found == rows), 1, 1)
     for r in found:
-        check(f"a: {kind} button row {r} glyph x{n} px", count("a", box("a", f"{kind}_{r}"), X[n]), 10)
-# Bandwidth: down glyph x1, up glyph x2, text ink.
-check("a: bandwidth down glyph x1 px", count("a", box("a", "bandDownSymbol"), X[1]), 20)
-check("a: bandwidth up glyph x2 px", count("a", box("a", "bandUpSymbol"), X[2]), 20)
+        check(f"a: {kind} button row {r} ink px", ink("a", box("a", f"{kind}_{r}"), SURF), 10)
+        if kind != "forget":
+            check(f"a: {kind} button row {r} primary px", count("a", box("a", f"{kind}_{r}"), PRI), 10)
+# Bandwidth: arrows and text ink.
+for t in ("bandDownSymbol", "bandUpSymbol"):
+    check(f"a: {t} ink px", ink("a", box("a", t), SURF), 20)
 for t in ("bandDownText", "bandUpText"):
     check(f"a: {t} ink px", ink("a", box("a", t), SURF), 80)
-# Toolbar glyph accents: vpn off x8, scan x2, speedtest x5, ping x3.
-for tool, n in (("tool_vpn", 8), ("tool_scan", 2), ("tool_speed", 5), ("tool_ping", 3)):
-    check(f"a: {tool} glyph x{n} px", count("a", box("a", tool + "_symbol"), X[n]), 15)
-    check(f"a: {tool} label ink px", ink("a", box("a", tool + "_label"), CONT), 30)
-# (b) vpn on: x4; scanning: loading glyph x8.
-check("b: vpn on glyph x4 px", count("b", box("b", "tool_vpn_symbol"), X[4]), 15)
-check("b: scanning glyph x8 px", count("b", box("b", "tool_scan_symbol"), X[8]), 15)
-check("b: scanning glyph not x2 px", count("b", box("b", "tool_scan_symbol"), X[2], 4), 0, 3)
+# Toolbar: vpn off is neutral; scan is the primary accent; labels inked.
+check("a: tool_vpn (off) has no primary px", count("a", box("a", "tool_vpn_symbol"), PRI), 0, 3)
+check("a: tool_scan has primary ink", count("a", box("a", "tool_scan_symbol"), PRI, 40), 8)
+for tool in ("tool_vpn", "tool_scan", "tool_speed", "tool_ping"):
+    check(f"a: {tool} glyph ink px", ink("a", box("a", tool + "_symbol"), SURF), 15)
+    check(f"a: {tool} label ink px", ink("a", box("a", tool + "_label"), SURF), 30)
+# (b) vpn on: primary glyph; scanning: glyph inked, not primary.
+check("b: vpn on glyph primary px", count("b", box("b", "tool_vpn_symbol"), PRI), 15)
+check("b: scanning glyph not primary px", count("b", box("b", "tool_scan_symbol"), PRI, 4), 0, 3)
+check("b: scanning glyph ink px", ink("b", box("b", "tool_scan_symbol"), SURF), 15)
 check("b: masked passphrase ink px", ink("b", box("b", "passInput"), CONT), 20)
-# (f) Forget confirmation: yes x1, no x8 labels drawn.
-check("f: yes label x1 px", count("f", box("f", "forgetYes"), X[1]), 15)
-check("f: no label x8 px", count("f", box("f", "forgetNo"), X[8]), 15)
-# (e) Empty state in x8.
-check("e: empty text x8 px", count("e", box("e", "emptyText"), X[8]), 60)
-check("e: empty symbol x8 px", count("e", box("e", "emptySymbol"), X[8]), 60)
+# (f) Forget confirmation: yes in error, no neutral.
+check("f: yes label error px", count("f", box("f", "forgetYes"), ERR), 10)
+check("f: no label ink px", ink("f", box("f", "forgetNo"), CONT), 10)
+# (e) Empty state.
+check("e: empty text ink px", ink("e", box("e", "emptyText"), SURF), 60)
+check("e: empty symbol ink px", ink("e", box("e", "emptySymbol"), SURF), 40)
 
 if not all(checks):
     print(f"FAIL: {checks.count(False)} of {len(checks)} checks")

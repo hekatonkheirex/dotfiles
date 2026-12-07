@@ -11,12 +11,11 @@ FocusScope {
   property string iconLabel: ""
   property int size: 32
   property int iconSize: 18
+  // standard | tonal | filled | outlined
   property string variant: "standard"
   property color iconColor: {
-    if (root.selected) return Colors.surface
-    return root.variant === "filled"
-      ? Colors.fgSurface
-      : (root.variant === "tonal" ? Colors.fgSecondaryContainer : Colors.fgSurfaceVariant)
+    if (root.selected) return Colors.fgPrimary
+    return root.variant === "filled" || root.variant === "tonal" ? Colors.fgSurface : Colors.fgSurfaceVariant
   }
   property color hoverColor: Qt.tint("transparent", Colors.hoverOverlay)
   property color pressColor: Qt.tint("transparent", Colors.pressOverlay)
@@ -24,13 +23,13 @@ FocusScope {
     if (root.selected) return Colors.primary
     return root.variant === "filled"
       ? Colors.surfaceContainerHighest
-      : (root.variant === "tonal" ? Colors.secondaryContainer : "transparent")
+      : (root.variant === "tonal" ? Colors.surfaceContainer : "transparent")
   }
   property color borderColor: Colors.outline
   property bool outlined: root.variant === "outlined" && !root.selected
   property bool selected: false
   property bool checkable: false
-  property real radius: variant === "round" ? size / 2 : size * 0.34
+  property real radius: Config.radius
   property string accessibleName: ""
   property string accessibleDescription: ""
   property string tooltipText: ""
@@ -51,12 +50,12 @@ FocusScope {
     id: implementation
     focus: true
     anchors.fill: parent
-    sourceComponent: elenaImplementation
+    sourceComponent: terminalImplementation
   }
 
   Component {
-    id: elenaImplementation
-    ElenaIconButton {}
+    id: terminalImplementation
+    TerminalIconButton {}
   }
 
   Binding { target: implementation.item; property: "iconLabel"; value: root.iconLabel }

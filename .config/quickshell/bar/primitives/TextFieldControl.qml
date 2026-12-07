@@ -1,6 +1,5 @@
 // Bordered text input: focus-tinted outline, placeholder text, optional
-// password masking. Lifted out of the legacy Wi-Fi popup's inline password field so the
-// launcher search box and any future form field can share it.
+// password masking. Shared by the Wi-Fi password field and the settings fields.
 import QtQuick
 import QtQuick.Layouts
 import "../../config"
@@ -19,15 +18,17 @@ Rectangle {
   property string leadingIcon: ""
   property color leadingIconColor: Colors.fgSurfaceVariant
   property real leadingIconSize: 22
-  // R6c: her rofi inputbar. `plain` drops the outline; the glyph comes from her
-  // icon font; padding and entry font are tunable.
+  // The launcher uses a flat prompt instead of the default outlined field.
   property bool plain: false
+  // The minimal panels: a flat box as tall as their buttons.
+  property bool compact: false
   property string leadingGlyph: ""
   property color leadingGlyphColor: Colors.fgSurface
   property real leadingGlyphSize: 20
-  property real sidePadding: Config.spacingMedium
+  property real sidePadding: root.compact ? 8 : Config.spacingMedium
   property real verticalPadding: 6
-  property real textPixelSize: Config.typeBodyMediumSize
+  property real textPixelSize: root.compact ? 12 : Config.typeBodyMediumSize
+  property string fontFamily: root.compact ? Config.monoFontFamily : Config.fontFamily
   property bool textBold: false
 
   default property alias trailingContent: trailingRow.data
@@ -39,11 +40,12 @@ Rectangle {
   signal leftPressed()
   signal rightPressed()
 
-  implicitHeight: Math.max(root.plain ? 0 : Config.controlHeight,
-    Math.round(root.textPixelSize * 1.5) + 2 * root.verticalPadding)
+  implicitHeight: root.compact ? Config.compactControlHeight
+    : Math.max(root.plain ? 0 : Config.controlHeight,
+      Math.round(root.textPixelSize * 1.5) + 2 * root.verticalPadding)
   height: implicitHeight
   Layout.minimumHeight: implicitHeight
-  radius: root.plain ? 0 : Config.shapeMedium
+  radius: (root.plain || root.compact) ? 0 : Config.radius
   color: Colors.surface
   border.color: (input.activeFocus ? Colors.primary : Colors.outline)
   border.width: root.plain ? 0 : (input.activeFocus ? Config.themeFocusBorderWidth : Config.themeBorderWidth)
@@ -61,7 +63,7 @@ Rectangle {
       visible: root.leadingGlyph !== ""
       text: root.leadingGlyph
       color: root.leadingGlyphColor
-      font.family: BottomBarFonts.family
+      font.family: root.fontFamily
       font.pixelSize: root.leadingGlyphSize
       Layout.alignment: Qt.AlignVCenter
     }
@@ -80,7 +82,7 @@ Rectangle {
       Layout.fillHeight: true
       verticalAlignment: TextInput.AlignVCenter
       color: Colors.fgSurface
-      font.family: Config.fontFamily
+      font.family: root.fontFamily
       font.pixelSize: root.textPixelSize
       font.bold: root.textBold
       font.letterSpacing: Config.typeBodyTracking

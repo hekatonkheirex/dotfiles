@@ -29,13 +29,13 @@ PanelWindow {
   // it travels along as the initial jump query.
   signal wallpapersRequested(string query)
 
-  // Her rofi geometry (R6c): half the screen, centered by shell.qml, eight
-  // fixed lines. The row is 10 S padding around one text line.
-  readonly property int textPx: Math.round(14 * Config.elenaScale)
-  readonly property int rowHeight: Math.round(textPx * 1.5) + 2 * Config.dp(10)
-  implicitWidth: LauncherLayout.windowWidth(Screen.width, Config.dp(LauncherLayout.MIN_WIDTH_DP), Config.spacingPage)
+  // Compact command rows, centered by shell.qml.
+  readonly property int textPx: Config.dp(10)
+  readonly property int rowHeight: Math.round(textPx * 1.5) + 2 * Config.dp(5)
+  readonly property int frameInset: Config.spacingMedium
+  implicitWidth: LauncherLayout.windowWidth(Screen.width, Config.dp(LauncherLayout.WIDTH_DP), Config.spacingPage)
   visible: false
-  implicitHeight: Math.min(screenH - Config.spacingPage, clipItem.implicitHeight + 2 * Config.dp(6))
+  implicitHeight: Math.min(screenH - Config.spacingPage, clipItem.implicitHeight + 2 * root.frameInset)
 
   Behavior on implicitWidth {
     NumberAnimation {
@@ -849,17 +849,15 @@ PanelWindow {
     id: bg
     anchors.fill: parent
     color: Colors.surface
-    // Her rofi window: 6 S border in x0, 12 S radius, no padding.
-    radius: Config.dp(12)
-    border.width: Config.dp(6)
-    border.color: Colors.surfaceContainer
+    border.width: 1
+    border.color: Colors.outlineVariant
 
     transform: [
       Translate { id: transX; x: 0 },
       Scale { id: scaleTransform; origin.x: bg.width / 2; origin.y: bg.height / 2; xScale: 1.0; yScale: 1.0 }
     ]
 
-    MaterialEntrance {
+    SurfaceEntrance {
       id: materialEntryAnimation
       surfaceTarget: bg
       scaleTarget: scaleTransform
@@ -868,7 +866,7 @@ PanelWindow {
 
     ColumnLayout {
       id: clipItem
-      anchors { fill: parent; margins: Config.dp(6) }
+      anchors { fill: parent; margins: root.frameInset }
       spacing: 0
 
       Shortcut {
@@ -897,7 +895,7 @@ PanelWindow {
         enabled: root.visible && root.selectedResult !== null
         onActivated: resultMenu.popup(appList, appList.width / 2, appList.height / 2)
       }
-      // Her rofi keys: row up/down and element next/previous, accept.
+      // Existing next/previous and accept aliases.
       Shortcut {
         sequences: ["Ctrl+N", "Alt+J", "Tab"]
         context: Qt.WindowShortcut
@@ -921,7 +919,7 @@ PanelWindow {
         id: resultMenu
         width: Math.min(280, bg.width - Config.spacingMedium * 2)
         background: Rectangle {
-          radius: Config.shapeMedium
+          radius: Config.radius
           color: Colors.surfaceContainerHigh
           border.width: 1
           border.color: Colors.outlineVariant
@@ -938,7 +936,7 @@ PanelWindow {
         }
       }
 
-      // Her inputbar: 25 S padding, prompt glyph in x1, then the entry.
+      // The prompt carries the accent; result rows stay quiet until selected.
       TextFieldControl {
         id: searchInputControl
         objectName: "inputbar"
@@ -947,20 +945,20 @@ PanelWindow {
         Layout.minimumHeight: implicitHeight
         Layout.margins: 0
         plain: true
-        color: "transparent"
-        leadingGlyph: "\ueca7"
-        leadingGlyphColor: Colors.elenaAccent(1)
+        color: Colors.surfaceContainer
+        leadingGlyph: ">"
+        leadingGlyphColor: Colors.primary
         leadingGlyphSize: root.textPx
         textPixelSize: root.textPx
-        textBold: true
-        sidePadding: Config.dp(25)
-        verticalPadding: Config.dp(20)
+        fontFamily: Config.monoFontFamily
+        sidePadding: Config.spacingMedium
+        verticalPadding: Config.spacingSmall
         captureHorizontalArrows: false
         onLeftPressed: root.moveSelection(-1)
         onRightPressed: root.moveSelection(1)
         placeholder: root.actionMode ? "Run a shell action..."
           : (root.clipboardMode ? "Search clipboard history..."
-          : (root.emojiMode ? "Search emoji..." : "Search apps, windows, snippets, links; try 2+2 or gh quickshell"))
+          : (root.emojiMode ? "Search emoji..." : "Search apps, windows, snippets, links…"))
         showPlaceholderOnFocus: true
         accessibleName: "Search applications and launcher providers"
 
@@ -970,27 +968,26 @@ PanelWindow {
         onDownPressed: root.moveSelection(1)
       }
 
-      // Her message bar (x0): provider, match count and keys.
+      // Provider, result count and shortcuts as one muted status line.
       Rectangle {
         objectName: "message"
         Layout.fillWidth: true
         Layout.preferredHeight: messageText.implicitHeight + 2 * Config.dp(6)
-        color: Colors.surfaceContainer
+        color: "transparent"
         Text {
           id: messageText
           anchors.fill: parent
-          anchors.leftMargin: Config.dp(30)
-          anchors.rightMargin: Config.dp(30)
+          anchors.leftMargin: Config.spacingMedium
+          anchors.rightMargin: Config.spacingMedium
           verticalAlignment: Text.AlignVCenter
-          text: "/ " + (root.actionMode ? "ACTIONS" : (root.clipboardMode ? "CLIPBOARD" : (root.emojiMode ? "EMOJI" : "SEARCH"))) + " /"
-            + "   " + filteredModel.count + (filteredModel.count === 1 ? " MATCH" : " MATCHES")
-            + "   ↑↓ SELECT · ENTER " + (root.panelActions.length > 0 ? root.panelActions[0].label.toUpperCase() : "OPEN")
-            + " · CTRL+K ACTIONS"
-            + (root.searchText === "" ? "   > ACTIONS · ; CLIPBOARD · : EMOJI · @ WALLPAPERS" : "")
-          color: Colors.fgSurface
-          font.family: "monospace"
-          font.pixelSize: Math.round(root.textPx * 0.6)
-          font.letterSpacing: Config.typeMonoTracking
+          text: root.searchText === ""
+            ? "↑↓ select · ctrl+k actions    > actions · ; clipboard · : emoji · @ wallpapers"
+            : (root.actionMode ? "actions" : root.clipboardMode ? "clipboard" : root.emojiMode ? "emoji" : "search")
+              + " · " + filteredModel.count + "   ↑↓ select · enter "
+              + (root.panelActions.length > 0 ? root.panelActions[0].label.toLowerCase() : "open") + " · ctrl+k actions"
+          color: Colors.fgSurfaceVariant
+          font.family: Config.monoFontFamily
+          font.pixelSize: 11
           elide: Text.ElideRight
           maximumLineCount: 1
         }
@@ -1006,13 +1003,13 @@ PanelWindow {
         }
       }
 
-      // Eight lines, no scrollbar; rows 10 S by 25 S padding, 2 S apart.
+      // Cap the viewport at eight rows; a short result list needs no empty well.
       ListView {
         id: appList
         objectName: "list"
-        visible: true
+        visible: filteredModel.count > 0
         Layout.fillWidth: true
-        Layout.preferredHeight: LauncherLayout.listHeight(root.rowHeight, Config.dp(2))
+        Layout.preferredHeight: LauncherLayout.listHeight(filteredModel.count, root.rowHeight, spacing)
         Layout.minimumHeight: Layout.preferredHeight
         activeFocusOnTab: false
         Keys.onUpPressed: root.moveSelection(-1)
@@ -1033,26 +1030,33 @@ PanelWindow {
           readonly property bool selected: root.selectedIndex === index
           width: appList.width
           height: root.rowHeight
-          color: selected ? Colors.surfaceContainer : "transparent"
+          color: selected ? Colors.surfaceContainerHighest : "transparent"
           Accessible.role: Accessible.ListItem
           Accessible.name: model.name
           Accessible.description: model.comment || (model.kind === "action" ? "Shell action" : "Application")
 
+          Rectangle {
+            width: 2
+            height: parent.height
+            color: Colors.primary
+            visible: resultRow.selected
+          }
+
           Row {
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
-            anchors.leftMargin: Config.dp(25)
+            anchors.leftMargin: Config.spacingMedium
             anchors.right: parent.right
-            anchors.rightMargin: Config.dp(25) + (deleteButton.visible ? deleteButton.width : 0)
+            anchors.rightMargin: Config.spacingMedium + (deleteButton.visible ? deleteButton.width : 0)
               + (tagText.visible ? tagText.width + Config.dp(14) : 0)
             spacing: Config.dp(14)
             Text {
               id: nameText
               objectName: "name"
               text: (resultRow.model.glyph ? resultRow.model.glyph + "  " : "") + resultRow.model.name
-              color: resultRow.selected ? Colors.elenaAccent(4) : Colors.fgSurface
-              font.family: "monospace"
-              font.bold: true
+              color: Colors.fgSurface
+              font.family: Config.monoFontFamily
+              font.weight: resultRow.selected ? Font.DemiBold : Font.Normal
               font.pixelSize: root.textPx
               elide: Text.ElideRight
               width: Math.min(implicitWidth, parent.width)
@@ -1061,8 +1065,8 @@ PanelWindow {
               visible: resultRow.selected && resultRow.model.comment !== ""
               text: resultRow.model.comment
               width: Math.max(0, parent.width - nameText.width - parent.spacing)
-              color: Colors.elenaAccent(8)
-              font.family: Config.fontFamily
+              color: Colors.fgSurfaceVariant
+              font.family: Config.monoFontFamily
               font.pixelSize: Math.round(root.textPx * 0.7)
               anchors.verticalCenter: parent.verticalCenter
               elide: Text.ElideRight
@@ -1072,21 +1076,20 @@ PanelWindow {
           Text {
             id: tagText
             anchors.right: parent.right
-            anchors.rightMargin: Config.dp(25) + (deleteButton.visible ? deleteButton.width + Config.dp(10) : 0)
+            anchors.rightMargin: Config.spacingMedium + (deleteButton.visible ? deleteButton.width + Config.dp(10) : 0)
             anchors.verticalCenter: parent.verticalCenter
             visible: text !== "" && !root.clipboardMode
             text: resultRow.model.tag.toUpperCase()
             color: Colors.fgSurfaceVariant
-            font.family: "monospace"
+            font.family: Config.monoFontFamily
             font.pixelSize: Math.round(root.textPx * 0.6)
             font.letterSpacing: Config.typeMonoTracking
           }
 
           MouseArea {
             anchors.fill: parent
-            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
             acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
-            onEntered: if (!resultMenu.opened) root.selectedIndex = resultRow.index
             onClicked: function(m) {
               root.selectedIndex = resultRow.index
               if (m.button === Qt.RightButton) resultMenu.popup(resultRow, m.x, m.y)
@@ -1129,7 +1132,7 @@ PanelWindow {
         Layout.fillWidth: true
         Layout.preferredHeight: 70
         Layout.margins: Config.dp(10)
-        radius: Config.shapeMedium
+        radius: Config.radius
         color: Colors.surfaceContainerLow
 
         ColumnLayout {
@@ -1140,7 +1143,7 @@ PanelWindow {
           Text {
             text: "SELECTED PREVIEW"
             color: Colors.fgSurfaceVariant
-            font.family: "monospace"
+            font.family: Config.monoFontFamily
             font.pixelSize: Config.typeLabelSmallSize
             font.letterSpacing: Config.typeMonoTracking
           }

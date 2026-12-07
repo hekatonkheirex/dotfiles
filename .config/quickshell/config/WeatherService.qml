@@ -21,19 +21,15 @@ QtObject {
   property string pressure: "--"
   property string uv: "--"
   property string precipChance: "--%"
-  property bool indicatorActive: false
+  property bool hasData: false     // a refresh that fails keeps the last good reading
+  property bool barActive: false
   property bool popupActive: false
-  property bool sidebarActive: false
 
-  readonly property bool active: indicatorActive || popupActive || sidebarActive
+  readonly property bool active: Settings.weatherEnabled && (barActive || popupActive)
   readonly property bool loading: weatherProcess.running
 
   onPopupActiveChanged: {
     if (root.popupActive) root.refresh()
-  }
-
-  onSidebarActiveChanged: {
-    if (root.sidebarActive) root.refresh()
   }
 
   property bool refreshPending: false
@@ -44,8 +40,10 @@ QtObject {
       root.refreshPending = true
       return
     }
-    root.status = "loading"
-    root.statusMessage = "Loading weather..."
+    if (!root.hasData) {
+      root.status = "loading"
+      root.statusMessage = "Loading weather..."
+    }
     root.weatherExitCode = -1
     weatherProcess.running = true
   }
@@ -54,6 +52,8 @@ QtObject {
     try {
       var info = JSON.parse(output)
       if (!info || typeof info !== "object" || Array.isArray(info)) throw new Error("Expected a JSON object")
+      if ((info.status || "ok") !== "ok" && root.hasData) { root.status = "ok"; return }
+      root.hasData = (info.status || "ok") === "ok"
       root.status = info.status || "ok"
       root.statusMessage = info.message || ""
       root.updatedAt = info.updated_at || ""
@@ -80,7 +80,7 @@ QtObject {
       "python3",
       "-u",
       Quickshell.env("HOME") + "/.config/quickshell/scripts/weather.py",
-      Settings.weatherUnits,
+      "metric",
       Settings.weatherLocation,
       Settings.weatherAllowIpGeolocation ? "1" : "0"
     ]
@@ -88,10 +88,14 @@ QtObject {
     onExited: function(exitCode) {
       root.weatherExitCode = exitCode
       if (exitCode !== 0) {
-        var detail = weatherError.text.trim()
-        root.status = "error"
-        root.statusMessage = "Weather command failed (exit code " + exitCode + ")." +
-          (detail ? " " + detail : " Check the weather script and its dependencies.")
+        if (root.hasData) {
+          root.status = "ok"
+        } else {
+          var detail = weatherError.text.trim()
+          root.status = "error"
+          root.statusMessage = "Weather command failed (exit code " + exitCode + ")." +
+            (detail ? " " + detail : " Check the weather script and its dependencies.")
+        }
       }
       if (root.refreshPending) {
         root.refreshPending = false
@@ -105,17 +109,25 @@ QtObject {
   }
 
   property var refreshTimer: Timer {
-    interval: Math.max(5, Settings.weatherRefreshIntervalMinutes) * 60000
+    interval: 60 * 60000
     running: root.active
     repeat: true
     triggeredOnStart: true
     onTriggered: root.refresh()
   }
 
+  // No reading yet (offline, rate limit): try again every minute instead of waiting a full interval.
+  property var retryTimer: Timer {
+    interval: 60000
+    running: root.active && !root.hasData
+    repeat: true
+    onTriggered: root.refresh()
+  }
+
   property var settingsConnections: Connections {
     target: Settings
 
-    function onWeatherUnitsChanged() {
+    function onWeatherEnabledChanged() {
       if (root.active) root.refresh()
     }
 
@@ -125,10 +137,6 @@ QtObject {
 
     function onWeatherAllowIpGeolocationChanged() {
       if (root.active) root.refresh()
-    }
-
-    function onWeatherRefreshIntervalMinutesChanged() {
-      if (root.popupActive || root.sidebarActive) root.refresh()
     }
   }
 }

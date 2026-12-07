@@ -1,4 +1,4 @@
-// Elena icon-button input, focus and accessibility. The visual implementation
+// Icon-button input, focus and accessibility. The visual implementation
 // reads hovered / pressed for pointer state.
 import QtQuick
 import "../primitives"

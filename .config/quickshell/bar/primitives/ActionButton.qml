@@ -11,40 +11,39 @@ FocusScope {
   property string iconLabel: ""
   property bool selected: false
   property bool checkable: false
-  // Mutually exclusive choices can opt into a connected Material 3 segment.
+  // Mutually exclusive choices can opt into a connected segment.
   property bool grouped: false
   property string groupPosition: "single"
   property string labelText: ""
+  // filled | tonal | elevated | outlined | text | quiet
   property string variant: "tonal"
   // Standard buttons place a leading icon beside the label.
   property bool horizontalContent: true
   property string accessibleName: ""
   property string accessibleDescription: ""
   property string tooltipText: ""
-  // Opt-in only: adds an expressive selected-state halo.
-  property bool expressiveSelectedShape: false
   readonly property bool segmented: root.grouped && root.groupPosition !== "single"
   readonly property bool textVariant: root.variant === "text" || root.variant === "quiet"
-  readonly property bool filled: root.selected || root.variant === "filled" || root.variant === "pill"
+  readonly property bool filled: root.selected || root.variant === "filled"
   property real iconSize: Config.iconSize + 4
   property real contentSpacing: Config.spacingMedium
   property color iconColor: {
-    if (root.segmented) return root.selected ? Colors.fgSecondaryContainer : Colors.fgSurfaceVariant
+    if (root.segmented) return root.selected ? Colors.fgPrimary : Colors.fgSurfaceVariant
     if (root.filled) return Colors.fgPrimary
-    return root.variant === "tonal" ? Colors.fgSecondaryContainer : Colors.primary
+    return root.variant === "tonal" ? Colors.fgSurface : Colors.primary
   }
-  property real radius: root.variant === "pill" ? root.height / 2 : Config.shapeLarge
+  property real radius: Config.radius
   property color color: {
     var overlay = root.pressed ? Colors.pressOverlay
       : (root.hovered ? Colors.hoverOverlay
         : (root.activeFocus ? Colors.focusOverlay : Qt.rgba(0, 0, 0, 0)))
     var base = root.segmented
-      ? (root.selected ? Colors.secondaryContainer : Colors.surfaceContainerLow)
+      ? (root.selected ? Colors.primary : Colors.surfaceContainer)
       : (root.filled
         ? Colors.primary
         : (root.textVariant || root.variant === "outlined"
           ? "transparent"
-          : (root.variant === "elevated" ? Colors.surfaceContainerLow : Colors.secondaryContainer)))
+          : (root.variant === "elevated" ? Colors.surfaceContainer : Colors.surfaceContainerHigh)))
     return Qt.tint(base, overlay)
   }
   property color borderColor: root.segmented || (root.variant === "outlined" && !root.filled)
@@ -72,12 +71,12 @@ FocusScope {
     id: implementation
     focus: true
     anchors.fill: parent
-    sourceComponent: elenaImplementation
+    sourceComponent: terminalImplementation
   }
 
   Component {
-    id: elenaImplementation
-    ElenaActionButton {}
+    id: terminalImplementation
+    TerminalActionButton {}
   }
 
   Binding { target: implementation.item; property: "iconLabel"; value: root.iconLabel }
@@ -96,12 +95,6 @@ FocusScope {
   Binding { target: implementation.item; property: "accessibleName"; value: root.accessibleName }
   Binding { target: implementation.item; property: "accessibleDescription"; value: root.accessibleDescription }
   Binding { target: implementation.item; property: "tooltipText"; value: root.tooltipText }
-  Binding {
-    target: implementation.item
-    property: "expressiveSelectedShape"
-    value: root.expressiveSelectedShape
-    when: implementation.item !== null
-  }
   Binding { target: implementation.item; property: "iconSize"; value: root.iconSize }
   Binding { target: implementation.item; property: "contentSpacing"; value: root.contentSpacing }
   Binding { target: implementation.item; property: "iconColor"; value: root.iconColor }

@@ -1,47 +1,21 @@
 .pragma library
 
-// config/PowerMenuModel.js: pure logic for the elena power menu and lock look.
-var ACCENTS = [1, 3, 2, 6, 4, 5]
+// config/PowerMenuModel.js: pure logic for the power menu command list and
+// the masked lock prompt.
 var IDS = ["poweroff", "reboot", "exit", "hibernate", "suspend", "lock"]
-var BUTTON_ACCENTS = [1, 2, 4, 6, 3, 5]
+var CONFIRM = ["poweroff", "reboot", "exit"]
 
 function buttons() {
-  return IDS.map(function (id, i) {
-    return { id: id, label: id, accent: BUTTON_ACCENTS[i], confirm: i < 3 }
+  return IDS.map(function (id) {
+    return { id: id, label: id, confirm: CONFIRM.indexOf(id) >= 0 }
   })
-}
-
-function paletteAccents() { return ACCENTS.slice() }
-
-function ringBorder(len, action) {
-  if (action === "insert" && len >= 1) return { kind: "accent", n: ACCENTS[(len - 1) % 6] }
-  if (action === "delete" && len >= 1)
-    return (((len - 1) % 6) + 1) % 2 === 1 ? { kind: "muted", n: 8 } : { kind: "border", n: 0 }
-  return { kind: "clear", n: 0 }
 }
 
 function maskInput(len) { return "*".repeat(Math.max(0, len)) }
 
+// Up and left step back, down and right step forward, wrapping at both ends.
 function step(index, key, count) {
-  var d = { left: -1, right: 1, up: -3, down: 3 }[key]
+  var d = { left: -1, up: -1, right: 1, down: 1 }[key]
   if (d === undefined || count <= 0) return index
   return (((index + d) % count) + count) % count
-}
-
-// Icon-font glyphs, extracted from the :symbol attributes and the lock and
-// boxes in config/eww/windows/powermenu.yuck (github.com/elenapan/dotfiles,
-// master 2025-09-07). scripts/bar-font-check.sh proves each icon codepoint
-// resolves from remix.ttf.
-var GLYPHS = {
-  poweroff: "\uee10", reboot: "\ueb92", exit: "\uec9d",
-  hibernate: "\uee0e", suspend: "\ued60", lock: "\uec53",
-  lockOpen: "\ueac8", lockFailed: "\uea45"
-}
-
-function glyph(id) { return GLYPHS[id] || "" }
-
-// "x390" -> "/ X 3 9 0 /": the terminal flavor line, spaced like her title.
-function hostFlavor(name) {
-  var n = String(name || "").trim().toUpperCase()
-  return n === "" ? "" : "/ " + n.split("").join(" ") + " /"
 }

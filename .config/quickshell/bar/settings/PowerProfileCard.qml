@@ -24,8 +24,8 @@ SettingsCard {
     && powerProfile === automaticPowerProfile
 
   Layout.fillWidth: true
-  Layout.preferredHeight: powerProfileColumn.implicitHeight + Config.spacingMedium * 2
-  radius: Config.settingsCardRadius
+  Layout.preferredHeight: powerProfileColumn.implicitHeight + Config.spacingSmall * 2
+  radius: Config.radius
   surfaceColor: Colors.surfaceContainer
   outlineColor: Colors.outlineVariant
   outlineWidth: Config.themeBorderWidth
@@ -155,115 +155,64 @@ SettingsCard {
     if (active) card.refreshPowerProfile()
   }
 
+  readonly property bool busy: powerProfileQueryProc.running || powerProfileConfigProc.running || powerProfileSetProc.running
+
   ColumnLayout {
     id: powerProfileColumn
     anchors.fill: parent
-    anchors.margins: Config.spacingMedium
-    spacing: Config.spacingSmall
+    anchors.margins: Config.spacingSmall
+    spacing: Config.spacingCompact
 
     RowLayout {
       Layout.fillWidth: true
-
-      SettingsSectionLabel {
-        text: "Power profiles"
-      }
+      spacing: Config.spacingSmall
 
       Text {
-        text: card.powerProfile !== ""
-          ? (card.powerProfileAuto ? "Automatic: " : "Manual: ") + card.powerProfileLabel(card.powerProfile)
-          : "Unavailable"
-        color: Colors.fgSurfaceVariant
-        font.family: Config.fontFamily
-        font.pixelSize: Config.textCaptionSize
-        horizontalAlignment: Text.AlignRight
-      }
-    }
-
-    GridLayout {
-      Layout.fillWidth: true
-      columns: card.compactLayout ? 2 : 4
-      columnSpacing: 0
-      rowSpacing: Config.spacingCompact
-
-      ActionButton {
         Layout.fillWidth: true
-        Layout.preferredHeight: Config.themeLabeledActionButtonHeight
-        iconLabel: "sync"
-        contentSpacing: Config.spacingMedium
-        labelText: "Auto"
+        text: "Power profile"
+        color: Colors.fgSurface
+        font.family: Config.monoFontFamily
+        font.pixelSize: 12
+      }
+      OptionChip {
+        label: "Auto"
         selected: card.powerProfileAuto
-        checkable: true
-        grouped: true
-        groupPosition: "first"
-        enabled: card.powerProfileAutoSwitchEnabled && card.powerProfile !== ""
-          && !powerProfileQueryProc.running && !powerProfileConfigProc.running && !powerProfileSetProc.running
-        accessibleName: "Automatic power profile"
-        accessibleDescription: "Restore TLP's configured AC and battery power-profile switching"
+        enabled: card.powerProfileAutoSwitchEnabled && card.powerProfile !== "" && !card.busy
+        opacity: enabled ? 1 : 0.4
         onActivated: card.setAutomaticPowerProfile()
       }
-
-      ActionButton {
-        Layout.fillWidth: true
-        Layout.preferredHeight: Config.themeLabeledActionButtonHeight
-        iconLabel: "speed"
-        contentSpacing: Config.spacingMedium
-        labelText: "Performance"
+      OptionChip {
+        label: "Performance"
         selected: !card.powerProfileAuto && card.powerProfile === "performance"
-        checkable: true
-        grouped: true
-        groupPosition: card.compactLayout ? "last" : "middle"
-        enabled: card.powerProfile !== ""
-          && !powerProfileQueryProc.running && !powerProfileConfigProc.running && !powerProfileSetProc.running
-        accessibleName: "Performance power profile"
-        accessibleDescription: "Use TLP's performance power profile"
+        enabled: card.powerProfile !== "" && !card.busy
+        opacity: enabled ? 1 : 0.4
         onActivated: card.setPowerProfile("performance")
       }
-
-      ActionButton {
-        Layout.fillWidth: true
-        Layout.preferredHeight: Config.themeLabeledActionButtonHeight
-        iconLabel: "balance"
-        contentSpacing: Config.spacingMedium
-        labelText: "Balanced"
+      OptionChip {
+        label: "Balanced"
         selected: !card.powerProfileAuto && card.powerProfile === "balanced"
-        checkable: true
-        grouped: true
-        groupPosition: card.compactLayout ? "first" : "middle"
-        enabled: card.powerProfile !== ""
-          && !powerProfileQueryProc.running && !powerProfileConfigProc.running && !powerProfileSetProc.running
-        accessibleName: "Balanced power profile"
-        accessibleDescription: "Use TLP's balanced power profile"
+        enabled: card.powerProfile !== "" && !card.busy
+        opacity: enabled ? 1 : 0.4
         onActivated: card.setPowerProfile("balanced")
       }
-
-      ActionButton {
-        Layout.fillWidth: true
-        Layout.preferredHeight: Config.themeLabeledActionButtonHeight
-        iconLabel: "battery_saver"
-        contentSpacing: Config.spacingMedium
-        labelText: "Saver"
+      OptionChip {
+        label: "Saver"
         selected: !card.powerProfileAuto && card.powerProfile === "power-saver"
-        checkable: true
-        grouped: true
-        groupPosition: "last"
-        enabled: card.powerProfile !== ""
-          && !powerProfileQueryProc.running && !powerProfileConfigProc.running && !powerProfileSetProc.running
-        accessibleName: "Power saver profile"
-        accessibleDescription: "Use TLP's power-saver profile"
+        enabled: card.powerProfile !== "" && !card.busy
+        opacity: enabled ? 1 : 0.4
         onActivated: card.setPowerProfile("power-saver")
       }
     }
 
     Text {
       Layout.fillWidth: true
+      visible: card.powerProfileStatus !== ""
       text: card.powerProfileStatus
       color: card.powerProfileStatus.indexOf("unavailable") >= 0 || card.powerProfileStatus.indexOf("Could not") >= 0
-        ? Colors.error
-        : Colors.fgSurfaceVariant
-      font.family: Config.fontFamily
-      font.pixelSize: Config.textCaptionSize
+        ? Colors.error : Colors.fgSurfaceVariant
+      font.family: Config.monoFontFamily
+      font.pixelSize: 11
       wrapMode: Text.WordWrap
-      visible: card.powerProfileStatus !== ""
     }
   }
 }

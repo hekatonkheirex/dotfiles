@@ -1,39 +1,39 @@
 // bar/primitives/RemoteSwitchRow.qml
-// ListItem + SwitchControl backed by a niri_config CLI field. Reads the
+// Label + CompactToggle backed by a niri_config CLI field. Reads the
 // current value once when the row becomes visible; every toggle writes
 // through the CLI and reverts the control if the write fails.
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
-import ".."
 import "../../config"
 
-ListItem {
+RowLayout {
   id: root
 
   property string cliFile: ""       // "outputs" | "inputs" | "decorations"
   property string cliField: ""      // e.g. "touchpad-tap"
   property var extraArgs: []         // e.g. ["eDP-1"] for per-output fields
+  property string title: ""
   property bool checked: false
   property bool live: true
   property string statusMessage: ""
   signal writeFailed(string message)
 
-  height: implicitHeight
-  toggleControl: remoteSwitch
   Layout.fillWidth: true
+  spacing: Config.spacingSmall
 
-  SwitchControl {
-    id: remoteSwitch
+  Text {
+    Layout.fillWidth: true
+    text: root.title
+    color: Colors.fgSurface
+    font.family: Config.monoFontFamily
+    font.pixelSize: 12
+    elide: Text.ElideRight
+  }
+  CompactToggle {
     checked: root.checked
     enabled: !writeProc.running
-    activeColor: Colors.primary
-    surfaceContainerHigh: Colors.surfaceContainerHigh
-    surfaceContainerHighest: Colors.surfaceContainerHighest
-    outline: Colors.outline
-    motionDuration: Config.motionMedium
-    reducedMotion: Config.reducedMotion
     accessibleName: root.title
     onToggled: root.setValue(!root.checked)
   }
