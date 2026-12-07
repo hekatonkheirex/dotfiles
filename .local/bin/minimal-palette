@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Print the minimal palette for <dark|light>. Accent comes from the Matugen
+# cache when it is present and well-formed; otherwise the static OpenCode
+# accent in the palette file is kept.
+set -euo pipefail
+
+usage() {
+  printf 'usage: %s <dark|light> [shell|--json]\n' "${0##*/}" >&2
+}
+
+mode="${1:-dark}"
+fmt="${2:-shell}"
+case "$mode" in
+  dark|light) ;;
+  *) usage; exit 2 ;;
+esac
+case "$fmt" in
+  shell|--json) ;;
+  *) usage; exit 2 ;;
+esac
+[[ $# -le 2 ]] || { usage; exit 2; }
+
+file="${MINIMAL_PALETTE_FILE:-$HOME/Projects/minimal-gtk/src/palette-$mode.css}"
+[[ -f "$file" && -r "$file" ]] || exit 1
+
+declare -A color=()
+while read -r key value; do
+  color["$key"]="$value"
+done < <(sed -nE 's/^[[:space:]]*@define-color[[:space:]]+m_([a-z_]+)[[:space:]]+(#[0-9A-Fa-f]{6})[[:space:]]*;.*$/\1 \2/p' "$file")
+
+keys=(bg surface raised selection rule rule_strong text muted faint accent on_accent error warning success)
+for key in "${keys[@]}"; do
+  value="${color[$key]:-}"
+  if [[ -z "$value" || ! "$value" =~ ^#[0-9A-Fa-f]{6}$ ]]; then
+    printf '%s: missing or invalid palette key: %s in %s\n' "${0##*/}" "$key" "$file" >&2
+    exit 1
+  fi
+done
+
+cache="${MATUGEN_CACHE:-$HOME/.cache/matugen/current_palette.json}"
+if [[ -r "$cache" ]] && command -v jq >/dev/null 2>&1; then
+  # Capture first: a failed or empty jq query must never trip set -e.
+  query="$(jq -r --arg m "$mode" '
+    (try ."scheme-expressive"[$m] catch null) as $c
+    | select($c | type == "object")
+    | [$c.primary, $c.on_primary]
+    | map(select(type == "string" and test("^#[0-9A-Fa-f]{6}$")))
+    | select(length == 2)
+    | join(" ")' "$cache" 2>/dev/null || true)"
+  if [[ "$query" =~ ^(#[0-9A-Fa-f]{6})[[:space:]]+(#[0-9A-Fa-f]{6})$ ]]; then
+    color[accent]="${BASH_REMATCH[1]}"
+    color[on_accent]="${BASH_REMATCH[2]}"
+  fi
+fi
+
+if [[ "$fmt" == "--json" ]]; then
+  printf '{'
+  sep=""
+  for key in "${keys[@]}"; do
+    printf '%s"%s":"%s"' "$sep" "$key" "${color[$key]}"
+    sep=","
+  done
+  printf '}\n'
+else
+  for key in "${keys[@]}"; do
+    printf '%s=%s\n' "$key" "${color[$key]}"
+  done
+fi
