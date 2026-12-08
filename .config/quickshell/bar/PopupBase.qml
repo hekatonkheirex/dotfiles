@@ -21,7 +21,7 @@ PanelWindow {
   // Scale origin of the entry animation: 0 grows from the left edge.
   property real entryOriginX: 0
 
-  property color surfaceColor: Colors.surface
+  property color surfaceColor: Colors.panelSurface
   readonly property alias bg: bg
   default property alias content: bg.data
 

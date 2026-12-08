@@ -65,34 +65,34 @@ ShellRoot {
         mouseMove(win.contentItem, win.width - 2, win.height - 2)
         wait(300)
         mouseMove(tonalIcon, tonalIcon.width / 2, tonalIcon.height / 2)
-        wait(300)
-        var image = grabImage(win.contentItem)
         var sample = tonalIcon.mapToItem(win.contentItem, tonalIcon.width / 2, tonalIcon.height / 2 - 10)
-        var hovered = image.pixel(sample.x, sample.y)
-        var expectedHover = Qt.tint(Colors.surfaceContainer, Colors.hoverOverlay)
-        win.check("tonal icon: hover preserves container tone",
-          Math.abs(hovered.r - expectedHover.r) < 0.02
+        var expectedHover = Colors.minimalPaletteActive ? Colors.surfaceContainerHighest
+          : Qt.tint(Colors.surfaceContainer, tonalIcon.hoverColor)
+        tryVerify(function() {
+          var hovered = grabImage(win.contentItem).pixel(sample.x, sample.y)
+          return Math.abs(hovered.r - expectedHover.r) < 0.02
             && Math.abs(hovered.g - expectedHover.g) < 0.02
-            && Math.abs(hovered.b - expectedHover.b) < 0.02)
+            && Math.abs(hovered.b - expectedHover.b) < 0.02
+        }, 2000, "tonal icon uses the palette hover fill")
         mouseMove(win.contentItem, win.width - 2, win.height - 2)
         tonalIcon.selected = true
-        // Selected fills the square container with primary; the sample sits
-        // inside it, clear of the 18px glyph.
+        // Sample inside the selected container, clear of its glyph and outline.
+        var expectedSelected = Colors.minimalPaletteActive ? Colors.surfaceContainerHighest : Colors.primary
         var selSample = tonalIcon.mapToItem(win.contentItem, tonalIcon.width / 2 - 14, tonalIcon.height / 2)
         var selected = grabImage(win.contentItem).pixel(selSample.x, selSample.y)
         var selectedDeadline = Date.now() + 2000
         // Assert the settled state, not a frame-time-dependent spring midpoint.
         while (Date.now() < selectedDeadline
-            && (Math.abs(selected.r - Colors.primary.r) >= 0.02
-              || Math.abs(selected.g - Colors.primary.g) >= 0.02
-              || Math.abs(selected.b - Colors.primary.b) >= 0.02)) {
+            && (Math.abs(selected.r - expectedSelected.r) >= 0.02
+              || Math.abs(selected.g - expectedSelected.g) >= 0.02
+              || Math.abs(selected.b - expectedSelected.b) >= 0.02)) {
           wait(16)
           selected = grabImage(win.contentItem).pixel(selSample.x, selSample.y)
         }
         win.check("selected icon: idle is not pressed",
-          Math.abs(selected.r - Colors.primary.r) < 0.02
-            && Math.abs(selected.g - Colors.primary.g) < 0.02
-            && Math.abs(selected.b - Colors.primary.b) < 0.02)
+          Math.abs(selected.r - expectedSelected.r) < 0.02
+            && Math.abs(selected.g - expectedSelected.g) < 0.02
+            && Math.abs(selected.b - expectedSelected.b) < 0.02)
         // Interrupt an in-flight color effect: reduced motion must snap it.
         tonalIcon.selected = false
         Config.reducedMotion = true

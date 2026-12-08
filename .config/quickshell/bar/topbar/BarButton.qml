@@ -55,6 +55,7 @@ Item {
       color: root.ink
       font.family: Config.monoFontFamily
       font.pixelSize: 12
+      font.features: Config.monoFontFeatures
     }
   }
 

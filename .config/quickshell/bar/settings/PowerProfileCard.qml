@@ -172,6 +172,7 @@ SettingsCard {
         text: "Power profile"
         color: Colors.fgSurface
         font.family: Config.monoFontFamily
+        font.features: Config.monoFontFeatures
         font.pixelSize: 12
       }
       OptionChip {
@@ -211,7 +212,8 @@ SettingsCard {
       color: card.powerProfileStatus.indexOf("unavailable") >= 0 || card.powerProfileStatus.indexOf("Could not") >= 0
         ? Colors.error : Colors.fgSurfaceVariant
       font.family: Config.monoFontFamily
-      font.pixelSize: 11
+      font.features: Config.monoFontFeatures
+      font.pixelSize: Config.readableSize(11)
       wrapMode: Text.WordWrap
     }
   }

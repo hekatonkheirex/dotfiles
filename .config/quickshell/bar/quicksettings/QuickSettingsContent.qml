@@ -78,6 +78,7 @@ Item {
           text: Math.round(root.batteryPct) + "%"
           color: root.batteryPct <= 20 && !root.charging ? Colors.error : Colors.fgSurface
           font.family: Config.monoFontFamily
+          font.features: Config.monoFontFeatures
           font.pixelSize: Config.dp(8)
         }
       }

@@ -66,7 +66,7 @@ Item {
       x: root.pad
       width: root.inner
       height: 4 * Config.dp(24)
-      color: Colors.surface
+      color: Colors.panelSurface
       border.width: 1
       border.color: Colors.outlineVariant
       clip: true
@@ -110,6 +110,7 @@ Item {
           text: "No networks found"
           color: Colors.fgSurfaceVariant
           font.family: Config.monoFontFamily
+          font.features: Config.monoFontFeatures
           font.pixelSize: 12
         }
       }
@@ -148,6 +149,7 @@ Item {
         text: "forget " + NetworkList.shortName(root.forgetFor) + "?"
         color: Colors.fgSurface
         font.family: Config.monoFontFamily
+        font.features: Config.monoFontFeatures
         font.pixelSize: 12
         elide: Text.ElideRight
       }
@@ -175,6 +177,7 @@ Item {
               text: choice.modelData
               color: choice.modelData === "yes" ? Colors.error : Colors.fgSurfaceVariant
               font.family: Config.monoFontFamily
+              font.features: Config.monoFontFeatures
               font.pixelSize: 12
             }
             MouseArea {

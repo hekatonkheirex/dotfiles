@@ -26,8 +26,9 @@ Rectangle {
     anchors.leftMargin: Config.dp(8)
     anchors.verticalCenter: parent.verticalCenter
     text: NetworkList.shortName(root.name) + " >"
-    color: Colors.primary
+    color: Colors.focusAccent
     font.family: Config.monoFontFamily
+    font.features: Config.monoFontFeatures
     font.pixelSize: 12
   }
 
@@ -43,6 +44,7 @@ Rectangle {
     clip: true
     color: Colors.fgSurface
     font.family: Config.monoFontFamily
+    font.features: Config.monoFontFeatures
     font.pixelSize: 13
     Keys.onReturnPressed: root.submitted(field.text)
     Keys.onEnterPressed: root.submitted(field.text)

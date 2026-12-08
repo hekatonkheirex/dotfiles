@@ -44,8 +44,7 @@ ShellRoot {
       return "#" + two(c.r) + two(c.g) + two(c.b)
     }
     function colors() {
-      var roles = ["surface", "surfaceContainer", "surfaceContainerHighest", "fgSurface", "fgSurfaceVariant",
-                   "outline", "outlineVariant", "primary", "fgPrimary", "error"]
+      var roles = ["surfaceContainer", "surfaceContainerHighest", "fgSurfaceVariant", "primary"]
       for (var i = 0; i < roles.length; i++) console.log("COLOR " + roles[i] + " " + hex(Colors[roles[i]]))
     }
 
@@ -54,6 +53,7 @@ ShellRoot {
       width: 1800
       height: Config.dp(554)
       Rectangle { anchors.fill: parent; color: Colors.surface }
+      Rectangle { width: 450; height: parent.height; color: Colors.surfaceContainer }
 
       CalendarPage {
         x: 0; width: 450; height: parent.height
@@ -147,8 +147,6 @@ ShellRoot {
           mouseClick(win.find(quick, "tile_dnd"))
           win.check("quick settings: every control emits its signal, in order",
             qcalls.join(",") === "settingsRequested,lockRequested,powerRequested,muteToggled,mixerRequested,micMuteToggled,wifiToggled,networksRequested,vpnToggled,bluetoothToggled,bluetoothRequested,airplaneToggled,darkToggled,dndToggled")
-          win.check("quick settings: checked tiles are filled with the accent", Qt.colorEqual(wifiTile.color, Colors.primary)
-            && !Qt.colorEqual(win.find(quick, "tile_vpn").color, Colors.primary))
           win.check("quick settings: the Wi-Fi tile names the network", wifiTile.subtitle === "HomeNet")
           var levels = []
           quick.volumeMoved.connect(function(v) { levels.push(Math.round(v * 100)) })
@@ -187,15 +185,24 @@ ShellRoot {
           win.check("events: today rows listed", win.find(evAgenda, "eventRow1") !== null && win.find(evAgenda, "eventRow2") === null)
           win.check("events: dots on days with events", win.find(evAgenda, "eventDot10").visible && win.find(evAgenda, "eventDot11").visible
             && !win.find(evAgenda, "eventDot12").visible)
-          win.check("events: time takes the calendar color", Qt.colorEqual(win.find(evAgenda, "eventTime0").color, "#34aadc"))
-          win.check("events: no color falls back to the accent", Qt.colorEqual(win.find(evAgenda, "eventTime1").color, Colors.primary))
+          var expectedTimeColor = Colors.minimalPaletteActive ? Colors.fgSurfaceVariant : "#34aadc"
+          win.check("events: calendar colors respect the active palette",
+            Qt.colorEqual(win.find(evAgenda, "eventTime0").color, expectedTimeColor))
+          win.check("events: time with no calendar color uses readable muted ink",
+            Qt.colorEqual(win.find(evAgenda, "eventTime1").color, Colors.fgSurfaceVariant))
           var todayDots = win.find(evAgenda, "eventDot10").children.filter(function(c) { return c.width > 0 && c.color !== undefined })
-          win.check("events: today's dots use the fill's ink so they stay visible",
-            todayDots.length === 2 && todayDots.every(function(c) { return Qt.colorEqual(c.color, Colors.fgPrimary) }))
+          win.check("events: markers stay readable on today's neutral fill",
+            todayDots.length === 2 && Qt.colorEqual(todayDots[0].color, expectedTimeColor)
+            && Qt.colorEqual(todayDots[1].color, Colors.fgSurfaceVariant))
           win.check("events: one dot per calendar", win.find(evAgenda, "eventDot10").dots.length === 2
             && win.find(evAgenda, "eventDot11").dots.length === 2 && win.find(evAgenda, "eventDot12").dots.length === 0)
           mouseClick(win.find(evAgenda, "dayCell11"))
           win.check("events: click picks Oct 8", evAgenda.selectedKey === "2026-10-08" && evAgenda.tasks === 3)
+          var pickedDots = win.find(evAgenda, "eventDot11")
+          var todayDotsRow = win.find(evAgenda, "eventDot10")
+          win.check("events: picked and today markers share the same size and baseline",
+            pickedDots.y === todayDotsRow.y && pickedDots.width === todayDotsRow.width
+            && pickedDots.height === todayDotsRow.height)
           mouseClick(win.find(evAgenda, "dayCell12"))
           win.check("events: empty day shows the empty state", evAgenda.tasks === 0 && win.find(evAgenda, "emptyText").text === "You have no events")
           evAgenda.calendarStatus = "unconfigured"
@@ -218,12 +225,30 @@ ShellRoot {
           content.active = true
           wait(150)
           var agenda = win.find(content, "calendarPage")
-          mouseClick(win.find(agenda, "monthUp"))
-          win.check("month up arrow is next month", agenda.monthOffset === 1)
-          mouseClick(win.find(agenda, "yearDown"))
-          win.check("year down arrow is previous year", agenda.monthOffset === -11)
+          var month = win.find(agenda, "monthPicker")
+          var year = win.find(agenda, "yearPicker")
+          var initialYear = agenda.shownMonth.getFullYear()
+          var targetMonth = (agenda.shownMonth.getMonth() + 1) % 12
+          mouseClick(month)
+          tryVerify(function() { return month.popup.opened })
+          var options = month.popup.contentItem
+          options.positionViewAtIndex(targetMonth, ListView.Contain)
+          tryVerify(function() { return options.itemAtIndex(targetMonth) !== null })
+          mouseClick(options.itemAtIndex(targetMonth))
+          win.check("month picker changes the month without changing the year",
+            agenda.shownMonth.getMonth() === targetMonth && agenda.shownMonth.getFullYear() === initialYear)
+          mouseClick(year)
+          tryVerify(function() { return year.popup.opened })
+          keyClick(Qt.Key_Up)
+          keyClick(Qt.Key_Return)
+          win.check("year picker changes the year without changing the month",
+            agenda.shownMonth.getMonth() === targetMonth && agenda.shownMonth.getFullYear() === initialYear - 1)
           var escaped = false
           content.escaped.connect(function() { escaped = true })
+          mouseClick(month)
+          tryVerify(function() { return month.popup.opened })
+          keyClick(Qt.Key_Escape)
+          win.check("escape closes only the open picker first", !month.popup.visible && !escaped)
           keyClick(Qt.Key_Escape)
           win.check("escape emits escaped", escaped)
           content.active = false

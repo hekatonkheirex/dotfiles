@@ -1,7 +1,7 @@
 import QtQuick
 import "../../config"
 
-// A flat text choice: bordered box, filled with the accent when selected.
+// A flat text choice, or a filled action rather than a choice.
 Rectangle {
   id: root
 
@@ -15,10 +15,12 @@ Rectangle {
 
   implicitHeight: Config.compactControlHeight
   implicitWidth: root.square ? root.implicitHeight : text.implicitWidth + 20
-  color: (root.selected || root.filled) ? Colors.primary
-    : root.hovered ? Colors.surfaceContainerHighest : Colors.surfaceContainer
+  readonly property bool inkFill: root.filled || (root.selected && !Colors.minimalPaletteActive)
+  color: root.inkFill ? Colors.primary
+    : root.hovered || root.selected ? Colors.surfaceContainerHighest : Colors.surfaceContainer
   border.width: 1
-  border.color: root.activeFocus ? Colors.focusAccent : Colors.outline
+  border.color: root.activeFocus || (root.selected && Colors.minimalPaletteActive) ? Colors.focusAccent
+    : (Colors.minimalPaletteActive ? Colors.fgSurfaceVariant : Colors.outline)
 
   activeFocusOnTab: true
   Accessible.role: root.filled ? Accessible.Button : Accessible.RadioButton
@@ -36,10 +38,11 @@ Rectangle {
     id: text
     anchors.centerIn: parent
     text: root.label
-    color: (root.selected || root.filled) ? Colors.fgPrimary : Colors.fgSurface
+    color: root.inkFill ? Colors.fgPrimary : Colors.fgSurface
     font.family: Config.monoFontFamily
-    font.pixelSize: 11
-    font.weight: root.selected ? Font.Bold : Font.Normal
+    font.pixelSize: Config.readableSize(11)
+    font.features: Config.monoFontFeatures
+    font.weight: root.selected && !Colors.minimalPaletteActive ? Font.Bold : Font.Normal
   }
 
   MouseArea {

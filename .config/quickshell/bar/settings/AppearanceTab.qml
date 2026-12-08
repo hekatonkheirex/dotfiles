@@ -89,8 +89,8 @@ Flickable {
             text: "Wallpaper"
             color: Colors.fgSurface
             font.family: Config.monoFontFamily
+            font.features: Config.monoFontFeatures
             font.pixelSize: 12
-            font.weight: Font.Bold
           }
           OptionChip {
             label: "Choose"
@@ -112,8 +112,8 @@ Flickable {
             text: "Mode"
             color: Colors.fgSurface
             font.family: Config.monoFontFamily
+            font.features: Config.monoFontFeatures
             font.pixelSize: 12
-            font.weight: Font.Bold
           }
           Repeater {
             model: [{ value: 0, label: "Auto" }, { value: 1, label: "Light" }, { value: 2, label: "Dark" }]
@@ -135,8 +135,8 @@ Flickable {
             text: "Colors"
             color: Colors.fgSurface
             font.family: Config.monoFontFamily
+            font.features: Config.monoFontFeatures
             font.pixelSize: 12
-            font.weight: Font.Bold
           }
           Repeater {
             model: PaletteCatalog.sourceOptions()
@@ -165,8 +165,8 @@ Flickable {
             text: "Palette"
             color: Colors.fgSurface
             font.family: Config.monoFontFamily
+            font.features: Config.monoFontFeatures
             font.pixelSize: 12
-            font.weight: Font.Bold
           }
           Flow {
             Layout.fillWidth: true

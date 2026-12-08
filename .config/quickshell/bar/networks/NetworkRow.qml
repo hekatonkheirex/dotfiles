@@ -29,7 +29,7 @@ Item {
     anchors.bottom: parent.bottom
     width: Config.dp(2)
     visible: row.active
-    color: Colors.primary
+    color: Colors.focusAccent
   }
 
   Text {
@@ -55,6 +55,7 @@ Item {
     text: NetworkList.shortName(row.name)
     color: Colors.fgSurface
     font.family: Config.monoFontFamily
+    font.features: Config.monoFontFeatures
     font.pixelSize: 13
     elide: Text.ElideRight
   }
@@ -107,6 +108,7 @@ Item {
           text: btn.modelData
           color: btn.ink
           font.family: Config.monoFontFamily
+          font.features: Config.monoFontFeatures
           font.pixelSize: 12
         }
         MouseArea {

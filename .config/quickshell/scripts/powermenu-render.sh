@@ -47,7 +47,8 @@ C = {}
 for line in open(sys.argv[3]):
     _, name, value = line.split()
     C[name] = hx(value)
-SURF, OUTV, FG, PRIMARY, ERROR = C["surface"], C["outlineVariant"], C["fgSurface"], C["primary"], C["error"]
+SURF, OUTV, SELECTION, ERROR = C["panelSurface"], C["outlineVariant"], C["selection"], C["error"]
+BG = C["background"]
 imgs = {}
 def im(name):
     if name not in imgs:
@@ -73,17 +74,17 @@ def check(name, n, lo, hi=None):
 x, y, w, h = G[("a", "menuPanel")]
 check("a: panel corner is the outline", int(near(im("a").getpixel((x, y)), OUTV, 8)), 1, 1)
 check("a: panel corner is not rounded", int(near(im("a").getpixel((x + 3, y + 3)), SURF, 3)), 1, 1)
-# (b) Selected row: reboot in primary, the others not.
-check("a: no row in primary", count("a", box("a", "button_reboot"), PRIMARY, 24), 0, 2)
-check("b: selected reboot in primary", count("b", box("b", "button_reboot"), PRIMARY, 24), 10)
-check("b: unselected poweroff not in primary", count("b", box("b", "button_poweroff"), PRIMARY, 24), 0, 2)
+# (b) Only the selected row carries the selection ink.
+check("a: no row uses selection ink", count("a", box("a", "button_reboot"), SELECTION, 24), 0, 2)
+check("b: selected reboot uses selection ink", count("b", box("b", "button_reboot"), SELECTION, 24), 10)
+check("b: unselected poweroff has no selection ink", count("b", box("b", "button_poweroff"), SELECTION, 24), 0, 2)
 # (d) Locked prompt: empty shows no mask; typed shows it; status turns red on failure.
 check("lock_3: mask has ink", ink("lock_3", box("lock_3", "maskedInput")), 20)
 check("lock_3: status not in error", count("lock_3", box("lock_3", "lockStatus"), ERROR), 0, 2)
 check("lock_fail: status in error", count("lock_fail", box("lock_fail", "lockStatus"), ERROR), 10)
 # (e) Lock surface: opaque surface backdrop at both corners.
 W, H = im("s_3").size
-check("s_3: backdrop is opaque surface", sum(count("s_3", (cx - 2, cy - 2, cx + 3, cy + 3), SURF, 3) for cx, cy in ((4, 4), (W - 5, H - 5))), 50, 50)
+check("s_3: backdrop is opaque background", sum(count("s_3", (cx - 2, cy - 2, cx + 3, cy + 3), BG, 3) for cx, cy in ((4, 4), (W - 5, H - 5))), 50, 50)
 
 if not all(checks):
     print(f"FAIL: {checks.count(False)} of {len(checks)} checks")

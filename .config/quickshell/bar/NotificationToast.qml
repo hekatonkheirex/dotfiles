@@ -180,7 +180,7 @@ PanelWindow {
         objectName: "toast_" + uid
         width: column.width
         height: Math.max(content.implicitHeight + 2 * root.padY, root.minCardHeight)
-        color: Colors.surface
+        color: Colors.panelSurface
         border.width: 1
         border.color: Colors.outlineVariant
 
@@ -231,8 +231,9 @@ PanelWindow {
               text: ToastModel.title(card.summary, card.count)
               color: card.tint
               font.family: Config.monoFontFamily
+              font.features: Config.monoFontFeatures
               font.pixelSize: root.textPx
-              font.weight: Font.DemiBold
+              font.weight: Colors.minimalPaletteActive ? Font.Normal : Font.DemiBold
               elide: Text.ElideMiddle
               maximumLineCount: 1
             }
@@ -245,7 +246,10 @@ PanelWindow {
             text: card.body
             color: Colors.fgSurfaceVariant
             font.family: Config.monoFontFamily
-            font.pixelSize: root.textPx
+            font.features: Config.monoFontFeatures
+            font.pixelSize: Config.readableSize(root.textPx, 15)
+            lineHeight: Colors.minimalPaletteActive ? 1.5 : 1.0
+            lineHeightMode: Text.ProportionalHeight
             wrapMode: Text.WordWrap
             maximumLineCount: 4
             elide: Text.ElideRight

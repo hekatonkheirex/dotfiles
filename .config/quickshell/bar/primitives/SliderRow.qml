@@ -43,6 +43,7 @@ Item {
     color: Colors.fgSurfaceVariant
     font.family: Config.monoFontFamily
     font.pixelSize: Config.dp(8)
+    font.features: Config.monoFontFeatures
     elide: Text.ElideRight
   }
 
@@ -53,9 +54,10 @@ Item {
     width: Config.dp(34)
     horizontalAlignment: Text.AlignRight
     text: root.valueText
-    color: root.muted ? Colors.outline : Colors.fgSurface
+    color: root.muted ? Colors.fgSurfaceVariant : Colors.fgSurface
     font.family: Config.monoFontFamily
     font.pixelSize: Config.dp(8)
+    font.features: Config.monoFontFeatures
   }
 
   Item {   // the bar: press or drag sets the level; the fill grows from the left

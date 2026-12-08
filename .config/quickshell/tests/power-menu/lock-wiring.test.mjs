@@ -156,7 +156,7 @@ assert.match(lock, /import "powermenu"/)
 // touch auth state, the surface color or the content's visibility.
 assert.ok(lock.endsWith(`    surface: Component {
       WlSessionLockSurface {
-        color: Colors.surface
+        color: Colors.background
 
         LockSurfaceContent {
           anchors.fill: parent
@@ -176,7 +176,7 @@ assert.ok(lock.endsWith(`    surface: Component {
   Loader {
     active: !Config.isNiri && root.locked
     sourceComponent: PanelWindow {
-      color: Colors.surface
+      color: Colors.background
       exclusionMode: ExclusionMode.Ignore
       WlrLayershell.namespace: "quickshell-lock"
       WlrLayershell.layer: WlrLayer.Overlay
@@ -219,7 +219,7 @@ assert.match(content, /Key_Return \|\| event\.key === Qt\.Key_Enter\) \{\s*root\
 assert.match(content, /PowerMenuContent \{[\s\S]*locked: true/)
 assert.match(content, /inputLength: input\.text\.length/)
 assert.match(content, /authFailed: root\.authFailed/)
-assert.match(content, /color: Colors\.surface\b/)
+assert.match(content, /color: Colors\.background\b/)
 assert.match(content, /onTextChanged: root\.edited\(\)/, "every edit reports")
 assert.doesNotMatch(content, /\bcomponent \w+:/, "no inline components")
 

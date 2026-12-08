@@ -39,9 +39,11 @@ ShellRoot {
       running: true
       onTriggered: stage.grabToImage(function(r) {
         r.saveToFile(Quickshell.env("GOLDEN_OUT"))
-        // The selected 40px square is filled with primary; 12px left of its
-        // center is clear of the 18px glyph.
-        stage.expect("icon-selected-primary", 44 - 12, 44, Colors.primary)
+        // Selection has a neutral fill and blue outline in Minimal.
+        stage.expect("icon-selected-fill", 44 - 12, 44,
+          Colors.minimalPaletteActive ? Colors.surfaceContainerHighest : Colors.primary)
+        stage.expect("icon-selected-outline", 24, 44,
+          Colors.minimalPaletteActive ? Colors.focusAccent : Colors.primary)
         stage.expect("action-filled-body", 24, 104, Colors.primary)
         // The 1px inside corner of the 160x48 box is filled: the button is square.
         stage.expect("action-filled-corner-square", 21, 81, Colors.primary)

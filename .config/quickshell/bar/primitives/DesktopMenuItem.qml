@@ -10,6 +10,7 @@ MenuItem {
   rightPadding: Config.spacingMedium
   font.family: Config.fontFamily
   font.pixelSize: Config.typeLabelLargeSize
+  font.features: Config.monoFontFeatures
   contentItem: Text {
     text: root.text
     textFormat: Text.PlainText
@@ -21,9 +22,10 @@ MenuItem {
   }
   background: Rectangle {
     radius: Config.radius
-    color: root.highlighted ? Qt.tint(Colors.surfaceContainerHigh, Colors.hoverOverlay) : "transparent"
+    color: !root.highlighted ? "transparent" : Colors.minimalPaletteActive
+      ? Colors.surfaceContainerHighest : Qt.tint(Colors.surfaceContainerHigh, Colors.hoverOverlay)
     border.width: root.activeFocus ? 1 : 0
-    border.color: Colors.primary
+    border.color: Colors.focusAccent
   }
   HoverHandler { cursorShape: root.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor }
 }

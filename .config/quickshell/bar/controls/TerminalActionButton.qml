@@ -88,6 +88,16 @@ ActionButtonBase {
     color: root.borderColor
   }
 
+  Rectangle {
+    anchors.fill: parent
+    color: "transparent"
+    visible: Colors.minimalPaletteActive && (root.activeFocus
+      || (root.selected && (root.checkable || root.variant !== "filled")))
+    border.width: root.activeFocus ? Config.themeFocusBorderWidth : Config.themeBorderWidth
+    border.color: Colors.focusAccent
+    z: 1
+  }
+
   Row {
     id: horizontalContentRow
     visible: root.horizontalContent
@@ -113,6 +123,7 @@ ActionButtonBase {
       text: root.labelText
       color: root.iconColor
       font.family: Config.monoFontFamily
+      font.features: Config.monoFontFeatures
       font.pixelSize: Config.typeLabelMediumSize
       font.weight: Config.typeMediumWeight
       font.letterSpacing: Config.typeMonoTracking
@@ -145,6 +156,7 @@ ActionButtonBase {
       text: root.labelText
       color: root.iconColor
       font.family: Config.monoFontFamily
+      font.features: Config.monoFontFeatures
       font.pixelSize: Config.typeLabelMediumSize
       font.weight: Config.typeMediumWeight
       font.letterSpacing: Config.typeMonoTracking

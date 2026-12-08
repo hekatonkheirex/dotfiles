@@ -23,7 +23,7 @@ Item {
 
   Rectangle {
     anchors.fill: parent
-    color: Colors.surface
+    color: Colors.background
   }
 
   // Swallow every pointer gesture; any press puts focus back on the input.
@@ -53,6 +53,7 @@ Item {
       text: Qt.formatDateTime(clock.date, "HH:mm")
       color: Colors.fgSurface
       font.family: Config.monoFontFamily
+      font.features: Config.monoFontFeatures
       font.pixelSize: Config.dp(44)
     }
     Text {
@@ -60,7 +61,8 @@ Item {
       text: Qt.formatDateTime(clock.date, "dddd, MMMM d")
       color: Colors.fgSurfaceVariant
       font.family: Config.monoFontFamily
-      font.pixelSize: Config.dp(10)
+      font.features: Config.monoFontFeatures
+      font.pixelSize: Config.readableSize(Config.dp(10))
     }
   }
 
@@ -86,14 +88,15 @@ Item {
         text: BatteryService.charging ? "\uf0e7" : "\uf240"
         color: BatteryService.pct <= 20 && !BatteryService.charging ? Colors.error : Colors.fgSurfaceVariant
         font.family: IconFonts.glyphFamily
-        font.pixelSize: Config.dp(9)
+        font.pixelSize: Config.readableSize(Config.dp(9))
       }
       Text {
         anchors.verticalCenter: parent.verticalCenter
         text: Math.round(BatteryService.pct) + "%"
         color: BatteryService.pct <= 20 && !BatteryService.charging ? Colors.error : Colors.fgSurfaceVariant
         font.family: Config.monoFontFamily
-        font.pixelSize: Config.dp(8)
+        font.features: Config.monoFontFeatures
+        font.pixelSize: Config.readableSize(Config.dp(8))
       }
     }
     Row {
@@ -104,14 +107,15 @@ Item {
         text: "\uf1eb"
         color: Colors.fgSurfaceVariant
         font.family: IconFonts.glyphFamily
-        font.pixelSize: Config.dp(9)
+        font.pixelSize: Config.readableSize(Config.dp(9))
       }
       Text {
         anchors.verticalCenter: parent.verticalCenter
         text: NetworkStatusService.ssid
         color: Colors.fgSurfaceVariant
         font.family: Config.monoFontFamily
-        font.pixelSize: Config.dp(8)
+        font.features: Config.monoFontFeatures
+        font.pixelSize: Config.readableSize(Config.dp(8))
       }
     }
     Row {
@@ -122,14 +126,15 @@ Item {
         text: TopBarModel.weatherGlyph(WeatherService.desc)
         color: Colors.fgSurfaceVariant
         font.family: IconFonts.glyphFamily
-        font.pixelSize: Config.dp(11)
+        font.pixelSize: Config.readableSize(Config.dp(11))
       }
       Text {
         anchors.verticalCenter: parent.verticalCenter
         text: WeatherService.temp
         color: Colors.fgSurfaceVariant
         font.family: Config.monoFontFamily
-        font.pixelSize: Config.dp(8)
+        font.features: Config.monoFontFeatures
+        font.pixelSize: Config.readableSize(Config.dp(8))
       }
     }
   }
@@ -143,6 +148,7 @@ Item {
     opacity: 0
     focus: true
     text: root.password
+    font.family: Config.monoFontFamily
     echoMode: TextInput.Password
     cursorVisible: false
     selectByMouse: false

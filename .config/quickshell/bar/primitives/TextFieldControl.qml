@@ -27,7 +27,7 @@ Rectangle {
   property real leadingGlyphSize: 20
   property real sidePadding: root.compact ? 8 : Config.spacingMedium
   property real verticalPadding: 6
-  property real textPixelSize: root.compact ? 12 : Config.typeBodyMediumSize
+  property real textPixelSize: root.compact ? 12 : Config.readableSize(Config.typeBodyMediumSize)
   property string fontFamily: root.compact ? Config.monoFontFamily : Config.fontFamily
   property bool textBold: false
 
@@ -46,8 +46,9 @@ Rectangle {
   height: implicitHeight
   Layout.minimumHeight: implicitHeight
   radius: (root.plain || root.compact) ? 0 : Config.radius
-  color: Colors.surface
-  border.color: input.activeFocus ? Colors.focusAccent : Colors.outline
+  color: Colors.minimalPaletteActive ? (root.plain ? Colors.panelSurface : Colors.surfaceContainerHigh) : Colors.surface
+  border.color: input.activeFocus ? Colors.focusAccent
+    : (Colors.minimalPaletteActive ? Colors.fgSurfaceVariant : Colors.outline)
   border.width: root.plain ? 0 : (input.activeFocus ? Config.themeFocusBorderWidth : Config.themeBorderWidth)
 
 
@@ -85,6 +86,7 @@ Rectangle {
       font.family: root.fontFamily
       font.pixelSize: root.textPixelSize
       font.bold: root.textBold
+      font.features: Config.monoFontFeatures
       font.letterSpacing: Config.typeBodyTracking
       echoMode: root.echoMode
       activeFocusOnTab: true

@@ -84,10 +84,10 @@ Flickable {
 
             Text {
               text: modelData
-              color: Colors.primary
+              color: Colors.fgSurface
               font.family: Config.monoFontFamily
+              font.features: Config.monoFontFeatures
               font.pixelSize: 12
-              font.weight: Font.Bold
             }
             RemoteTextRow {
               live: displayInputTab.rowsLive
@@ -109,7 +109,8 @@ Flickable {
           text: "No displays detected"
           color: Colors.fgSurfaceVariant
           font.family: Config.monoFontFamily
-          font.pixelSize: 11
+          font.features: Config.monoFontFeatures
+          font.pixelSize: Config.readableSize(11)
         }
 
         Rectangle {   // rule between displays and the touchpad
@@ -120,10 +121,12 @@ Flickable {
 
         Text {
           text: "Touchpad"
-          color: Colors.primary
+          color: Colors.fgSurface
           font.family: Config.monoFontFamily
+          font.features: Config.monoFontFeatures
           font.pixelSize: 12
-          font.weight: Font.Bold
+          font.capitalization: Font.AllUppercase
+          font.letterSpacing: Config.typeMonoTracking
         }
         RemoteSwitchRow {
           live: displayInputTab.rowsLive
@@ -144,7 +147,8 @@ Flickable {
           text: displayInputTab.statusMessage
           color: Colors.error
           font.family: Config.monoFontFamily
-          font.pixelSize: 11
+          font.features: Config.monoFontFeatures
+          font.pixelSize: Config.readableSize(11)
           wrapMode: Text.WordWrap
         }
       }
@@ -167,7 +171,10 @@ Flickable {
         text: "Mango display and input settings are managed in ~/.config/mango/*.conf. Reload with Mod + Shift + Alt + R after an edit."
         color: Colors.fgSurfaceVariant
         font.family: Config.monoFontFamily
-        font.pixelSize: 11
+        font.features: Config.monoFontFeatures
+        lineHeight: 1.5
+        lineHeightMode: Text.ProportionalHeight
+        font.pixelSize: Config.readableSize(11)
         wrapMode: Text.WordWrap
       }
     }

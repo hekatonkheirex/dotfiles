@@ -1,8 +1,7 @@
 import QtQuick
 import "../../config"
 
-// A small flat on/off switch: the word in a bordered box, filled with the
-// accent when on.
+// A flat on/off switch with a visible label and keyboard focus outline.
 Rectangle {
   id: root
 
@@ -13,9 +12,10 @@ Rectangle {
 
   implicitWidth: 40
   implicitHeight: Config.compactControlHeight
-  color: root.checked ? Colors.primary : Colors.surfaceContainerHighest
+  color: root.checked && !Colors.minimalPaletteActive ? Colors.primary : Colors.surfaceContainerHighest
   border.width: 1
-  border.color: root.activeFocus ? Colors.focusAccent : Colors.outline
+  border.color: root.activeFocus || (root.checked && Colors.minimalPaletteActive) ? Colors.focusAccent
+    : (Colors.minimalPaletteActive ? Colors.fgSurfaceVariant : Colors.outline)
   opacity: root.enabled ? 1 : 0.45
 
   activeFocusOnTab: true
@@ -34,10 +34,11 @@ Rectangle {
   Text {
     anchors.centerIn: parent
     text: root.checked ? "on" : "off"
-    color: root.checked ? Colors.fgPrimary : Colors.fgSurfaceVariant
+    color: root.checked ? (Colors.minimalPaletteActive ? Colors.fgSurface : Colors.fgPrimary) : Colors.fgSurfaceVariant
     font.family: Config.monoFontFamily
-    font.pixelSize: 11
-    font.weight: root.checked ? Font.Bold : Font.Normal
+    font.pixelSize: Config.readableSize(11)
+    font.features: Config.monoFontFeatures
+    font.weight: root.checked && !Colors.minimalPaletteActive ? Font.Bold : Font.Normal
   }
 
   MouseArea {

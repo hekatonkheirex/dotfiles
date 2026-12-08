@@ -106,7 +106,7 @@ Item {
           anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
           width: 2
           visible: entry.current
-          color: Colors.primary
+          color: Colors.focusAccent
         }
         Text {
           anchors { left: parent.left; leftMargin: Config.dp(12); right: parent.right; rightMargin: Config.dp(6); verticalCenter: parent.verticalCenter }
@@ -114,8 +114,10 @@ Item {
           elide: Text.ElideRight
           color: entry.current ? Colors.fgSurface : Colors.fgSurfaceVariant
           font.family: Config.monoFontFamily
+          font.features: Config.monoFontFeatures
+          font.capitalization: Font.AllUppercase
+          font.letterSpacing: Config.typeMonoTracking
           font.pixelSize: Config.dp(8)
-          font.weight: entry.current ? Font.Bold : Font.Normal
         }
         Accessible.role: Accessible.Button
         Accessible.name: entry.modelData

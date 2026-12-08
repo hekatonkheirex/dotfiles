@@ -12,7 +12,7 @@ Rectangle {
   signal clicked()
 
   implicitWidth: Config.dp(48)
-  color: Colors.surface
+  color: Colors.panelSurface
   border.width: 1
   border.color: Colors.outlineVariant
 
@@ -41,6 +41,7 @@ Rectangle {
       text: root.label
       color: Colors.fgSurface
       font.family: Config.monoFontFamily
+      font.features: Config.monoFontFeatures
       font.pixelSize: 12
     }
   }

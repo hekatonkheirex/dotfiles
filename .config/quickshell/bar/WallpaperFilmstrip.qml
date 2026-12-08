@@ -300,7 +300,7 @@ PanelWindow {
               antialiasing: true
               color: "transparent"
               border.width: slot.current ? 2 : 0
-              border.color: Colors.primary
+              border.color: Colors.minimalPaletteActive ? Colors.focusAccent : Colors.primary
             }
           }
 
@@ -346,18 +346,21 @@ PanelWindow {
           text: "/" + root.query
           color: root.noMatch ? Colors.error : Colors.primary
           font.family: Config.monoFontFamily
+          font.features: Config.monoFontFeatures
           font.pixelSize: 13
         }
         Text {
           text: caption.visible ? Film.label(walls.get(strip.currentIndex).name) : ""
           color: Colors.fgSurface
           font.family: Config.monoFontFamily
+          font.features: Config.monoFontFeatures
           font.pixelSize: 13
         }
         Text {
           text: caption.visible ? Film.stamp(walls.get(strip.currentIndex).mtime) : ""
-          color: Colors.outline
+          color: Colors.minimalPaletteActive ? Colors.fgSurfaceVariant : Colors.outline
           font.family: Config.monoFontFamily
+          font.features: Config.monoFontFeatures
           font.pixelSize: 13
         }
       }

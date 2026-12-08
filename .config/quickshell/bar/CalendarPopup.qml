@@ -13,7 +13,9 @@ PopupBase {
 
   margins.left: Config.popupLeft(root.screen ? root.screen.width : root.surfaceWidth, root.surfaceWidth, root.widgetCenter)
   margins.top: Config.popupTop
-  surfaceColor: Colors.surface
+  surfaceColor: Colors.surfaceContainer
+  bg.radius: 0
+  bg.border.width: 1
 
   CalendarPopupContent {
     id: content

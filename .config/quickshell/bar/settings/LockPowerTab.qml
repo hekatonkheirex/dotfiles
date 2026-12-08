@@ -89,6 +89,7 @@ Flickable {
             text: "Caffeine (pause the idle timers)"
             color: Colors.fgSurface
             font.family: Config.monoFontFamily
+            font.features: Config.monoFontFeatures
             font.pixelSize: 12
             elide: Text.ElideRight
           }

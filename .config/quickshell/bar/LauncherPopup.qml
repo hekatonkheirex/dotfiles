@@ -849,7 +849,7 @@ PanelWindow {
   Rectangle {
     id: bg
     anchors.fill: parent
-    color: Colors.surface
+    color: Colors.panelSurface
     border.width: 1
     border.color: Colors.outlineVariant
 
@@ -946,7 +946,7 @@ PanelWindow {
         Layout.minimumHeight: implicitHeight
         Layout.margins: 0
         plain: true
-        color: Colors.surfaceContainer
+        color: Colors.minimalPaletteActive ? "transparent" : Colors.surfaceContainer
         leadingGlyph: ">"
         leadingGlyphColor: Colors.primary
         leadingGlyphSize: root.textPx
@@ -968,6 +968,13 @@ PanelWindow {
         onUpPressed: root.moveSelection(-1)
         onDownPressed: root.moveSelection(1)
       }
+      // Minimal drops the prompt fill; a hairline marks it, in focus blue while typing.
+      Rectangle {
+        visible: Colors.minimalPaletteActive
+        Layout.fillWidth: true
+        Layout.preferredHeight: 1
+        color: searchInputControl.input.activeFocus ? Colors.focusAccent : Colors.outlineVariant
+      }
 
       // Provider, result count and shortcuts as one muted status line.
       Rectangle {
@@ -988,7 +995,8 @@ PanelWindow {
               + (root.panelActions.length > 0 ? root.panelActions[0].label.toLowerCase() : "open") + " · ctrl+k actions"
           color: Colors.fgSurfaceVariant
           font.family: Config.monoFontFamily
-          font.pixelSize: 11
+          font.features: Config.monoFontFeatures
+          font.pixelSize: Config.readableSize(11)
           elide: Text.ElideRight
           maximumLineCount: 1
         }
@@ -1031,7 +1039,8 @@ PanelWindow {
           readonly property bool selected: root.selectedIndex === index
           width: appList.width
           height: root.rowHeight
-          color: selected ? Colors.surfaceContainerHighest : "transparent"
+          color: (selected || (rowHover.hovered && Colors.minimalPaletteActive)) ? Colors.surfaceContainerHighest : "transparent"
+          HoverHandler { id: rowHover }
           Accessible.role: Accessible.ListItem
           Accessible.name: model.name
           Accessible.description: model.comment || (model.kind === "action" ? "Shell action" : "Application")
@@ -1039,7 +1048,7 @@ PanelWindow {
           Rectangle {
             width: 2
             height: parent.height
-            color: Colors.primary
+            color: Colors.minimalPaletteActive ? Colors.focusAccent : Colors.primary
             visible: resultRow.selected
           }
 
@@ -1057,7 +1066,8 @@ PanelWindow {
               text: (resultRow.model.glyph ? resultRow.model.glyph + "  " : "") + resultRow.model.name
               color: Colors.fgSurface
               font.family: Config.monoFontFamily
-              font.weight: resultRow.selected ? Font.DemiBold : Font.Normal
+              font.features: Config.monoFontFeatures
+              font.weight: resultRow.selected && !Colors.minimalPaletteActive ? Font.DemiBold : Font.Normal
               font.pixelSize: root.textPx
               elide: Text.ElideRight
               width: Math.min(implicitWidth, parent.width)
@@ -1068,7 +1078,8 @@ PanelWindow {
               width: Math.max(0, parent.width - nameText.width - parent.spacing)
               color: Colors.fgSurfaceVariant
               font.family: Config.monoFontFamily
-              font.pixelSize: Math.round(root.textPx * 0.7)
+              font.features: Config.monoFontFeatures
+              font.pixelSize: Config.readableSize(Math.round(root.textPx * 0.7))
               anchors.verticalCenter: parent.verticalCenter
               elide: Text.ElideRight
             }
@@ -1083,7 +1094,8 @@ PanelWindow {
             text: resultRow.model.tag.toUpperCase()
             color: Colors.fgSurfaceVariant
             font.family: Config.monoFontFamily
-            font.pixelSize: Math.round(root.textPx * 0.6)
+            font.features: Config.monoFontFeatures
+            font.pixelSize: Config.readableSize(Math.round(root.textPx * 0.6))
             font.letterSpacing: Config.typeMonoTracking
           }
 
@@ -1107,7 +1119,7 @@ PanelWindow {
             size: 30
             iconSize: 18
             iconLabel: "delete"
-            variant: "tonal"
+            variant: Colors.minimalPaletteActive ? "standard" : "tonal"
             accessibleName: "Delete clipboard entry"
             accessibleDescription: "Delete this entry from clipboard history"
             tooltipText: "Delete clipboard entry"
@@ -1122,8 +1134,9 @@ PanelWindow {
         visible: !root.clipboardMode && filteredModel.count === 0
         text: "No matching results"
         color: Colors.fgSurfaceVariant
-        font.family: Config.fontFamily
-        font.pixelSize: Config.typeBodyMediumSize
+        font.family: Config.monoFontFamily
+        font.features: Config.monoFontFeatures
+        font.pixelSize: Config.readableSize(Config.typeBodyMediumSize, 15)
         wrapMode: Text.Wrap
       }
 
@@ -1131,12 +1144,22 @@ PanelWindow {
         id: clipboardPreview
         visible: root.clipboardMode
         Layout.fillWidth: true
-        Layout.preferredHeight: 70
+        Layout.preferredHeight: Colors.minimalPaletteActive ? Math.max(70, previewColumn.implicitHeight + 2 * Config.spacingSmall) : 70
         Layout.margins: Config.dp(10)
         radius: Config.radius
-        color: Colors.surfaceContainerLow
+        color: Colors.minimalPaletteActive ? "transparent" : Colors.surfaceContainerLow
+
+        Rectangle {
+          visible: Colors.minimalPaletteActive
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.top: parent.top
+          height: 1
+          color: Colors.outlineVariant
+        }
 
         ColumnLayout {
+          id: previewColumn
           anchors.fill: parent
           anchors.margins: Config.spacingSmall
           spacing: 2
@@ -1145,6 +1168,7 @@ PanelWindow {
             text: "SELECTED PREVIEW"
             color: Colors.fgSurfaceVariant
             font.family: Config.monoFontFamily
+            font.features: Config.monoFontFeatures
             font.pixelSize: Config.typeLabelSmallSize
             font.letterSpacing: Config.typeMonoTracking
           }
@@ -1153,8 +1177,10 @@ PanelWindow {
             Layout.fillWidth: true
             text: root.clipboardPreviewForSelection()
             color: Colors.fgSurface
-            font.family: Config.fontFamily
-            font.pixelSize: Config.typeBodySmallSize
+            font.family: Config.monoFontFamily
+            font.features: Config.monoFontFeatures
+            font.pixelSize: Colors.minimalPaletteActive ? Config.readableSize(Config.typeBodyLargeSize, 15) : Config.typeBodySmallSize
+            lineHeight: Colors.minimalPaletteActive ? 1.5 : 1.0
             elide: Text.ElideRight
             maximumLineCount: 2
             wrapMode: Text.Wrap

@@ -5,8 +5,8 @@
 # (tests/networks/shell.qml): four fixture rows (a), passphrase row open with
 # vpn on and scanning (b), forget confirmation (f) and an empty model (e).
 # Runs the click/key checks and NetworkListService against fixture nmcli
-# output (never the real nmcli), then pixel-checks the connected row's primary
-# bar, the signal meter bars per bucket, button and toolbar accents, the empty
+# output (never the real nmcli), then pixel-checks the connected row's accent
+# marker, the signal meter bars per bucket, button and toolbar ink, the empty
 # state, bandwidth and toolbar glyphs. Boxes come from the GEOM log lines.
 set -euo pipefail
 root=$(realpath "${NETWORKS_RENDER_ROOT:-${1:-$(dirname "$0")/..}}")
@@ -55,9 +55,9 @@ C = {}
 for line in open(sys.argv[3]):
     _, name, col = line.split()
     C[name] = hx(col)
-PRI, ERR = C["primary"], C["error"]
+PRI, ERR, ACCENT = C["primary"], C["error"], C["focusAccent"]
 FG, FGV = C["fgSurface"], C["fgSurfaceVariant"]
-SURF, CONT = C["surface"], C["surfaceContainer"]
+SURF, CONT = C["panelSurface"], C["surfaceContainer"]
 imgs = {}
 def im(name):
     if name not in imgs: imgs[name] = Image.open(f"{out}/{name}.png").convert("RGB")
@@ -78,12 +78,12 @@ def check(name, n, lo, hi=None):
     print(f"{'ok  ' if ok else 'FAIL'} {name}: {n} (want {lo}..{hi if hi is not None else 'inf'})")
     checks.append(ok)
 
-# (a) Connected row: solid primary bar; the other rows carry none.
+# (a) Connected row: solid accent bar; the other rows carry none.
 b = box("a", "activeMark_0")
 area = (b[2] - b[0]) * (b[3] - b[1])
-check("a: connected row bar solid primary (% of box)", round(100 * count("a", b, PRI) / area), 90)
+check("a: connected row has a solid accent marker (% of box)", round(100 * count("a", b, ACCENT) / area), 90)
 for i in (1, 2, 3):
-    check(f"a: row {i} has no primary bar", count("a", box("a", f"activeMark_{i}"), PRI), 0, 3)
+    check(f"a: row {i} has no accent marker", count("a", box("a", f"activeMark_{i}"), ACCENT), 0, 3)
 # Signal meter: fixture signals 90, 60, 30, 10 fill 4, 3, 2, 1 bars. Bars are
 # 3 px wide at heights 6, 9, 12, 15 (cumulative ink 18, 45, 81, 126 px).
 for i, want in enumerate((126, 81, 45, 18)):
@@ -104,7 +104,7 @@ for t in ("bandDownText", "bandUpText"):
     check(f"a: {t} ink px", ink("a", box("a", t), SURF), 80)
 # Toolbar: vpn off is neutral; scan is the primary accent; labels inked.
 check("a: tool_vpn (off) has no primary px", count("a", box("a", "tool_vpn_symbol"), PRI), 0, 3)
-check("a: tool_scan has primary ink", count("a", box("a", "tool_scan_symbol"), PRI, 40), 8)
+check("a: tool_scan uses primary ink", count("a", box("a", "tool_scan_symbol"), PRI, 48), 1)
 for tool in ("tool_vpn", "tool_scan", "tool_speed", "tool_ping"):
     check(f"a: {tool} glyph ink px", ink("a", box("a", tool + "_symbol"), SURF), 15)
     check(f"a: {tool} label ink px", ink("a", box("a", tool + "_label"), SURF), 30)

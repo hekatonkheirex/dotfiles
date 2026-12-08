@@ -217,7 +217,7 @@ PanelWindow {
     objectName: "osdSurface"
     anchors.fill: parent
     opacity: root.osdOpacity
-    color: Colors.surface
+    color: Colors.panelSurface
     border.width: 1
     border.color: Colors.outlineVariant
 
@@ -245,6 +245,7 @@ PanelWindow {
           text: root.osdTitle
           color: Colors.fgSurface
           font.family: Config.monoFontFamily
+          font.features: Config.monoFontFeatures
           font.pixelSize: root.textPx
           elide: Text.ElideRight
         }
@@ -255,6 +256,7 @@ PanelWindow {
           text: root.readout
           color: root.off ? root.signalColor : Colors.fgSurface
           font.family: Config.monoFontFamily
+          font.features: Config.monoFontFeatures
           font.pixelSize: root.textPx
         }
       }
@@ -264,7 +266,7 @@ PanelWindow {
         visible: root.meterVisible
         width: parent.width
         height: Config.dp(3)
-        color: Colors.surfaceContainerHighest
+        color: Colors.minimalPaletteActive ? Colors.outline : Colors.surfaceContainerHighest
 
         Rectangle {
           objectName: "osdFill"

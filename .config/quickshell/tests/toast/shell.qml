@@ -88,7 +88,7 @@ ShellRoot {
           Config.reducedMotion = true
           wait(800)
           console.log("COLOR error " + Colors.error)
-          console.log("COLOR surface " + Colors.surface)
+          console.log("COLOR panelSurface " + Colors.panelSurface)
           console.log("COLOR fg " + Colors.fgSurface)
           console.log("COLOR muted " + Colors.fgSurfaceVariant)
           console.log("COLOR barMuted " + Colors.barMuted)

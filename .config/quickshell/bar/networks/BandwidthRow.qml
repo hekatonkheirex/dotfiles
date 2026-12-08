@@ -34,6 +34,7 @@ Row {
           text: half.up ? root.upText : root.downText
           color: Colors.fgSurface
           font.family: Config.monoFontFamily
+          font.features: Config.monoFontFeatures
           font.pixelSize: 13
         }
       }

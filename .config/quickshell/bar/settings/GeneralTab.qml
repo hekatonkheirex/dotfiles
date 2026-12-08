@@ -62,8 +62,10 @@ Flickable {
             text: "Weather"
             color: Colors.fgSurface
             font.family: Config.monoFontFamily
+            font.features: Config.monoFontFeatures
             font.pixelSize: 12
-            font.weight: Font.Bold
+            font.capitalization: Font.AllUppercase
+            font.letterSpacing: Config.typeMonoTracking
           }
           CompactToggle {
             checked: Settings.weatherEnabled
@@ -116,7 +118,8 @@ Flickable {
             text: "Use IP location when the field is blank"
             color: Colors.fgSurfaceVariant
             font.family: Config.monoFontFamily
-            font.pixelSize: 11
+            font.features: Config.monoFontFeatures
+            font.pixelSize: Config.readableSize(11)
             elide: Text.ElideRight
           }
           CompactToggle {

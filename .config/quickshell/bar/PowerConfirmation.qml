@@ -14,7 +14,7 @@ FocusScope {
 
   property color scrimColor: Qt.rgba(Colors.scrim.r, Colors.scrim.g, Colors.scrim.b,
     0.32)
-  property color dialogColor: Colors.surface
+  property color dialogColor: Colors.panelSurface
   property color dialogTextColor: Colors.fgSurface
   property color dialogSecondaryTextColor: Colors.fgSurfaceVariant
   property color dialogBorderColor: Colors.outlineVariant
@@ -133,7 +133,8 @@ FocusScope {
         text: "CONFIRM ACTION"
         color: root.dialogSecondaryTextColor
         font.family: Config.monoFontFamily
-        font.pixelSize: Config.typeLabelSmallSize
+        font.features: Config.monoFontFeatures
+        font.pixelSize: Config.readableSize(Config.typeLabelSmallSize)
         font.letterSpacing: Config.typeMonoTracking
       }
 
@@ -155,6 +156,7 @@ FocusScope {
           text: root.actionLabel !== "" ? "Confirm " + root.actionLabel + "?" : "Confirm power action"
           color: root.dialogTextColor
           font.family: Config.monoFontFamily
+          font.features: Config.monoFontFeatures
           font.pixelSize: Config.typeTitleLargeSize
           font.weight: Config.typeMediumWeight
           font.letterSpacing: Config.typeTitleTracking
@@ -171,10 +173,11 @@ FocusScope {
           : "This action will take effect immediately."
         color: root.dialogSecondaryTextColor
         font.family: Config.monoFontFamily
-        font.pixelSize: Config.typeBodyLargeSize
+        font.features: Config.monoFontFeatures
+        font.pixelSize: Config.readableSize(Config.typeBodyLargeSize, 15)
         font.letterSpacing: Config.typeBodyTracking
-        lineHeight: Config.typeBodyLargeLineHeight
-        lineHeightMode: Text.FixedHeight
+        lineHeight: Colors.minimalPaletteActive ? 1.5 : 1.35
+        lineHeightMode: Text.ProportionalHeight
         wrapMode: Text.WordWrap
       }
 
@@ -221,6 +224,7 @@ FocusScope {
             text: "Cancel"
             color: root.cancelTextColor
             font.family: Config.monoFontFamily
+            font.features: Config.monoFontFeatures
             font.pixelSize: Config.typeLabelLargeSize
             font.weight: Config.typeMediumWeight
             font.letterSpacing: Config.typeLabelTracking
@@ -268,6 +272,7 @@ FocusScope {
             text: root.actionLabel !== "" ? root.actionLabel : "Confirm"
             color: Colors.error
             font.family: Config.monoFontFamily
+            font.features: Config.monoFontFeatures
             font.pixelSize: Config.typeLabelLargeSize
             font.weight: Config.typeMediumWeight
             font.letterSpacing: Config.typeLabelTracking
@@ -294,7 +299,8 @@ FocusScope {
         text: "ESC CANCEL · TAB CHOOSE"
         color: root.dialogSecondaryTextColor
         font.family: Config.monoFontFamily
-        font.pixelSize: Config.typeLabelSmallSize
+        font.features: Config.monoFontFeatures
+        font.pixelSize: Config.readableSize(Config.typeLabelSmallSize)
         font.letterSpacing: Config.typeMonoTracking
         wrapMode: Text.Wrap
       }

@@ -21,7 +21,7 @@ PopupBase {
   surfaceHeight: Math.max(1, Math.min(content.implicitHeight, root.screenH - Config.popupTop - Config.spacingSmall))
   margins.left: Config.popupLeft(root.screen ? root.screen.width : root.surfaceWidth, root.surfaceWidth, root.widgetCenter)
   margins.top: Config.popupTop
-  surfaceColor: Colors.surface
+  surfaceColor: Colors.panelSurface
 
   Binding { target: AudioService; property: "popupActive"; value: root.visible }
   Binding { target: BrightnessService; property: "popupActive"; value: root.visible }

@@ -114,18 +114,19 @@ QtObject {
   property bool darkMode: themePreference === 1 ? false : (themePreference === 2 ? true : systemDark)
 
   readonly property bool fixedPaletteActive: Settings.colorSource === "fixed"
+  readonly property bool minimalPaletteActive: fixedPaletteActive && Settings.colorPalette === "minimal"
   readonly property string resolvedPaletteVariant: PaletteCatalog.resolveVariant(
     Settings.colorPalette,
     Settings.colorVariant,
     darkMode
   )
 
-  // Neutral terminal chrome; semantic alerts still follow the system palette.
-  readonly property color barSurface: darkMode ? "#141414" : "#f4f3ef"
-  readonly property color barSelection: darkMode ? "#292929" : "#e2e0da"
-  readonly property color barText: darkMode ? "#e6e5e0" : "#242422"
-  readonly property color barMuted: darkMode ? "#a6a5a0" : "#5e5d59"
-  readonly property color barRule: darkMode ? "#313131" : "#d4d2cc"
+  // Minimal uses the same neutral roles on the clock bar and its popovers.
+  readonly property color barSurface: minimalPaletteActive ? background : (darkMode ? "#141414" : "#f4f3ef")
+  readonly property color barSelection: minimalPaletteActive ? surfaceContainerHighest : (darkMode ? "#292929" : "#e2e0da")
+  readonly property color barText: minimalPaletteActive ? tertiary : (darkMode ? "#e6e5e0" : "#242422")
+  readonly property color barMuted: minimalPaletteActive ? fgSurfaceVariant : (darkMode ? "#a6a5a0" : "#5e5d59")
+  readonly property color barRule: minimalPaletteActive ? outlineVariant : (darkMode ? "#313131" : "#d4d2cc")
 
 
   function applyContrast(palette) {
@@ -354,6 +355,7 @@ QtObject {
   property color surface:                   paletteRole(darkMode ? "dark" : "light", "surface", darkMode ? d_surface : l_surface)
   property color surfaceContainerLow:       paletteRole(darkMode ? "dark" : "light", "surface_container_low", darkMode ? d_surfaceContainerLow : l_surfaceContainerLow)
   property color surfaceContainer:          paletteRole(darkMode ? "dark" : "light", "surface_container", darkMode ? d_surfaceContainer : l_surfaceContainer)
+  readonly property color panelSurface: minimalPaletteActive ? surfaceContainer : surface
   property color surfaceContainerHigh:      paletteRole(darkMode ? "dark" : "light", "surface_container_high", darkMode ? d_surfaceContainerHigh : l_surfaceContainerHigh)
   property color surfaceContainerHighest:   paletteRole(darkMode ? "dark" : "light", "surface_container_highest", darkMode ? d_surfaceContainerHighest : l_surfaceContainerHighest)
   property color primary:                   paletteRole(darkMode ? "dark" : "light", "primary", darkMode ? d_primary : l_primary)

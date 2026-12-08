@@ -27,7 +27,6 @@ ScrollBar {
   background: Rectangle {
     anchors.fill: parent
     implicitWidth: 4
-    radius: width / 2
     color: "transparent"
   }
 
@@ -39,8 +38,8 @@ ScrollBar {
     visible: root.overflowing
     implicitWidth: 4
     implicitHeight: Config.spacingExtraLarge
-    radius: width / 2
-    color: Colors.primary
+    radius: Colors.minimalPaletteActive ? 0 : width / 2
+    color: Colors.minimalPaletteActive ? Colors.fgSurfaceVariant : Colors.primary
     opacity: root.pressed ? 1.0 : 0.78
   }
 }

@@ -32,6 +32,7 @@ RowLayout {
     color: Colors.fgSurface
     font.family: Config.monoFontFamily
     font.pixelSize: 12
+    font.features: Config.monoFontFeatures
     Layout.preferredWidth: 72
   }
 
@@ -86,7 +87,8 @@ RowLayout {
       : (root.decimals > 0 ? root.value.toFixed(root.decimals) + root.unit : Math.round(root.value) + root.unit)
     color: Colors.fgSurfaceVariant
     font.family: Config.monoFontFamily
-    font.pixelSize: 11
+    font.pixelSize: Config.readableSize(11)
+    font.features: Config.monoFontFeatures
   }
 
   Process {

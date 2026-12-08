@@ -6,7 +6,7 @@ import assert from "node:assert/strict"
 const rd = p => readFileSync(fileURLToPath(new URL(p, import.meta.url)), "utf8")
 const osd = rd("../../bar/OsdOverlay.qml")
 
-assert.match(osd, /color: Colors\.surface\b/, "solid surface, no translucent chrome")
+assert.match(osd, /color: Colors\.panelSurface\b/, "solid surface, no translucent chrome")
 assert.match(osd, /margins\.bottom: Config\.dp\(20\)/, "leaves a gap at the bottom edge")
 assert.match(osd, /Config\.layerNamespace\("osd"\)/, "namespace keeps the niri blur rule")
 assert.match(osd, /enabled: !Config\.reducedMotion/, "meter honors reduced motion")

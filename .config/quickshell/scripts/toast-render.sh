@@ -43,7 +43,7 @@ C = {}
 for line in open(sys.argv[3]):
     _, name, col = line.split()
     C[name] = hx(col)
-SURF = C["surface"]
+SURF = C["panelSurface"]
 imgs = {}
 def im(n):
     if n not in imgs: imgs[n] = Image.open(f"{out}/{n}.png").convert("RGB")

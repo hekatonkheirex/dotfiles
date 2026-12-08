@@ -17,7 +17,7 @@ PopupBase {
 
   margins.left: Math.max(0, Math.round(((root.screen ? root.screen.width : root.surfaceWidth) - root.surfaceWidth) / 2))
   margins.top: Config.popupTop + Math.max(0, Math.round((root.screenH - Config.popupTop - root.surfaceHeight) / 2))
-  surfaceColor: Colors.surface
+  surfaceColor: Colors.panelSurface
 
   SettingsPopupContent {
     id: content

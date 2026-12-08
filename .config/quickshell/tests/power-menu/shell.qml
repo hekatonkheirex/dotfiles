@@ -96,8 +96,9 @@ ShellRoot {
         }
         function test_powermenu() {
           var ids = ["poweroff", "reboot", "exit", "hibernate", "suspend", "lock"]
-          for (var c of ["surface", "primary", "error", "outlineVariant", "fgSurface", "fgSurfaceVariant"])
+          for (var c of ["surface", "panelSurface", "background", "primary", "error", "outlineVariant", "fgSurface", "fgSurfaceVariant"])
             console.log("COLOR " + c + " " + win.hex(Colors[c]))
+          console.log("COLOR selection " + win.hex(Colors.minimalPaletteActive ? Colors.focusAccent : Colors.primary))
           wait(1500)
           // Focus on map, before any click or other focus change: the hidden
           // password field must own keyboard focus as soon as the surface exists.

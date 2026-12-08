@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import "../../config"
 import "../../config/PowerMenuModel.js" as Model
 
@@ -52,13 +53,13 @@ Item {
   Rectangle {
     id: panel
     objectName: "menuPanel"
-    readonly property int padding: Config.dp(24)
-    implicitWidth: Config.dp(320)
+    readonly property int padding: Config.dp(root.locked ? 24 : 12)
+    implicitWidth: root.locked ? Config.dp(320) : buttonList.implicitWidth + 2 * padding
     implicitHeight: column.implicitHeight + 2 * padding
     width: Math.min(root.width, implicitWidth)
     height: implicitHeight
     anchors.centerIn: parent
-    color: Colors.surface
+    color: Colors.panelSurface
     border.width: 1
     border.color: Colors.outlineVariant
 
@@ -67,16 +68,18 @@ Item {
       x: panel.padding
       y: panel.padding
       width: panel.width - 2 * panel.padding
-      Column {
+      ColumnLayout {
+        id: buttonList
         objectName: "buttonList"
         width: parent.width
         visible: !root.locked
+        spacing: 0
         Repeater {
           model: root.buttons
           PowerButton {
             required property var modelData
             objectName: "button_" + modelData.id
-            width: parent.width
+            Layout.fillWidth: true
             buttonId: modelData.id
             selected: root.selected === modelData.id
             onEntered: { root.selected = modelData.id; root.hovered(modelData.id) }
@@ -102,6 +105,7 @@ Item {
             text: "> "
             color: Colors.fgSurfaceVariant
             font.family: Config.monoFontFamily
+            font.features: Config.monoFontFeatures
             font.pixelSize: Config.typeBodyLargeSize
           }
           Text {
@@ -109,6 +113,7 @@ Item {
             text: Model.maskInput(root.inputLength)
             color: Colors.fgSurface
             font.family: Config.monoFontFamily
+            font.features: Config.monoFontFeatures
             font.pixelSize: Config.typeBodyLargeSize
           }
         }
@@ -120,7 +125,10 @@ Item {
           text: root.authFailed ? "Authentication failed. Try again." : "Locked. Enter your password."
           color: root.authFailed ? Colors.error : Colors.fgSurfaceVariant
           font.family: Config.monoFontFamily
-          font.pixelSize: Config.typeLabelMediumSize
+          font.features: Config.monoFontFeatures
+          font.pixelSize: Config.readableSize(Config.typeLabelMediumSize, 15)
+          lineHeight: Colors.minimalPaletteActive ? 1.5 : 1
+          lineHeightMode: Text.ProportionalHeight
         }
       }
     }

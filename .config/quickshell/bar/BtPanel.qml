@@ -177,8 +177,10 @@ Item {
         text: "Bluetooth"
         color: Colors.fgSurface
         font.family: Config.monoFontFamily
+        font.features: Config.monoFontFeatures
         font.pixelSize: 12
-        font.weight: Font.Bold
+        font.capitalization: Font.AllUppercase
+        font.letterSpacing: Config.typeMonoTracking
       }
       OptionChip {
         visible: root.btOn
@@ -207,7 +209,8 @@ Item {
         : "Turned off"
       color: root.unavailable ? Colors.error : Colors.fgSurfaceVariant
       font.family: Config.monoFontFamily
-      font.pixelSize: 11
+      font.features: Config.monoFontFeatures
+      font.pixelSize: Config.readableSize(11)
     }
 
     Repeater {
@@ -225,6 +228,7 @@ Item {
           elide: Text.ElideRight
           color: Colors.fgSurface
           font.family: Config.monoFontFamily
+          font.features: Config.monoFontFeatures
           font.pixelSize: 12
         }
         Text {
@@ -232,7 +236,8 @@ Item {
           text: battery + "%"
           color: parseInt(battery) <= 20 ? Colors.error : Colors.fgSurfaceVariant
           font.family: Config.monoFontFamily
-          font.pixelSize: 11
+          font.features: Config.monoFontFeatures
+          font.pixelSize: Config.readableSize(11)
         }
         OptionChip {
           label: "Disconnect"
@@ -250,7 +255,8 @@ Item {
       text: "No connected devices"
       color: Colors.fgSurfaceVariant
       font.family: Config.monoFontFamily
-      font.pixelSize: 11
+      font.features: Config.monoFontFeatures
+      font.pixelSize: Config.readableSize(11)
     }
 
     Repeater {
@@ -267,6 +273,7 @@ Item {
           elide: Text.ElideRight
           color: Colors.fgSurfaceVariant
           font.family: Config.monoFontFamily
+          font.features: Config.monoFontFeatures
           font.pixelSize: 12
         }
         OptionChip {
@@ -282,7 +289,8 @@ Item {
       text: root.statusMessage
       color: Colors.fgSurfaceVariant
       font.family: Config.monoFontFamily
-      font.pixelSize: 11
+      font.features: Config.monoFontFeatures
+      font.pixelSize: Config.readableSize(11)
       wrapMode: Text.Wrap
     }
   }

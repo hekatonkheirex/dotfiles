@@ -50,6 +50,7 @@ Flickable {
             text: "Do Not Disturb"
             color: Colors.fgSurface
             font.family: Config.monoFontFamily
+            font.features: Config.monoFontFeatures
             font.pixelSize: 12
           }
           CompactToggle {
@@ -67,6 +68,7 @@ Flickable {
             text: "Toast position"
             color: Colors.fgSurface
             font.family: Config.monoFontFamily
+            font.features: Config.monoFontFeatures
             font.pixelSize: 12
           }
           OptionChip {
@@ -89,6 +91,7 @@ Flickable {
             text: "Quiet hours"
             color: Colors.fgSurface
             font.family: Config.monoFontFamily
+            font.features: Config.monoFontFeatures
             font.pixelSize: 12
           }
           CompactToggle {

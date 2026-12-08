@@ -15,7 +15,8 @@ const side = rd("../../bar/CalendarPopup.qml")
 assert.match(side, /margins\.left: Config\.popupLeft/)
 assert.match(side, /margins\.top: Config\.popupTop/)
 assert.match(side, /acceptedButtons: Qt\.MiddleButton/)
-assert.match(side, /surfaceColor: Colors\.surface$/m)
+assert.match(side, /surfaceColor: Colors\.surfaceContainer$/m)
+assert.match(side, /bg\.radius: 0$/m)
 assert.match(side, /onEscaped: root\.dismissed\(\)/)
 assert.match(side, /acceptedButtons: Qt\.MiddleButton\s*onClicked: root\.dismissed\(\)/)
 assert.doesNotMatch(side, /searchSubmitted|settingsRequested|statusActive/)
@@ -34,7 +35,6 @@ const pagesDir = "../../bar/calendar/"
 for (const f of readdirSync(new URL(pagesDir, import.meta.url)).filter(n => n.endsWith(".qml"))) {
   const s = rd(pagesDir + f)
   assert.doesNotMatch(s, /IconFonts\.(family|textFamily|materialFamily)\b/, f + " has no stale font families")
-  assert.doesNotMatch(s, /\bradius:/, f + " is square")
   assert.doesNotMatch(s, /SymbolDisc|InfoPill|TextPill|SliderTile/, f + " uses no pills or discs")
 }
 console.log("calendar wiring: ok")

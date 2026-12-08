@@ -36,6 +36,7 @@ RowLayout {
     text: row.label
     color: Colors.fgSurface
     font.family: Config.monoFontFamily
+    font.features: Config.monoFontFeatures
     font.pixelSize: 12
   }
   OptionChip {
@@ -51,6 +52,7 @@ RowLayout {
     text: row.valueText(row.options[row.index])
     color: Colors.fgSurface
     font.family: Config.monoFontFamily
+    font.features: Config.monoFontFeatures
     font.pixelSize: 12
   }
   OptionChip {

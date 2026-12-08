@@ -56,7 +56,7 @@ PanelWindow {
 
     Rectangle {
       anchors.fill: parent
-      color: Colors.surface
+      color: Colors.panelSurface
       border.width: 1
       border.color: Colors.outlineVariant
 

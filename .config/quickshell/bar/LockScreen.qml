@@ -174,7 +174,7 @@ Item {
     }
     surface: Component {
       WlSessionLockSurface {
-        color: Colors.surface
+        color: Colors.background
 
         LockSurfaceContent {
           anchors.fill: parent
@@ -194,7 +194,7 @@ Item {
   Loader {
     active: !Config.isNiri && root.locked
     sourceComponent: PanelWindow {
-      color: Colors.surface
+      color: Colors.background
       exclusionMode: ExclusionMode.Ignore
       WlrLayershell.namespace: "quickshell-lock"
       WlrLayershell.layer: WlrLayer.Overlay

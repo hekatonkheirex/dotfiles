@@ -11,7 +11,7 @@ Item {
   // Settings groups use a quieter surface and fine outline, without changing
   // the shell's unrelated popup and dashboard cards.
   property bool settingsSection: false
-  property color surfaceColor: Colors.surface
+  property color surfaceColor: Colors.panelSurface
   property color outlineColor: Colors.outlineVariant
   property real outlineWidth: Config.themeBorderWidth
   property real radius: Config.radius
@@ -22,7 +22,8 @@ Item {
         ? (root.settingsSection ? Colors.surfaceContainer : Colors.surfaceContainerHighest)
         : root.surfaceColor))
   readonly property color renderedOutlineColor: root.settingsSection && root.variant === "filled"
-    ? Qt.rgba(Colors.outlineVariant.r, Colors.outlineVariant.g, Colors.outlineVariant.b, 0.25)
+    ? (Colors.minimalPaletteActive ? Colors.outlineVariant
+      : Qt.rgba(Colors.outlineVariant.r, Colors.outlineVariant.g, Colors.outlineVariant.b, 0.25))
     : (root.variant !== "outlined" ? "transparent" : root.outlineColor)
   readonly property real renderedOutlineWidth: root.settingsSection && root.variant === "filled"
     ? 1 : (root.variant !== "outlined" ? 0 : root.outlineWidth)
@@ -38,7 +39,7 @@ Item {
     height: root.height
     radius: root.radius
     color: Qt.rgba(Colors.shadow.r, Colors.shadow.g, Colors.shadow.b, 0.16)
-    visible: root.variant === "elevated" && root.width > 0 && root.height > 0
+    visible: !Colors.minimalPaletteActive && root.variant === "elevated" && root.width > 0 && root.height > 0
     z: -1
   }
 

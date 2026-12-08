@@ -58,7 +58,7 @@ ShellRoot {
     Rectangle {
       id: frameA
       width: a.implicitWidth; height: a.implicitHeight
-      color: Colors.surface
+      color: Colors.panelSurface
       NetworksContent {
         id: a
         anchors.fill: parent
@@ -71,7 +71,7 @@ ShellRoot {
       id: frameB
       x: frameA.width + 20
       width: b.implicitWidth; height: b.implicitHeight
-      color: Colors.surface
+      color: Colors.panelSurface
       NetworksContent {
         id: b
         anchors.fill: parent
@@ -87,7 +87,7 @@ ShellRoot {
       id: frameE
       x: 2 * (frameA.width + 20)
       width: e.implicitWidth; height: e.implicitHeight
-      color: Colors.surface
+      color: Colors.panelSurface
       NetworksContent { id: e; anchors.fill: parent; networksModel: [] }
     }
 
@@ -105,7 +105,7 @@ ShellRoot {
           Config.reducedMotion = true
           wait(1200)
           var roles = { primary: Colors.primary, error: Colors.error, outlineVariant: Colors.outlineVariant,
-            surface: Colors.surface, surfaceContainer: Colors.surfaceContainer,
+            panelSurface: Colors.panelSurface, surfaceContainer: Colors.surfaceContainer, focusAccent: Colors.focusAccent,
             fgSurface: Colors.fgSurface, fgSurfaceVariant: Colors.fgSurfaceVariant }
           for (var r in roles) console.log("COLOR " + r + " " + roles[r])
 

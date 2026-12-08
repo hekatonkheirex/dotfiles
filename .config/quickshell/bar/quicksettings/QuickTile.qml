@@ -48,8 +48,8 @@ Rectangle {
         elide: Text.ElideRight
         color: tile.ink
         font.family: Config.monoFontFamily
+        font.features: Config.monoFontFeatures
         font.pixelSize: Config.dp(8)
-        font.weight: Font.Bold
       }
       Text {
         width: parent.width
@@ -58,7 +58,8 @@ Rectangle {
         elide: Text.ElideRight
         color: tile.inkMuted
         font.family: Config.monoFontFamily
-        font.pixelSize: Config.dp(7)
+        font.features: Config.monoFontFeatures
+        font.pixelSize: Config.readableSize(Config.dp(7))
       }
     }
   }
@@ -81,7 +82,7 @@ Rectangle {
       text: "\uf054"
       color: tile.ink
       font.family: IconFonts.glyphFamily
-      font.pixelSize: Config.dp(7)
+      font.pixelSize: Config.readableSize(Config.dp(7))
     }
     MouseArea {
       id: details
