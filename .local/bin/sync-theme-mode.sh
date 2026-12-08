@@ -25,9 +25,6 @@ NOTIFY_MODE="${2:-}"
     local gtk_theme="$1"
     local icon_theme="$2"
     local qt_theme="$3"
-    local gtk_font="$4"
-    local qt_fixed_font="$5"
-    local qt_general_font="$6"
     local qt_style="kvantum"
     if [[ "$qt_theme" == *"-Dark" ]]; then
       qt_style="kvantum-dark"
@@ -37,13 +34,11 @@ NOTIFY_MODE="${2:-}"
     
     gsettings set org.gnome.desktop.interface gtk-theme "$gtk_theme"
     gsettings set org.gnome.desktop.interface icon-theme "$icon_theme"
-    gsettings set org.gnome.desktop.interface font-name "$gtk_font"
     
     for ini in "$HOME/.config/gtk-3.0/settings.ini" "$HOME/.config/gtk-4.0/settings.ini"; do
       if [ -f "$ini" ]; then
         sed -i "s/^gtk-theme-name=.*/gtk-theme-name=$gtk_theme/" "$ini"
         sed -i "s/^gtk-icon-theme-name=.*/gtk-icon-theme-name=$icon_theme/" "$ini"
-        sed -i "s/^gtk-font-name=.*/gtk-font-name=$gtk_font/" "$ini"
         echo "Updated $ini"
       fi
     done
@@ -84,8 +79,6 @@ NOTIFY_MODE="${2:-}"
     if [ -f "$qt6conf" ]; then
       sed -i "s/^icon_theme=.*/icon_theme=$icon_theme/" "$qt6conf"
       sed -i "s/^style=.*/style=$qt_style/" "$qt6conf"
-      sed -i "s|^fixed=.*|fixed=\"$qt_fixed_font\"|" "$qt6conf"
-      sed -i "s|^general=.*|general=\"$qt_general_font\"|" "$qt6conf"
       # Minimal themes carry their own palette; never let a stale custom
       # palette override it, and add the key when the file predates it.
       if grep -q '^custom_palette=' "$qt6conf"; then
@@ -95,7 +88,7 @@ NOTIFY_MODE="${2:-}"
       else
         printf '\n[Appearance]\ncustom_palette=false\n' >>"$qt6conf"
       fi
-      echo "Updated $qt6conf: icon_theme=$icon_theme, style=$qt_style, custom_palette=false, fonts=$qt_general_font / $qt_fixed_font"
+      echo "Updated $qt6conf: icon_theme=$icon_theme, style=$qt_style, custom_palette=false"
     fi
     
     killall nautilus 2>/dev/null && echo "killed nautilus" || echo "no nautilus"
@@ -108,9 +101,6 @@ NOTIFY_MODE="${2:-}"
     local gtk_theme="Minimal-Light"
     local icon_theme="Minimal-Light-Icons"
     local qt_theme="Minimal-Light"
-    local gtk_font="Roboto Flex 13"
-    local qt_fixed_font="Google Sans Code,14,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,Regular,0,0"
-    local qt_general_font="Roboto Flex,13,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,Regular,0,0"
 
     if [ "$mode" = "dark" ]; then
       gtk_theme="Minimal-Dark"
@@ -124,7 +114,7 @@ NOTIFY_MODE="${2:-}"
     "$HOME/Projects/minimal-icons/bin/build" || echo "Warning: Minimal icons build failed; keeping existing theme files."
     "$HOME/Projects/minimal-kvantum/bin/build" || echo "Warning: Minimal Kvantum build failed; keeping existing theme files."
 
-    apply_theme "$gtk_theme" "$icon_theme" "$qt_theme" "$gtk_font" "$qt_fixed_font" "$qt_general_font"
+    apply_theme "$gtk_theme" "$icon_theme" "$qt_theme"
     "$HOME/.local/bin/sync-terminal-theme.sh" "$mode" ""
   }
 

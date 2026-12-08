@@ -86,7 +86,9 @@ Niri binds call `scripts/launcher`, `quickmenu`, `settings`, `lock` and `emit-tr
 
 ## Theme pipeline
 
-`apply-wallpaper.sh` sets the wallpaper (awww), then `sync-active-palette.sh` activates the Live or Fixed cache, renders it with Matugen when needed, runs `~/.local/bin/generate-all-themes.sh` and `sync-theme-mode.sh` for GTK, icons, Kvantum, kitty, btop and niri, and refreshes the terminal assets. Fixed palettes (Terminal, Catppuccin, Gruvbox, TokyoNight, Nord, Dracula, Rosé Pine, Everforest, Kanagawa, Solarized, Vapourwave, Synthwave, Monokai, Oxocarbon, Claude) are exported through the same path. `sync-theme-mode-locked.sh` serializes concurrent syncs through `theme-sync-lock.sh`. The Settings Appearance tab starts the sync through `Colors.runPaletteSync()`, so the run survives closing Settings. `generate-all-themes.sh` rebuilds the minimal GTK, icon and Kvantum themes.
+`apply-wallpaper.sh` sets the wallpaper (awww), then `sync-active-palette.sh` activates the Live or Fixed cache, renders it with Matugen when needed, runs `~/.local/bin/generate-all-themes.sh` and `sync-theme-mode.sh` for GTK, icons, Kvantum, kitty, btop and niri, and refreshes the terminal assets. Fixed palettes (Terminal, Minimal, Catppuccin, Gruvbox, TokyoNight, Nord, Dracula, Rosé Pine, Everforest, Kanagawa, Solarized, Vapourwave, Synthwave, Monokai, Oxocarbon, Claude) are exported through the same path. `sync-theme-mode-locked.sh` serializes concurrent syncs through `theme-sync-lock.sh`. The Settings Appearance tab starts the sync through `Colors.runPaletteSync()`, so the run survives closing Settings. `generate-all-themes.sh` rebuilds the minimal GTK, icon and Kvantum themes.
+
+Choose **Minimal** under **Settings → Appearance → Colors: Fixed** for the [OpenCode interface grays](https://opencode.ai/brand), neutral buttons, blue focus indicators, and muted red errors. It follows the light or dark mode rather than the wallpaper's colors.
 
 ### Minimal palette and terminal outputs
 

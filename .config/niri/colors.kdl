@@ -3,13 +3,13 @@ layout {
     
     focus-ring {
         width 2
-        active-color "#ffb0c9"
+        active-color "#fafafa"
         inactive-color "#484848"
     }
     border {
         off
         width 2
-        active-color "#ffb0c9"
+        active-color "#fafafa"
         inactive-color "#484848"
         urgent-color "#e06c75"
     }

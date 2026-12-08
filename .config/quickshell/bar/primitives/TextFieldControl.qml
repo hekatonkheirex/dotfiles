@@ -47,7 +47,7 @@ Rectangle {
   Layout.minimumHeight: implicitHeight
   radius: (root.plain || root.compact) ? 0 : Config.radius
   color: Colors.surface
-  border.color: (input.activeFocus ? Colors.primary : Colors.outline)
+  border.color: input.activeFocus ? Colors.focusAccent : Colors.outline
   border.width: root.plain ? 0 : (input.activeFocus ? Config.themeFocusBorderWidth : Config.themeBorderWidth)
 
 

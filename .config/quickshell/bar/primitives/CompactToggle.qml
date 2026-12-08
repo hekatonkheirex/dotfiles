@@ -15,7 +15,7 @@ Rectangle {
   implicitHeight: Config.compactControlHeight
   color: root.checked ? Colors.primary : Colors.surfaceContainerHighest
   border.width: 1
-  border.color: root.activeFocus ? Colors.primary : Colors.outline
+  border.color: root.activeFocus ? Colors.focusAccent : Colors.outline
   opacity: root.enabled ? 1 : 0.45
 
   activeFocusOnTab: true

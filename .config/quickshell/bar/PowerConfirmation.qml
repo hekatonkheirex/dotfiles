@@ -202,7 +202,7 @@ FocusScope {
           color: cancelMouse.pressed ? Colors.pressOverlay
             : (cancelMouse.containsMouse ? Colors.hoverOverlay : "transparent")
           border.width: root.focusedButton === 0 ? Config.themeFocusBorderWidth : root.dialogButtonBorderWidth
-          border.color: root.focusedButton === 0 ? Colors.primary : Colors.outlineVariant
+          border.color: root.focusedButton === 0 ? Colors.focusAccent : Colors.outlineVariant
 
           Accessible.role: Accessible.Button
           Accessible.name: "Cancel"
@@ -249,7 +249,7 @@ FocusScope {
           color: confirmMouse.pressed ? Colors.pressOverlay
             : (confirmMouse.containsMouse ? Colors.hoverOverlay : "transparent")
           border.width: root.focusedButton === 1 ? Config.themeFocusBorderWidth : root.dialogButtonBorderWidth
-          border.color: root.focusedButton === 1 ? Colors.primary : Colors.outlineVariant
+          border.color: root.focusedButton === 1 ? Colors.focusAccent : Colors.outlineVariant
 
           Accessible.role: Accessible.Button
           Accessible.name: root.actionLabel !== "" ? root.actionLabel : "Confirm"

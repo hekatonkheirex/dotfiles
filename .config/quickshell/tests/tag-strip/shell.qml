@@ -59,7 +59,7 @@ ShellRoot {
         compare(step, 1)
         mouseMove(win.contentItem, 8, 95)
         wait(100)
-        console.log("COLOR focused " + Colors.primary)
+        console.log("COLOR focused " + Colors.focusAccent)
         console.log("COLOR inactive " + Colors.barText)
         console.log("COLOR surface " + Colors.barSurface)
         console.log("COLOR selection " + Colors.barSelection)

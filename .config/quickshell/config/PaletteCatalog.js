@@ -9,6 +9,7 @@ var familyList = [
   { value: "gruvbox", label: "Gruvbox", icon: "tonality" },
   { value: "tokyonight", label: "TokyoNight", icon: "nights_stay" },
   { value: "terminal", label: "Terminal", icon: "terminal" },
+  { value: "minimal", label: "Minimal", icon: "contrast" },
   { value: "nord", label: "Nord", icon: "ac_unit" },
   { value: "dracula", label: "Dracula", icon: "bedtime" },
   { value: "rosepine", label: "Rosé Pine", icon: "local_florist" },
@@ -47,6 +48,11 @@ var variantLists = {
     { value: "night", label: "Night", icon: "dark_mode" }
   ],
   terminal: [
+    { value: "auto", label: "Auto", icon: "brightness_auto" },
+    { value: "light", label: "Light", icon: "light_mode" },
+    { value: "dark", label: "Dark", icon: "dark_mode" }
+  ],
+  minimal: [
     { value: "auto", label: "Auto", icon: "brightness_auto" },
     { value: "light", label: "Light", icon: "light_mode" },
     { value: "dark", label: "Dark", icon: "dark_mode" }
@@ -137,7 +143,8 @@ function resolveVariant(family, variant, darkMode) {
     if (variant === "auto") return darkMode ? "main" : "dawn"
     return ["dawn", "main", "moon"].indexOf(variant) >= 0 ? variant : (darkMode ? "main" : "dawn")
   }
-  if (family === "terminal" || family === "everforest" || family === "solarized" || family === "claude") {
+  if (family === "terminal" || family === "minimal" || family === "everforest" ||
+      family === "solarized" || family === "claude") {
     if (variant === "auto") return darkMode ? "dark" : "light"
     return ["light", "dark"].indexOf(variant) >= 0 ? variant : (darkMode ? "dark" : "light")
   }
@@ -650,12 +657,38 @@ function claudePalette(variant) {
   return semanticPalette(s, a)
 }
 
+function minimalPalette(dark) {
+  var s = dark ? {
+    base: "#0c0c0c", dim: "#0c0c0c", bright: "#242424", lowest: "#0c0c0c",
+    low: "#161616", container: "#161616", high: "#1a1a1a", highest: "#242424",
+    variant: "#1a1a1a", text: "#aeaeae", subtext: "#8f8f8f",
+    outline: "#6a6a6a", outlineVariant: "#2e2e2e"
+  } : {
+    base: "#fbfbfb", dim: "#fbfbfb", bright: "#ffffff", lowest: "#fbfbfb",
+    low: "#ffffff", container: "#ffffff", high: "#f5f5f5", highest: "#eeeeee",
+    variant: "#f5f5f5", text: "#5c5c5c", subtext: "#6b6b6b",
+    outline: "#888888", outlineVariant: "#e0e0e0"
+  }
+  var palette = semanticPalette(s, {
+    primary: dark ? "#fafafa" : "#161616", onPrimary: s.base,
+    primaryContainer: s.highest, onPrimaryContainer: s.text,
+    secondary: s.subtext, onSecondary: s.base, onSecondaryContainer: s.text,
+    tertiary: dark ? "#dbdbdb" : "#3a3a3a", onTertiary: s.base, onTertiaryContainer: s.text,
+    error: dark ? "#e88a91" : "#a5343c", onError: s.base,
+    errorContainer: dark ? "#442326" : "#f5dce0", onErrorContainer: dark ? "#ffd9dd" : "#741d25",
+    inversePrimary: dark ? "#161616" : "#fafafa"
+  })
+  palette.focus_accent = dark ? "#6b8fff" : "#3b5cf6"
+  return palette
+}
+
 function palette(family, variant, darkMode) {
   var resolved = resolveVariant(family, variant, darkMode)
   if (family === "catppuccin") return catppuccinPalette(resolved)
   if (family === "gruvbox") return gruvboxPalette(resolved)
   if (family === "tokyonight") return tokyonightPalette(resolved)
   if (family === "terminal") return terminalPalette(resolved === "dark")
+  if (family === "minimal") return minimalPalette(resolved === "dark")
   if (family === "nord") return nordPalette()
   if (family === "dracula") return draculaPalette()
   if (family === "kanagawa") return kanagawaPalette()

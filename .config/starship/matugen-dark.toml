@@ -26,13 +26,13 @@ read_only = " 󰌾"
 style = "#e6e5e0"
 
 [character]
-success_symbol = "[❯](#ffb0c9)"
+success_symbol = "[❯](#fafafa)"
 error_symbol = "[❯](#e06c75)"
 vimcmd_symbol = "[❮](#a6a5a0)"
 
 [git_branch]
 format = "[$branch]($style)"
-style = "#ffb0c9"
+style = "#fafafa"
 
 [git_status]
 format = "[[(*$conflicted$untracked$modified$staged$renamed$deleted)](218) ($ahead_behind$stashed)]($style)"
@@ -60,32 +60,32 @@ format = '$time'
 
 [c]
 symbol = '󰙱 '
-style = "#ffb0c9"
+style = "#fafafa"
 
 [lua]
 symbol = "󰢱 "
-style = "#ffb0c9"
+style = "#fafafa"
 
 [nodejs]
 symbol = "⬢ "
-style = "#ffb0c9"
+style = "#fafafa"
 
 [perl]
 symbol = " "
-style = "#ffb0c9"
+style = "#fafafa"
 
 [php]
 symbol = " "
-style = "#ffb0c9"
+style = "#fafafa"
 
 [python]
 symbol = " "
-style = "#ffb0c9"
+style = "#fafafa"
 
 [ruby]
 symbol = " "
-style = "#ffb0c9"
+style = "#fafafa"
 
 [rust]
 symbol = " "
-style = "#ffb0c9"
+style = "#fafafa"

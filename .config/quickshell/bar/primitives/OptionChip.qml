@@ -18,7 +18,7 @@ Rectangle {
   color: (root.selected || root.filled) ? Colors.primary
     : root.hovered ? Colors.surfaceContainerHighest : Colors.surfaceContainer
   border.width: 1
-  border.color: root.activeFocus ? Colors.primary : Colors.outline
+  border.color: root.activeFocus ? Colors.focusAccent : Colors.outline
 
   activeFocusOnTab: true
   Accessible.role: root.filled ? Accessible.Button : Accessible.RadioButton

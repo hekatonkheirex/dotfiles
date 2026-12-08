@@ -52,7 +52,7 @@ Item {
           width: 10
           height: 10
           readonly property string state: slot.block ? slot.block.state : "empty"
-          color: state === "focused" ? Colors.primary : state === "occupied" ? Colors.barText : "transparent"
+          color: state === "focused" ? Colors.focusAccent : state === "occupied" ? Colors.barText : "transparent"
           border.width: state === "empty" ? 1 : 0
           border.color: Colors.barText
           opacity: slot.block ? TagStrip.opacityFor(state, slot.hovered) : 0

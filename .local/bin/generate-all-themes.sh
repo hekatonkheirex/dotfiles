@@ -16,6 +16,9 @@ for name in "${theme_projects[@]}"; do
     generation_failed=1
   fi
 done
+if ! "$HOME/.local/bin/sync-strata-accent.sh"; then
+  generation_failed=1
+fi
 if (( generation_failed )); then
   printf 'Minimal theme regeneration failed.\n' >&2
   exit 1

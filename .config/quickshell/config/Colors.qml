@@ -357,6 +357,7 @@ QtObject {
   property color surfaceContainerHigh:      paletteRole(darkMode ? "dark" : "light", "surface_container_high", darkMode ? d_surfaceContainerHigh : l_surfaceContainerHigh)
   property color surfaceContainerHighest:   paletteRole(darkMode ? "dark" : "light", "surface_container_highest", darkMode ? d_surfaceContainerHighest : l_surfaceContainerHighest)
   property color primary:                   paletteRole(darkMode ? "dark" : "light", "primary", darkMode ? d_primary : l_primary)
+  readonly property color focusAccent: paletteRole(darkMode ? "dark" : "light", "focus_accent", primary)
   property color fgPrimary:                 paletteRole(darkMode ? "dark" : "light", "on_primary", darkMode ? d_onPrimary : l_onPrimary)
   property color secondary:                 paletteRole(darkMode ? "dark" : "light", "secondary", darkMode ? d_secondary : l_secondary)
   property color tertiary:                  paletteRole(darkMode ? "dark" : "light", "tertiary", darkMode ? d_tertiary : l_tertiary)
@@ -371,5 +372,5 @@ QtObject {
   // State layers, derived from the active semantic colors.
   property color hoverOverlay:             Qt.rgba(fgSurface.r, fgSurface.g, fgSurface.b, 0.08)
   property color pressOverlay:             Qt.rgba(fgSurface.r, fgSurface.g, fgSurface.b, 0.12)
-  property color focusOverlay:             Qt.rgba(primary.r, primary.g, primary.b, 0.12)
+  property color focusOverlay:             Qt.rgba(focusAccent.r, focusAccent.g, focusAccent.b, 0.12)
 }

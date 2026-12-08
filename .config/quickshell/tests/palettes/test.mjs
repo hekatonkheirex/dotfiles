@@ -22,7 +22,7 @@ const ratio = (a, b) => {
 
 const roles = Object.keys(P.palette("tokyonight", "night", true))
 const families = P.fixedFamilyOptions().map(f => f.value)
-for (const f of ["catppuccin", "gruvbox", "tokyonight", "terminal",
+for (const f of ["catppuccin", "gruvbox", "tokyonight", "terminal", "minimal",
                  "nord", "dracula", "rosepine", "everforest", "kanagawa", "solarized",
                  "vapourwave", "synthwave", "monokai", "oxocarbon", "claude"]) {
   assert.ok(families.includes(f), `fixedFamilyOptions lacks ${f}`)
@@ -62,6 +62,31 @@ assert.equal(P.resolveVariant("claude", "auto", false), "light")
 assert.equal(P.resolveVariant("claude", "dark", false), "dark")
 for (const f of ["nord", "dracula", "vapourwave", "synthwave", "monokai", "oxocarbon"]) assert.equal(P.resolveVariant(f, "auto", false), "dark")
 assert.equal(P.resolveVariant("kanagawa", "auto", true), "wave")
+
+for (const dark of [false, true]) {
+  const variant = dark ? "dark" : "light"
+  const auto = P.palette("minimal", "auto", dark)
+  assert.deepEqual(auto, P.palette("minimal", variant, !dark))
+  assert.notEqual(auto.surface, P.palette("minimal", "auto", !dark).surface)
+  assert.equal(lum(auto.surface) < lum(auto.on_surface), dark)
+  assert.deepEqual(
+    [auto.surface, auto.surface_container, auto.surface_container_highest, auto.primary, auto.focus_accent],
+    dark ? ["#0c0c0c", "#161616", "#242424", "#fafafa", "#6b8fff"]
+         : ["#fbfbfb", "#ffffff", "#eeeeee", "#161616", "#3b5cf6"],
+    `Minimal ${variant} interface colors`
+  )
+  for (const [role, color] of Object.entries(auto)) {
+    if (!role.includes("error") && role !== "focus_accent") {
+      assert.match(color, /^#([0-9a-f]{2})\1\1$/i, `Minimal ${variant}/${role}`)
+    }
+  }
+  assert.ok(ratio(auto.on_surface_variant, auto.surface_container_highest) >= 4.5, `Minimal ${variant} muted text on raised surface`)
+  assert.ok(ratio(auto.on_primary_container, auto.primary_container) >= 4.5, `Minimal ${variant} text on selected surface`)
+  assert.ok(ratio(auto.primary, auto.on_primary) >= 4.5, `Minimal ${variant} primary button text`)
+  assert.ok(ratio(auto.focus_accent, auto.surface_container_highest) >= 3, `Minimal ${variant} focus on hover fill`)
+  assert.ok(ratio(auto.error, auto.on_error) >= 4.5, `Minimal ${variant} error text`)
+  assert.ok(ratio(auto.error_container, auto.on_error_container) >= 4.5, `Minimal ${variant} error container text`)
+}
 
 // Anchor colors from the upstream palettes.
 assert.equal(P.palette("nord", "dark", true).primary, "#88c0d0")

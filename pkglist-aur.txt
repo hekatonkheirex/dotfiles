@@ -3,6 +3,7 @@ antigravity-cli
 brave-origin-bin
 claude-code
 google-chrome
+krokiet-bin
 libgnome-keyring
 localsend-bin
 networkmanager-fortisslvpn
@@ -11,6 +12,7 @@ openai-codex-bin
 paru
 raw-thumbnailer
 sonora-bin
+strata-bin
 timeshift-autosnap
 ttfautohint
 unimatrix-git
