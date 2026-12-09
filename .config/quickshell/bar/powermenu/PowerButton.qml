@@ -28,7 +28,7 @@ Item {
   Text {
     id: label
     anchors.verticalCenter: parent.verticalCenter
-    text: (root.selected ? "> " : "  ") + root.buttonId
+    text: "  " + root.buttonId
     color: root.selected && !Colors.minimalPaletteActive ? Colors.primary : Colors.fgSurface
     font.family: Config.monoFontFamily
     font.features: Config.monoFontFeatures

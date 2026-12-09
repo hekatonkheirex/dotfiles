@@ -12,7 +12,6 @@ openai-codex-bin
 paru
 raw-thumbnailer
 sonora-bin
-strata-bin
 timeshift-autosnap
 ttfautohint
 unimatrix-git
