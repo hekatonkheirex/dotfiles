@@ -22,14 +22,14 @@ const ratio = (a, b) => {
 
 const roles = Object.keys(P.palette("tokyonight", "night", true))
 const families = P.fixedFamilyOptions().map(f => f.value)
-for (const f of ["catppuccin", "gruvbox", "tokyonight", "terminal", "minimal",
+for (const f of ["catppuccin", "gruvbox", "tokyonight", "minimal",
                  "nord", "dracula", "rosepine", "everforest", "kanagawa", "solarized",
                  "vapourwave", "synthwave", "monokai", "oxocarbon", "claude"]) {
   assert.ok(families.includes(f), `fixedFamilyOptions lacks ${f}`)
 }
 assert.ok(!families.includes("material3"))
-assert.equal(P.resolveVariant("terminal", "auto", false), "light")
-assert.equal(P.resolveVariant("terminal", "auto", true), "dark")
+assert.equal(P.resolveVariant("minimal", "auto", false), "light")
+assert.equal(P.resolveVariant("minimal", "auto", true), "dark")
 
 for (const fam of families) {
   const variants = P.variantOptions(fam).map(v => v.value)

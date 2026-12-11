@@ -165,11 +165,13 @@ Item {
 
     Text {
       anchors.verticalCenter: parent.verticalCenter
+      anchors.verticalCenterOffset: -1
       visible: root.weatherGlyph !== ""
       text: root.weatherGlyph
       color: clockButton.ink
       font.family: IconFonts.glyphFamily
-      font.pixelSize: 24
+      font.pixelSize: 18
+      verticalAlignment: Text.AlignVCenter
     }
     Text {
       anchors.verticalCenter: parent.verticalCenter

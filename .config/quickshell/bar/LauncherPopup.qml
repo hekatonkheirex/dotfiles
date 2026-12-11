@@ -29,21 +29,17 @@ PanelWindow {
   // it travels along as the initial jump query.
   signal wallpapersRequested(string query)
 
-  // Compact command rows, centered by shell.qml.
+  // Compact command rows; shell.qml centers the surrounding Wayland surface.
   readonly property int textPx: Config.dp(10)
   readonly property int rowHeight: Math.round(textPx * 1.5) + 2 * Config.dp(5)
   readonly property int frameInset: Config.spacingMedium
   implicitWidth: LauncherLayout.windowWidth(Screen.width, Config.dp(LauncherLayout.WIDTH_DP), Config.spacingPage)
   visible: false
-  implicitHeight: Math.min(screenH - Config.spacingPage, clipItem.implicitHeight + 2 * root.frameInset)
+  // Keep the Wayland surface still while search results resize the visible panel.
+  implicitHeight: screenH - Config.spacingPage
+  mask: Region { item: bg }
 
   Behavior on implicitWidth {
-    NumberAnimation {
-      duration: Config.motionMedium
-      easing.type: Easing.OutCubic
-    }
-  }
-  Behavior on implicitHeight {
     NumberAnimation {
       duration: Config.motionMedium
       easing.type: Easing.OutCubic
@@ -848,7 +844,18 @@ PanelWindow {
 
   Rectangle {
     id: bg
-    anchors.fill: parent
+    anchors.centerIn: parent
+    width: parent.width
+    height: Math.min(parent.height, clipItem.implicitHeight + 2 * root.frameInset)
+    clip: true
+
+    Behavior on height {
+      enabled: root.visible && !Config.reducedMotion
+      SmoothedAnimation {
+        duration: 2 * Config.motionMedium
+        velocity: -1
+      }
+    }
     color: Colors.panelSurface
     border.width: 1
     border.color: Colors.outlineVariant
@@ -919,6 +926,8 @@ PanelWindow {
       Menu {
         id: resultMenu
         width: Math.min(280, bg.width - Config.spacingMedium * 2)
+        topMargin: bg.y
+        bottomMargin: bg.y
         background: Rectangle {
           radius: Config.radius
           color: Colors.surfaceContainerHigh
@@ -1018,8 +1027,9 @@ PanelWindow {
         objectName: "list"
         visible: filteredModel.count > 0
         Layout.fillWidth: true
+        Layout.fillHeight: true
         Layout.preferredHeight: LauncherLayout.listHeight(filteredModel.count, root.rowHeight, spacing)
-        Layout.minimumHeight: Layout.preferredHeight
+        Layout.minimumHeight: 0
         activeFocusOnTab: false
         Keys.onUpPressed: root.moveSelection(-1)
         Keys.onDownPressed: root.moveSelection(1)
@@ -1067,7 +1077,7 @@ PanelWindow {
               color: Colors.fgSurface
               font.family: Config.monoFontFamily
               font.features: Config.monoFontFeatures
-              font.weight: resultRow.selected && !Colors.minimalPaletteActive ? Font.DemiBold : Font.Normal
+              font.weight: Font.Normal
               font.pixelSize: root.textPx
               elide: Text.ElideRight
               width: Math.min(implicitWidth, parent.width)
@@ -1179,8 +1189,8 @@ PanelWindow {
             color: Colors.fgSurface
             font.family: Config.monoFontFamily
             font.features: Config.monoFontFeatures
-            font.pixelSize: Colors.minimalPaletteActive ? Config.readableSize(Config.typeBodyLargeSize, 15) : Config.typeBodySmallSize
-            lineHeight: Colors.minimalPaletteActive ? 1.5 : 1.0
+            font.pixelSize: Config.readableSize(Config.typeBodyLargeSize, 15)
+            lineHeight: 1.5
             elide: Text.ElideRight
             maximumLineCount: 2
             wrapMode: Text.Wrap

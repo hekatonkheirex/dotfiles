@@ -176,7 +176,7 @@ FocusScope {
         font.features: Config.monoFontFeatures
         font.pixelSize: Config.readableSize(Config.typeBodyLargeSize, 15)
         font.letterSpacing: Config.typeBodyTracking
-        lineHeight: Colors.minimalPaletteActive ? 1.5 : 1.35
+        lineHeight: 1.5
         lineHeightMode: Text.ProportionalHeight
         wrapMode: Text.WordWrap
       }

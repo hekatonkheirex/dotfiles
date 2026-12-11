@@ -57,9 +57,9 @@ QtObject {
   // Fonts: OpenMono for text; the icon fonts are named where they are used.
   readonly property string monoFontFamily: "OpenMono"
   readonly property string fontFamily: monoFontFamily
-  readonly property var monoFontFeatures: Colors.minimalPaletteActive ? ({ calt: 0 }) : ({})
+  readonly property var monoFontFeatures: ({ calt: 0 })
   function readableSize(size, minimum = 12) {
-    return Colors.minimalPaletteActive ? Math.max(size, minimum) : size
+    return Math.max(size, minimum)
   }
   readonly property string displayFontFamily: monoFontFamily
   readonly property string iconFont: "Material Symbols Outlined"
@@ -96,7 +96,7 @@ QtObject {
   readonly property real typeBodyTracking: 0
   readonly property real typeLabelTracking: 0.1
   readonly property real typeMonoTracking: 0.8
-  readonly property int typeMediumWeight: Colors.minimalPaletteActive ? Font.Normal : Font.Medium
+  readonly property int typeMediumWeight: Font.Normal
 
   // Motion: reducedMotion mirrors Settings.reduceMotion and zeroes every duration.
   property bool reducedMotion: Settings.reduceMotion

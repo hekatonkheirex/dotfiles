@@ -38,7 +38,7 @@ Rectangle {
     font.family: Config.monoFontFamily
     font.pixelSize: Config.readableSize(11)
     font.features: Config.monoFontFeatures
-    font.weight: root.checked && !Colors.minimalPaletteActive ? Font.Bold : Font.Normal
+    font.weight: Font.Normal
   }
 
   MouseArea {

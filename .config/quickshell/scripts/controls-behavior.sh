@@ -7,7 +7,7 @@ home=$(mktemp -d); trap 'rm -rf "$home"' EXIT
 mkdir -p "$home/.config/quickshell" "$home/cfg"
 cp -r "$root/config" "$root/bar" "$home/cfg/"
 cp "$root/tests/controls-behavior/shell.qml" "$home/cfg/shell.qml"
-printf '{"colorSource":"fixed","colorPalette":"terminal","themePreference":1}\n' \
+printf '{"colorSource":"fixed","colorPalette":"minimal","themePreference":1}\n' \
   > "$home/.config/quickshell/settings.json"
 out=$(HOME="$home" timeout 40 qs -p "$home/cfg/shell.qml" 2>&1 | grep -oE '(PASS|FAIL|DONE) .*')
 n=$(grep -c '^PASS' <<<"$out"); f=$(grep -c '^FAIL' <<<"$out")

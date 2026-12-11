@@ -233,7 +233,7 @@ PanelWindow {
               font.family: Config.monoFontFamily
               font.features: Config.monoFontFeatures
               font.pixelSize: root.textPx
-              font.weight: Colors.minimalPaletteActive ? Font.Normal : Font.DemiBold
+              font.weight: Font.Normal
               elide: Text.ElideMiddle
               maximumLineCount: 1
             }
@@ -248,7 +248,7 @@ PanelWindow {
             font.family: Config.monoFontFamily
             font.features: Config.monoFontFeatures
             font.pixelSize: Config.readableSize(root.textPx, 15)
-            lineHeight: Colors.minimalPaletteActive ? 1.5 : 1.0
+            lineHeight: 1.5
             lineHeightMode: Text.ProportionalHeight
             wrapMode: Text.WordWrap
             maximumLineCount: 4

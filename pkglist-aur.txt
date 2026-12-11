@@ -3,6 +3,8 @@ antigravity-cli
 brave-origin-bin
 claude-code
 google-chrome
+helium-browser-bin
+herdr-bin
 krokiet-bin
 libgnome-keyring
 localsend-bin

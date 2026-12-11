@@ -18,7 +18,7 @@ ToolTip {
     font: root.font
     color: Colors.fgSurface
     wrapMode: Text.Wrap
-    lineHeight: Colors.minimalPaletteActive ? 1.5 : 1
+    lineHeight: 1.5
   }
   background: Rectangle {
     radius: Config.radius

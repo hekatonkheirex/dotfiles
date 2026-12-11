@@ -316,7 +316,7 @@ Item {
         text: root.weatherGlyph
         color: Colors.fgSurface
         font.family: IconFonts.glyphFamily
-        font.pixelSize: Config.dp(12)
+        font.pixelSize: Config.dp(24)
       }
       Text {
         id: temperature

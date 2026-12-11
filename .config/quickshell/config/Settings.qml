@@ -78,6 +78,10 @@ FileView {
       colorVariant = "auto"
       needsSave = true
     }
+    if (stored.colorPalette === "terminal") {
+      colorPalette = "minimal"
+      needsSave = true
+    }
     if (needsSave) root.save()
     initialLoadComplete = true
   }
