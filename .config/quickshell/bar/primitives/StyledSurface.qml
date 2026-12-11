@@ -22,7 +22,7 @@ Item {
         ? (root.settingsSection ? Colors.surfaceContainer : Colors.surfaceContainerHighest)
         : root.surfaceColor))
   readonly property color renderedOutlineColor: root.settingsSection && root.variant === "filled"
-    ? (Colors.minimalPaletteActive ? Colors.outlineVariant
+    ? (Colors.openshellPaletteActive ? Colors.outlineVariant
       : Qt.rgba(Colors.outlineVariant.r, Colors.outlineVariant.g, Colors.outlineVariant.b, 0.25))
     : (root.variant !== "outlined" ? "transparent" : root.outlineColor)
   readonly property real renderedOutlineWidth: root.settingsSection && root.variant === "filled"
@@ -39,7 +39,7 @@ Item {
     height: root.height
     radius: root.radius
     color: Qt.rgba(Colors.shadow.r, Colors.shadow.g, Colors.shadow.b, 0.16)
-    visible: !Colors.minimalPaletteActive && root.variant === "elevated" && root.width > 0 && root.height > 0
+    visible: !Colors.openshellPaletteActive && root.variant === "elevated" && root.width > 0 && root.height > 0
     z: -1
   }
 

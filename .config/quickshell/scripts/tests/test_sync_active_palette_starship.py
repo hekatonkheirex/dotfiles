@@ -1,9 +1,9 @@
 """Offline regression test for sync-active-palette.sh --terminal-only.
 
-The minimal-palette conversion doubled the backslashes in the Starship heredoc,
+The OpenShell palette conversion doubled the backslashes in the Starship heredoc,
 so the generated TOML contained ``\\$username`` (an invalid TOML escape) instead
 of ``$username\\``. This gate renders both modes in an isolated HOME, keeps the
-prompt parseable by Starship, and pins the minimal color mapping.
+prompt parseable by Starship, and pins the OpenShell color mapping.
 """
 
 import json
@@ -69,21 +69,21 @@ COLORS = {
     },
 }
 
-# minimal-palette replaces accent/on_accent with the active Matugen primary.
+# openshell-palette replaces accent/on_accent with the active Matugen primary.
 CACHE_ACCENT = {
     "dark": ("#cc00cc", "#ffeeff"),
     "light": ("#880088", "#ffffff"),
 }
 
 
-def write_sources(home: Path, minimal_palette: Path) -> None:
+def write_sources(home: Path, openshell_palette: Path) -> None:
     bin_dir = home / ".local/bin"
     bin_dir.mkdir(parents=True)
-    local_palette = bin_dir / "minimal-palette"
-    shutil.copyfile(minimal_palette, local_palette)
+    local_palette = bin_dir / "openshell-palette"
+    shutil.copyfile(openshell_palette, local_palette)
     local_palette.chmod(0o755)
 
-    palette_dir = home / "Projects/minimal-gtk/src"
+    palette_dir = home / "Projects/openshell-gtk/src"
     palette_dir.mkdir(parents=True)
     for mode, colors in COLORS.items():
         body = "".join(
@@ -204,16 +204,16 @@ def assert_rendered(home: Path, mode: str) -> str:
     return text
 
 
-def test_generated_starship_prompts_are_valid_and_keep_minimal_mapping(tmp_path: Path) -> None:
-    minimal_palette = shutil.which("minimal-palette")
-    assert minimal_palette, "minimal-palette is required for this gate"
+def test_generated_starship_prompts_are_valid_and_keep_openshell_mapping(tmp_path: Path) -> None:
+    openshell_palette = shutil.which("openshell-palette")
+    assert openshell_palette, "openshell-palette is required for this gate"
     assert shutil.which("starship"), "starship is required for this gate"
     assert shutil.which("jq"), "jq is required for this gate"
 
     home = tmp_path / "home"
     runtime = tmp_path / "runtime"
     runtime.mkdir(mode=0o700)
-    write_sources(home, Path(minimal_palette))
+    write_sources(home, Path(openshell_palette))
 
     run_sync(home, runtime, "light")
     light = assert_rendered(home, "light")

@@ -15,12 +15,12 @@ Rectangle {
 
   implicitHeight: Config.compactControlHeight
   implicitWidth: root.square ? root.implicitHeight : text.implicitWidth + 20
-  readonly property bool inkFill: root.filled || (root.selected && !Colors.minimalPaletteActive)
+  readonly property bool inkFill: root.filled || (root.selected && !Colors.openshellPaletteActive)
   color: root.inkFill ? Colors.primary
     : root.hovered || root.selected ? Colors.surfaceContainerHighest : Colors.surfaceContainer
   border.width: 1
-  border.color: root.activeFocus || (root.selected && Colors.minimalPaletteActive) ? Colors.focusAccent
-    : (Colors.minimalPaletteActive ? Colors.fgSurfaceVariant : Colors.outline)
+  border.color: root.activeFocus || (root.selected && Colors.openshellPaletteActive) ? Colors.focusAccent
+    : (Colors.openshellPaletteActive ? Colors.fgSurfaceVariant : Colors.outline)
 
   activeFocusOnTab: true
   Accessible.role: root.filled ? Accessible.Button : Accessible.RadioButton

@@ -14,18 +14,18 @@ FocusScope {
   // standard | tonal | filled | outlined
   property string variant: "standard"
   property color iconColor: {
-    if (root.selected) return Colors.minimalPaletteActive ? Colors.fgSurface : Colors.fgPrimary
+    if (root.selected) return Colors.openshellPaletteActive ? Colors.fgSurface : Colors.fgPrimary
     return root.variant === "filled" || root.variant === "tonal" ? Colors.fgSurface : Colors.fgSurfaceVariant
   }
   property color hoverColor: Qt.tint("transparent", Colors.hoverOverlay)
   property color pressColor: Qt.tint("transparent", Colors.pressOverlay)
   property color backgroundColor: {
-    if (root.selected) return Colors.minimalPaletteActive ? Colors.surfaceContainerHighest : Colors.primary
+    if (root.selected) return Colors.openshellPaletteActive ? Colors.surfaceContainerHighest : Colors.primary
     return root.variant === "filled"
       ? Colors.surfaceContainerHighest
       : (root.variant === "tonal" ? Colors.surfaceContainer : "transparent")
   }
-  property color borderColor: Colors.minimalPaletteActive ? Colors.fgSurfaceVariant : Colors.outline
+  property color borderColor: Colors.openshellPaletteActive ? Colors.fgSurfaceVariant : Colors.outline
   property bool outlined: root.variant === "outlined" && !root.selected
   property bool selected: false
   property bool checkable: false

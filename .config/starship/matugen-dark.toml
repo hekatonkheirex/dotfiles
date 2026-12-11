@@ -1,4 +1,4 @@
-# Minimal Starship prompt — static chrome, accent from the active Matugen palette
+# OpenShell Starship prompt; static chrome, accent from the active Matugen palette
 format = """
 $username\
 $hostname\
@@ -23,12 +23,12 @@ symbol = ' '
 
 [directory]
 read_only = " 󰌾"
-style = "#e6e5e0"
+style = "#dbdbdb"
 
 [character]
 success_symbol = "[❯](#fafafa)"
-error_symbol = "[❯](#e06c75)"
-vimcmd_symbol = "[❮](#a6a5a0)"
+error_symbol = "[❯](#e88a91)"
+vimcmd_symbol = "[❮](#8f8f8f)"
 
 [git_branch]
 format = "[$branch]($style)"
@@ -36,7 +36,7 @@ style = "#fafafa"
 
 [git_status]
 format = "[[(*$conflicted$untracked$modified$staged$renamed$deleted)](218) ($ahead_behind$stashed)]($style)"
-style = "#a6a5a0"
+style = "#8f8f8f"
 conflicted = "​"
 untracked = "​"
 modified = "​"
@@ -51,7 +51,7 @@ style = "#f5a742"
 
 [cmd_duration]
 format = " [$duration]($style) "
-style = "#6b6a66"
+style = "#6a6a6a"
 
 [time]
 disabled = false

@@ -12,7 +12,7 @@ ln -s "${XDG_RUNTIME_DIR:?}/${WAYLAND_DISPLAY:?}" "$home/run/$WAYLAND_DISPLAY"
 cp -r "$root/config" "$root/bar" "$root/scripts" "$home/cfg/"
 cp "$root/tests/settings-panel/shell.qml" "$home/cfg/shell.qml"
 ln -s "$real_home/.local/share/fonts" "$home/.local/share/fonts"
-printf '{"schemaVersion":9,"lastSettingsTab":1,"colorSource":"fixed","colorPalette":"minimal","colorVariant":"auto","themePreference":2}\n' \
+printf '{"schemaVersion":11,"lastSettingsTab":1,"colorSource":"fixed","colorPalette":"openshell","colorVariant":"auto","themePreference":2}\n' \
   > "$home/.config/quickshell/settings.json"
 HOME="$home" XDG_RUNTIME_DIR="$home/run" GOLDEN_OUT="$home/pages.png" QS_NO_RELOAD_POPUP=1 \
   timeout 40 qs -p "$home/cfg/shell.qml" >"$home/qs.log" 2>&1 || true

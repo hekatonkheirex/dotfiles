@@ -66,7 +66,7 @@ ShellRoot {
         wait(300)
         mouseMove(tonalIcon, tonalIcon.width / 2, tonalIcon.height / 2)
         var sample = tonalIcon.mapToItem(win.contentItem, tonalIcon.width / 2, tonalIcon.height / 2 - 10)
-        var expectedHover = Colors.minimalPaletteActive ? Colors.surfaceContainerHighest
+        var expectedHover = Colors.openshellPaletteActive ? Colors.surfaceContainerHighest
           : Qt.tint(Colors.surfaceContainer, tonalIcon.hoverColor)
         tryVerify(function() {
           var hovered = grabImage(win.contentItem).pixel(sample.x, sample.y)
@@ -77,7 +77,7 @@ ShellRoot {
         mouseMove(win.contentItem, win.width - 2, win.height - 2)
         tonalIcon.selected = true
         // Sample inside the selected container, clear of its glyph and outline.
-        var expectedSelected = Colors.minimalPaletteActive ? Colors.surfaceContainerHighest : Colors.primary
+        var expectedSelected = Colors.openshellPaletteActive ? Colors.surfaceContainerHighest : Colors.primary
         var selSample = tonalIcon.mapToItem(win.contentItem, tonalIcon.width / 2 - 14, tonalIcon.height / 2)
         var selected = grabImage(win.contentItem).pixel(selSample.x, selSample.y)
         var selectedDeadline = Date.now() + 2000

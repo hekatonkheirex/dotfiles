@@ -22,7 +22,7 @@ MenuItem {
   }
   background: Rectangle {
     radius: Config.radius
-    color: !root.highlighted ? "transparent" : Colors.minimalPaletteActive
+    color: !root.highlighted ? "transparent" : Colors.openshellPaletteActive
       ? Colors.surfaceContainerHighest : Qt.tint(Colors.surfaceContainerHigh, Colors.hoverOverlay)
     border.width: root.activeFocus ? 1 : 0
     border.color: Colors.focusAccent

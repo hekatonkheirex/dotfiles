@@ -9,7 +9,7 @@ usage() {
   cat <<'EOF'
 Usage: install-ui-suite.sh [options]
 
-Build and install the local minimal GTK, icon and Kvantum themes. The sources
+Build and install the local OpenShell GTK, icon and Kvantum themes. The sources
 stay in the projects directory and are not stored in yadm.
 
 Options:
@@ -68,7 +68,7 @@ if (( ! dry_run )); then
 fi
 
 for name in "${theme_projects[@]}"; do
-  run_step "Minimal ${name#minimal-}" "$theme_projects_dir/$name" bin/install
+  run_step "OpenShell ${name#openshell-}" "$theme_projects_dir/$name" bin/install
 done
 
 sync_script="$script_dir/sync-theme-mode-locked.sh"

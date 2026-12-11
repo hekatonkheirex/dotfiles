@@ -266,7 +266,7 @@ PanelWindow {
         visible: root.meterVisible
         width: parent.width
         height: Config.dp(3)
-        color: Colors.minimalPaletteActive ? Colors.outline : Colors.surfaceContainerHighest
+        color: Colors.openshellPaletteActive ? Colors.outline : Colors.surfaceContainerHighest
 
         Rectangle {
           objectName: "osdFill"

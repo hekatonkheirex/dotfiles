@@ -8,7 +8,7 @@ var familyList = [
   { value: "catppuccin", label: "Catppuccin", icon: "palette" },
   { value: "gruvbox", label: "Gruvbox", icon: "tonality" },
   { value: "tokyonight", label: "TokyoNight", icon: "nights_stay" },
-  { value: "minimal", label: "Minimal", icon: "contrast" },
+  { value: "openshell", label: "OpenShell", icon: "contrast" },
   { value: "nord", label: "Nord", icon: "ac_unit" },
   { value: "dracula", label: "Dracula", icon: "bedtime" },
   { value: "rosepine", label: "Rosé Pine", icon: "local_florist" },
@@ -46,7 +46,7 @@ var variantLists = {
     { value: "moon", label: "Moon", icon: "brightness_2" },
     { value: "night", label: "Night", icon: "dark_mode" }
   ],
-  minimal: [
+  openshell: [
     { value: "auto", label: "Auto", icon: "brightness_auto" },
     { value: "light", label: "Light", icon: "light_mode" },
     { value: "dark", label: "Dark", icon: "dark_mode" }
@@ -106,8 +106,15 @@ function fixedFamilyOptions() {
   return familyList
 }
 
+function hasFamily(family) {
+  for (var i = 0; i < familyList.length; i++) {
+    if (familyList[i].value === family) return true
+  }
+  return false
+}
+
 function variantOptions(family) {
-  return variantLists[family] || variantLists.minimal
+  return variantLists[family] || variantLists.openshell
 }
 
 function resolveVariant(family, variant, darkMode) {
@@ -137,7 +144,7 @@ function resolveVariant(family, variant, darkMode) {
     if (variant === "auto") return darkMode ? "main" : "dawn"
     return ["dawn", "main", "moon"].indexOf(variant) >= 0 ? variant : (darkMode ? "main" : "dawn")
   }
-  if (family === "minimal" || family === "everforest" ||
+  if (family === "openshell" || family === "everforest" ||
       family === "solarized" || family === "claude") {
     if (variant === "auto") return darkMode ? "dark" : "light"
     return ["light", "dark"].indexOf(variant) >= 0 ? variant : (darkMode ? "dark" : "light")
@@ -627,7 +634,7 @@ function claudePalette(variant) {
   return semanticPalette(s, a)
 }
 
-function minimalPalette(dark) {
+function openshellPalette(dark) {
   var s = dark ? {
     base: "#0c0c0c", dim: "#0c0c0c", bright: "#242424", lowest: "#0c0c0c",
     low: "#161616", container: "#161616", high: "#1a1a1a", highest: "#242424",
@@ -657,7 +664,7 @@ function palette(family, variant, darkMode) {
   if (family === "catppuccin") return catppuccinPalette(resolved)
   if (family === "gruvbox") return gruvboxPalette(resolved)
   if (family === "tokyonight") return tokyonightPalette(resolved)
-  if (family === "minimal") return minimalPalette(resolved === "dark")
+  if (family === "openshell") return openshellPalette(resolved === "dark")
   if (family === "nord") return nordPalette()
   if (family === "dracula") return draculaPalette()
   if (family === "kanagawa") return kanagawaPalette()

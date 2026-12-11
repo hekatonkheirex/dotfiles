@@ -25,7 +25,7 @@ if grep -vE '^[[:space:]]*(/\*.*\*/)?[[:space:]]*$' "$css" | grep -q .; then
   fail=1
 fi
 
-expected='/* Minimal palette is owned by ~/.themes/Minimal-{Light,Dark}/gtk-3.0/gtk.css. */'
+expected='/* OpenShell palette is owned by ~/.themes/OpenShell-{Light,Dark}/gtk-3.0/gtk.css. */'
 grep -qxF -- "$expected" "$css" || {
   echo "FAIL: missing ownership comment"
   fail=1

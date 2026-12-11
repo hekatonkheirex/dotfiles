@@ -104,15 +104,15 @@ check_kvantum_theme() {
 }
 
 
-for theme in Minimal-Dark Minimal-Light; do
+for theme in OpenShell-Dark OpenShell-Light; do
   check_gtk_theme "$theme"
 done
 
-for theme in Minimal-Dark-Icons Minimal-Light-Icons; do
+for theme in OpenShell-Dark-Icons OpenShell-Light-Icons; do
   check_icon_theme "$theme"
 done
 
-for theme in Minimal-Dark Minimal-Light; do
+for theme in OpenShell-Dark OpenShell-Light; do
   check_kvantum_theme "$theme"
 done
 
@@ -129,20 +129,20 @@ for file in \
   check_file "$file" "Starship style asset $(basename "$file")"
 done
 
-minimal_palette_bin="$HOME/.local/bin/minimal-palette"
-if [[ -x "$minimal_palette_bin" ]]; then
-  pass_check "minimal-palette is executable"
+openshell_palette_bin="$HOME/.local/bin/openshell-palette"
+if [[ -x "$openshell_palette_bin" ]]; then
+  pass_check "openshell-palette is executable"
 else
-  fail_check "minimal-palette is executable ($minimal_palette_bin)"
+  fail_check "openshell-palette is executable ($openshell_palette_bin)"
 fi
 
-# Kitty and Starship must show the minimal chrome, not the retired Material 3
+# Kitty and Starship must show the OpenShell chrome, not the retired Material 3
 # theme text.
 for mode in dark light; do
   kitty_theme="$HOME/.config/kitty/matugen-$mode.conf"
   check_file "$kitty_theme" "Kitty matugen-$mode"
   if [[ -f "$kitty_theme" ]]; then
-    check_contains "$kitty_theme" "Minimal $mode" "Kitty $mode uses the minimal chrome"
+    check_contains "$kitty_theme" "OpenShell $mode" "Kitty $mode uses the OpenShell chrome"
     check_absent "$kitty_theme" 'Material 3' "Kitty $mode has no Material 3 text"
     check_absent "$kitty_theme" 'Material3' "Kitty $mode has no Material3 text"
   fi
@@ -150,7 +150,7 @@ for mode in dark light; do
   starship_theme="$HOME/.config/starship/matugen-$mode.toml"
   check_file "$starship_theme" "Starship matugen-$mode"
   if [[ -f "$starship_theme" ]]; then
-    check_contains "$starship_theme" 'Minimal Starship' "Starship $mode uses the minimal prompt"
+    check_contains "$starship_theme" 'OpenShell Starship' "Starship $mode uses the OpenShell prompt"
     check_absent "$starship_theme" 'Material 3' "Starship $mode has no Material 3 text"
     check_absent "$starship_theme" 'Material3' "Starship $mode has no Material3 text"
   fi
@@ -164,8 +164,8 @@ for mode in dark light; do
     check_shell_syntax "$fzf_theme" "FZF $mode is valid shell"
   fi
 
-  btop_theme="$HOME/.config/btop/themes/minimal-$mode.theme"
-  check_file "$btop_theme" "btop minimal-$mode"
+  btop_theme="$HOME/.config/btop/themes/openshell-$mode.theme"
+  check_file "$btop_theme" "btop openshell-$mode"
   if [[ -f "$btop_theme" ]]; then
     for token in 'theme[main_bg]' 'theme[main_fg]' 'theme[hi_fg]'; do
       check_contains "$btop_theme" "$token" "btop $mode has $token"
@@ -178,24 +178,24 @@ check_file "$btop_conf" "btop config"
 if [[ -f "$btop_conf" ]]; then
   btop_color_theme=$(sed -nE 's/^[[:space:]]*color_theme[[:space:]]*=[[:space:]]*"?([^"[:space:]]+)"?.*$/\1/p' "$btop_conf" | tail -n 1)
   case "$btop_color_theme" in
-    minimal-dark|minimal-light|"$HOME/.config/btop/themes/minimal-"*.theme)
-      pass_check "btop color_theme uses a minimal theme"
+    openshell-dark|openshell-light|"$HOME/.config/btop/themes/openshell-"*.theme)
+      pass_check "btop color_theme uses an OpenShell theme"
       ;;
     *)
-      fail_check "btop color_theme uses a minimal theme (got '${btop_color_theme:-unset}')"
+      fail_check "btop color_theme uses an OpenShell theme (got '${btop_color_theme:-unset}')"
       ;;
   esac
 
-  if [[ -x "$minimal_palette_bin" ]] && [[ -f "$HOME/.config/btop/themes/minimal-dark.theme" ]]; then
-    if dark_bg=$("$minimal_palette_bin" dark 2>/dev/null | sed -n 's/^bg=//p'); then
+  if [[ -x "$openshell_palette_bin" ]] && [[ -f "$HOME/.config/btop/themes/openshell-dark.theme" ]]; then
+    if dark_bg=$("$openshell_palette_bin" dark 2>/dev/null | sed -n 's/^bg=//p'); then
       if [[ -n "$dark_bg" ]]; then
-        check_contains "$HOME/.config/btop/themes/minimal-dark.theme" \
-          "theme[main_bg]=\"$dark_bg\"" "btop dark main_bg matches minimal-palette"
+        check_contains "$HOME/.config/btop/themes/openshell-dark.theme" \
+          "theme[main_bg]=\"$dark_bg\"" "btop dark main_bg matches openshell-palette"
       else
-        fail_check "btop dark main_bg matches minimal-palette (could not read bg)"
+        fail_check "btop dark main_bg matches openshell-palette (could not read bg)"
       fi
     else
-      fail_check "btop dark main_bg matches minimal-palette (minimal-palette failed)"
+      fail_check "btop dark main_bg matches openshell-palette (openshell-palette failed)"
     fi
   fi
 fi
@@ -209,10 +209,10 @@ if [[ -f "$qt6ct_conf" ]]; then
   else
     fail_check "qt6ct uses the Kvantum style"
   fi
-  if grep -qE '^[[:space:]]*icon_theme[[:space:]]*=[[:space:]]*(Minimal-Dark-Icons|Minimal-Light-Icons)[[:space:]]*$' "$qt6ct_conf"; then
-    pass_check "qt6ct uses a minimal icon theme"
+  if grep -qE '^[[:space:]]*icon_theme[[:space:]]*=[[:space:]]*(OpenShell-Dark-Icons|OpenShell-Light-Icons)[[:space:]]*$' "$qt6ct_conf"; then
+    pass_check "qt6ct uses an OpenShell icon theme"
   else
-    fail_check "qt6ct uses a minimal icon theme"
+    fail_check "qt6ct uses an OpenShell icon theme"
   fi
 fi
 
@@ -222,10 +222,10 @@ niri_value() {
   local field=$1
   sed -nE "s/^[[:space:]]*$field[[:space:]]+\"(#[0-9A-Fa-f]{6})\".*/\\1/p" "$niri_colors" | head -n 1
 }
-minimal_value() {
+openshell_value() {
   local mode=$1
   local key=$2
-  "$minimal_palette_bin" "$mode" 2>/dev/null | sed -n "s/^$key=//p" | head -n 1 || true
+  "$openshell_palette_bin" "$mode" 2>/dev/null | sed -n "s/^$key=//p" | head -n 1 || true
 }
 check_niri_color() {
   local field=$1
@@ -238,12 +238,12 @@ check_niri_color() {
     fail_check "$label (missing $field)"
     return
   fi
-  if [[ ! -x "$minimal_palette_bin" ]]; then
-    pass_check "$label (minimal-palette unavailable)"
+  if [[ ! -x "$openshell_palette_bin" ]]; then
+    pass_check "$label (openshell-palette unavailable)"
     return
   fi
-  dark=$(minimal_value dark "$key")
-  light=$(minimal_value light "$key")
+  dark=$(openshell_value dark "$key")
+  light=$(openshell_value light "$key")
   if [[ -n "$dark" && -n "$light" ]] && [[ "$actual" == "$dark" || "$actual" == "$light" ]]; then
     pass_check "$label"
   else
@@ -251,9 +251,9 @@ check_niri_color() {
   fi
 }
 if [[ -f "$niri_colors" ]]; then
-  check_niri_color active-color accent "niri active-color matches minimal accent"
-  check_niri_color inactive-color rule_strong "niri inactive-color matches minimal rule_strong"
-  check_niri_color urgent-color error "niri urgent-color matches minimal error"
+  check_niri_color active-color accent "niri active-color matches OpenShell accent"
+  check_niri_color inactive-color rule_strong "niri inactive-color matches OpenShell rule_strong"
+  check_niri_color urgent-color error "niri urgent-color matches OpenShell error"
 fi
 
 gtk3_css="$HOME/.config/gtk-3.0/gtk.css"

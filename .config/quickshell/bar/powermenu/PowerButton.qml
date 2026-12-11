@@ -6,14 +6,14 @@ Item {
   id: root
   property string buttonId: ""
   property bool selected: false
-  // Minimal only: the selected row gets the neutral hover surface.
+  // OpenShell only: the selected row gets the neutral hover surface.
   Rectangle {
     anchors.fill: parent
-    color: root.selected && Colors.minimalPaletteActive ? Colors.surfaceContainerHighest : "transparent"
+    color: root.selected && Colors.openshellPaletteActive ? Colors.surfaceContainerHighest : "transparent"
     Rectangle {
       width: 2
       height: parent.height
-      visible: root.selected && Colors.minimalPaletteActive
+      visible: root.selected && Colors.openshellPaletteActive
       color: Colors.focusAccent
     }
   }
@@ -29,7 +29,7 @@ Item {
     id: label
     anchors.verticalCenter: parent.verticalCenter
     text: "  " + root.buttonId
-    color: root.selected && !Colors.minimalPaletteActive ? Colors.primary : Colors.fgSurface
+    color: root.selected && !Colors.openshellPaletteActive ? Colors.primary : Colors.fgSurface
     font.family: Config.monoFontFamily
     font.features: Config.monoFontFeatures
     font.pixelSize: Config.typeBodyLargeSize

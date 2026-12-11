@@ -4,14 +4,14 @@ layout {
     focus-ring {
         width 2
         active-color "#fafafa"
-        inactive-color "#484848"
+        inactive-color "#6a6a6a"
     }
     border {
         off
         width 2
         active-color "#fafafa"
-        inactive-color "#484848"
-        urgent-color "#e06c75"
+        inactive-color "#6a6a6a"
+        urgent-color "#e88a91"
     }
 }
 window-rule {

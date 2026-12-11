@@ -15,7 +15,7 @@ cp "$root/tests/top-bar/shell.qml" "$home/cfg/shell.qml"
 ln -s "$real_home/.local/share/fonts/OpenMono Nerd" "$home/.local/share/fonts/OpenMono Nerd"
 ln -s "$real_home/.local/share/fonts/OpenMono" "$home/.local/share/fonts/OpenMono"
 case "${BAR_THEME:-dark}" in light) theme=1 ;; dark) theme=2 ;; *) exit 2 ;; esac
-printf '{"colorSource":"fixed","colorPalette":"minimal","colorVariant":"auto","themePreference":%s}\n' "$theme" \
+printf '{"colorSource":"fixed","colorPalette":"openshell","colorVariant":"auto","themePreference":%s}\n' "$theme" \
   > "$home/.config/quickshell/settings.json"
 HOME="$home" XDG_RUNTIME_DIR="$home/run" GOLDEN_OUT="$home/bar.png" QS_NO_RELOAD_POPUP=1 \
   timeout 30 qs -p "$home/cfg/shell.qml" >"$home/qs.log" 2>&1 || true

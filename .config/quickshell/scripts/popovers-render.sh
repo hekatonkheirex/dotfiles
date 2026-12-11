@@ -2,7 +2,7 @@
 # Usage: popovers-render.sh [quickshell-root]   (env POPOVERS_RENDER_ROOT overrides it;
 # KEEP_PNG=path keeps the render; POPOVERS_VARIANT picks dark or light)
 # Renders the calendar page and the quick settings with fixed inputs
-# under the Minimal palette in a scratch HOME, fails on
+# under the OpenShell palette in a scratch HOME, fails on
 # any QML error in the log, runs the interaction checks, and
 # pixel-checks the quick-settings tiles and sliders. Boxes come from the GEOM log lines
 # and the palette values from the COLOR log lines, so the checks follow the palette.
@@ -19,7 +19,7 @@ cp "$root/tests/popovers/shell.qml" "$home/cfg/shell.qml"
 # OpenMono and OpenMono Nerd come from the user font dir, linked into the scratch HOME.
 ln -s "$real_home/.local/share/fonts" "$home/.local/share/fonts"
 case "${POPOVERS_VARIANT:-dark}" in light) theme=1 ;; dark) theme=2 ;; *) exit 2 ;; esac
-printf '{"colorSource":"fixed","colorPalette":"minimal","colorVariant":"auto","themePreference":%s}\n' "$theme" \
+printf '{"colorSource":"fixed","colorPalette":"openshell","colorVariant":"auto","themePreference":%s}\n' "$theme" \
   > "$home/.config/quickshell/settings.json"
 HOME="$home" XDG_RUNTIME_DIR="$home/run" GOLDEN_OUT="$home/popovers.png" QS_NO_RELOAD_POPUP=1 \
   timeout 30 qs -p "$home/cfg/shell.qml" >"$home/qs.log" 2>&1 || true

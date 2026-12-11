@@ -14,7 +14,7 @@ ln -s "${XDG_RUNTIME_DIR:?}/${WAYLAND_DISPLAY:?}" "$home/run/$WAYLAND_DISPLAY"
 cp -r "$root/config" "$root/bar" "$home/cfg/"
 cp "$root/tests/toast/shell.qml" "$home/cfg/shell.qml"
 ln -s "$real_home/.local/share/fonts" "$home/.local/share/fonts"
-printf '{"colorSource":"fixed","colorPalette":"minimal","colorVariant":"auto","themePreference":2}\n' \
+printf '{"colorSource":"fixed","colorPalette":"openshell","colorVariant":"auto","themePreference":2}\n' \
   > "$home/.config/quickshell/settings.json"
 : > "$home/toast.log"
 HOME="$home" XDG_RUNTIME_DIR="$home/run" RENDER_DIR="$home/out" TOAST_LOG="$home/toast.log" \

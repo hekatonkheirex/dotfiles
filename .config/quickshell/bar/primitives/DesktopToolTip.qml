@@ -22,7 +22,7 @@ ToolTip {
   }
   background: Rectangle {
     radius: Config.radius
-    color: Colors.minimalPaletteActive ? Colors.panelSurface : Colors.surfaceContainerHighest
+    color: Colors.openshellPaletteActive ? Colors.panelSurface : Colors.surfaceContainerHighest
     border.width: 1
     border.color: Colors.outlineVariant
   }

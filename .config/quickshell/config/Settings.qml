@@ -22,7 +22,7 @@ FileView {
   // Keep persisted defaults in one place. JsonAdapter needs these values for
   // missing keys, while the reset actions reuse the same snapshot below.
   readonly property var defaults: ({
-    schemaVersion: 10,
+    schemaVersion: 11,
     doNotDisturb: false,
     fontPixelSize: 12,
     iconSize: 20,
@@ -77,9 +77,10 @@ FileView {
       colorPalette = "catppuccin"
       colorVariant = "auto"
       needsSave = true
-    }
-    if (stored.colorPalette === "terminal") {
-      colorPalette = "minimal"
+    } else if (stored.schemaVersion < root.defaults.schemaVersion &&
+               stored.colorPalette !== undefined &&
+               !PaletteCatalog.hasFamily(stored.colorPalette)) {
+      colorPalette = "openshell"
       needsSave = true
     }
     if (needsSave) root.save()

@@ -22,14 +22,22 @@ const ratio = (a, b) => {
 
 const roles = Object.keys(P.palette("tokyonight", "night", true))
 const families = P.fixedFamilyOptions().map(f => f.value)
-for (const f of ["catppuccin", "gruvbox", "tokyonight", "minimal",
+for (const f of ["catppuccin", "gruvbox", "tokyonight", "openshell",
                  "nord", "dracula", "rosepine", "everforest", "kanagawa", "solarized",
                  "vapourwave", "synthwave", "monokai", "oxocarbon", "claude"]) {
   assert.ok(families.includes(f), `fixedFamilyOptions lacks ${f}`)
 }
 assert.ok(!families.includes("material3"))
-assert.equal(P.resolveVariant("minimal", "auto", false), "light")
-assert.equal(P.resolveVariant("minimal", "auto", true), "dark")
+
+// The fixed family value is "openshell" for persisted settings and generated
+// output names; the display label is OpenShell.
+const openshellFamily = P.fixedFamilyOptions().find(f => f.value === "openshell")
+assert.ok(openshellFamily, "fixedFamilyOptions lacks openshell")
+assert.equal(openshellFamily.value, "openshell")
+assert.equal(openshellFamily.label, "OpenShell")
+
+assert.equal(P.resolveVariant("openshell", "auto", false), "light")
+assert.equal(P.resolveVariant("openshell", "auto", true), "dark")
 
 for (const fam of families) {
   const variants = P.variantOptions(fam).map(v => v.value)
@@ -65,27 +73,27 @@ assert.equal(P.resolveVariant("kanagawa", "auto", true), "wave")
 
 for (const dark of [false, true]) {
   const variant = dark ? "dark" : "light"
-  const auto = P.palette("minimal", "auto", dark)
-  assert.deepEqual(auto, P.palette("minimal", variant, !dark))
-  assert.notEqual(auto.surface, P.palette("minimal", "auto", !dark).surface)
+  const auto = P.palette("openshell", "auto", dark)
+  assert.deepEqual(auto, P.palette("openshell", variant, !dark))
+  assert.notEqual(auto.surface, P.palette("openshell", "auto", !dark).surface)
   assert.equal(lum(auto.surface) < lum(auto.on_surface), dark)
   assert.deepEqual(
     [auto.surface, auto.surface_container, auto.surface_container_highest, auto.primary, auto.focus_accent],
     dark ? ["#0c0c0c", "#161616", "#242424", "#fafafa", "#6b8fff"]
          : ["#fbfbfb", "#ffffff", "#eeeeee", "#161616", "#3b5cf6"],
-    `Minimal ${variant} interface colors`
+    `OpenShell ${variant} interface colors`
   )
   for (const [role, color] of Object.entries(auto)) {
     if (!role.includes("error") && role !== "focus_accent") {
-      assert.match(color, /^#([0-9a-f]{2})\1\1$/i, `Minimal ${variant}/${role}`)
+      assert.match(color, /^#([0-9a-f]{2})\1\1$/i, `OpenShell ${variant}/${role}`)
     }
   }
-  assert.ok(ratio(auto.on_surface_variant, auto.surface_container_highest) >= 4.5, `Minimal ${variant} muted text on raised surface`)
-  assert.ok(ratio(auto.on_primary_container, auto.primary_container) >= 4.5, `Minimal ${variant} text on selected surface`)
-  assert.ok(ratio(auto.primary, auto.on_primary) >= 4.5, `Minimal ${variant} primary button text`)
-  assert.ok(ratio(auto.focus_accent, auto.surface_container_highest) >= 3, `Minimal ${variant} focus on hover fill`)
-  assert.ok(ratio(auto.error, auto.on_error) >= 4.5, `Minimal ${variant} error text`)
-  assert.ok(ratio(auto.error_container, auto.on_error_container) >= 4.5, `Minimal ${variant} error container text`)
+  assert.ok(ratio(auto.on_surface_variant, auto.surface_container_highest) >= 4.5, `OpenShell ${variant} muted text on raised surface`)
+  assert.ok(ratio(auto.on_primary_container, auto.primary_container) >= 4.5, `OpenShell ${variant} text on selected surface`)
+  assert.ok(ratio(auto.primary, auto.on_primary) >= 4.5, `OpenShell ${variant} primary button text`)
+  assert.ok(ratio(auto.focus_accent, auto.surface_container_highest) >= 3, `OpenShell ${variant} focus on hover fill`)
+  assert.ok(ratio(auto.error, auto.on_error) >= 4.5, `OpenShell ${variant} error text`)
+  assert.ok(ratio(auto.error_container, auto.on_error_container) >= 4.5, `OpenShell ${variant} error container text`)
 }
 
 // Anchor colors from the upstream palettes.

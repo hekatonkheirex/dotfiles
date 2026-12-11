@@ -1,4 +1,4 @@
-"""Offline regression tests for the local minimal theme installer."""
+"""Offline regression tests for the local OpenShell theme installer."""
 
 import os
 import shutil
@@ -8,7 +8,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT_PATH = REPO_ROOT / "scripts" / "install-ui-suite.sh"
 REGENERATOR = REPO_ROOT.parents[1] / ".local/bin/generate-all-themes.sh"
-THEME_PROJECTS = ("minimal-gtk", "minimal-icons", "minimal-kvantum")
+THEME_PROJECTS = ("openshell-gtk", "openshell-icons", "openshell-kvantum")
 
 
 def configure_regeneration(home: Path, projects_dir: Path, environment: dict) -> None:
@@ -72,8 +72,8 @@ def test_dry_run_lists_local_builds_without_network(tmp_path: Path) -> None:
 
 def test_missing_source_stops_before_build(tmp_path: Path) -> None:
     projects_dir = tmp_path / "projects"
-    write_source(projects_dir, "minimal-gtk", "#!/bin/bash\nexit 0\n")
-    write_source(projects_dir, "minimal-icons", "#!/bin/bash\nexit 0\n")
+    write_source(projects_dir, "openshell-gtk", "#!/bin/bash\nexit 0\n")
+    write_source(projects_dir, "openshell-icons", "#!/bin/bash\nexit 0\n")
     environment = os.environ.copy()
     configure_regeneration(tmp_path / "home", projects_dir, environment)
 
@@ -83,10 +83,10 @@ def test_missing_source_stops_before_build(tmp_path: Path) -> None:
     ):
         result = subprocess.run(command, env=environment, capture_output=True, text=True, timeout=10)
         assert result.returncode == 1, result.stderr
-        assert "minimal-kvantum" in result.stderr
+        assert "openshell-kvantum" in result.stderr
         assert "Missing theme source" in result.stderr
         assert "==>" not in result.stdout
-        assert "Regenerating minimal" not in result.stdout
+        assert "Regenerating openshell" not in result.stdout
 
 
 def test_regeneration_uses_custom_source_directory(tmp_path: Path) -> None:

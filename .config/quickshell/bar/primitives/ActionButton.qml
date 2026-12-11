@@ -25,20 +25,20 @@ FocusScope {
   readonly property bool segmented: root.grouped && root.groupPosition !== "single"
   readonly property bool textVariant: root.variant === "text" || root.variant === "quiet"
   readonly property bool filled: root.selected || root.variant === "filled"
-  readonly property bool minimalChoice: Colors.minimalPaletteActive && root.selected
+  readonly property bool openshellChoice: Colors.openshellPaletteActive && root.selected
     && (root.checkable || root.variant !== "filled")
   property real iconSize: Config.iconSize + 4
   property real contentSpacing: Config.spacingMedium
   property color iconColor: {
-    if (root.minimalChoice) return Colors.fgSurface
+    if (root.openshellChoice) return Colors.fgSurface
     if (root.segmented) return root.selected ? Colors.fgPrimary : Colors.fgSurfaceVariant
     if (root.filled) return Colors.fgPrimary
     return root.variant === "tonal" ? Colors.fgSurface : Colors.primary
   }
   property real radius: Config.radius
   property color color: {
-    if (Colors.minimalPaletteActive) {
-      if (root.minimalChoice) return Colors.surfaceContainerHighest
+    if (Colors.openshellPaletteActive) {
+      if (root.openshellChoice) return Colors.surfaceContainerHighest
       if (!root.filled && (root.hovered || root.pressed)) return Colors.surfaceContainerHighest
     }
     var overlay = root.pressed ? Colors.pressOverlay
@@ -54,7 +54,7 @@ FocusScope {
     return Qt.tint(base, overlay)
   }
   property color borderColor: root.segmented || (root.variant === "outlined" && !root.filled)
-    ? (Colors.minimalPaletteActive ? Colors.fgSurfaceVariant : Colors.outline)
+    ? (Colors.openshellPaletteActive ? Colors.fgSurfaceVariant : Colors.outline)
     : "transparent"
   property real borderWidth: 1
 

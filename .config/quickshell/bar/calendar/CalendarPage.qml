@@ -193,7 +193,7 @@ Item {
                 width: Config.dp(3)
                 height: width
                 radius: width / 2
-                color: !Colors.minimalPaletteActive && modelData !== "" ? modelData : Colors.fgSurfaceVariant
+                color: !Colors.openshellPaletteActive && modelData !== "" ? modelData : Colors.fgSurfaceVariant
               }
             }
           }
@@ -253,7 +253,7 @@ Item {
               width: Config.dp(46)
               objectName: "eventTime" + parent.index
               text: parent.modelData.allDay ? "all day" : parent.modelData.start
-              color: !Colors.minimalPaletteActive && parent.modelData.color ? parent.modelData.color : Colors.fgSurfaceVariant
+              color: !Colors.openshellPaletteActive && parent.modelData.color ? parent.modelData.color : Colors.fgSurfaceVariant
               font.family: Config.monoFontFamily
               font.pixelSize: Config.dp(8)
               font.features: ({ calt: 0 })

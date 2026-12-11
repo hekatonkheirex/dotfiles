@@ -9,7 +9,7 @@ mkdir -p "$home/.config/quickshell" "$home/.local/share/fonts" "$home/cfg"
 ln -s "$real_home/.local/share/fonts/OpenMono" "$home/.local/share/fonts/OpenMono"
 cp -r "$root/config" "$root/bar" "$home/cfg/"
 cp "$root/tests/tag-strip/shell.qml" "$home/cfg/shell.qml"
-printf '{"colorSource":"fixed","colorPalette":"minimal","colorVariant":"auto","themePreference":2}\n' \
+printf '{"colorSource":"fixed","colorPalette":"openshell","colorVariant":"auto","themePreference":2}\n' \
   > "$home/.config/quickshell/settings.json"
 HOME="$home" GOLDEN_OUT="$home/strip.png" QS_NO_RELOAD_POPUP=1 \
   timeout 30 qs -p "$home/cfg/shell.qml" >"$home/qs.log" 2>&1 || true

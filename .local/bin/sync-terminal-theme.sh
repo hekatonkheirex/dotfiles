@@ -27,18 +27,18 @@ fi
 
 BTOP_CONFIG="$HOME/.config/btop/btop.conf"
 NVIM_THEME_STATE="$HOME/.cache/quickshell/nvim-colorscheme"
-MINIMAL_PALETTE_BIN="${MINIMAL_PALETTE_BIN:-$HOME/.local/bin/minimal-palette}"
+OPENSHELL_PALETTE_BIN="${OPENSHELL_PALETTE_BIN:-$HOME/.local/bin/openshell-palette}"
 
-load_minimal_tokens() {
-  "$MINIMAL_PALETTE_BIN" "$1"
+load_openshell_tokens() {
+  "$OPENSHELL_PALETTE_BIN" "$1"
 }
 
 sync_editor_and_monitor_themes() {
-  # btop follows the generated minimal palette under matugen; the legacy
+  # btop follows the generated openshell palette under matugen; the legacy
   # Catppuccin theme is kept for claude.
   local btop_theme
   if [ "$SCHEME" = "matugen" ]; then
-    btop_theme="$HOME/.config/btop/themes/minimal-$MODE.theme"
+    btop_theme="$HOME/.config/btop/themes/openshell-$MODE.theme"
   else
     btop_theme="$HOME/.config/btop/themes/catppuccin_mocha.theme"
   fi
@@ -173,7 +173,7 @@ STARSHIP_CONF="$HOME/.config/starship/$STARSHIP_THEME_NAME"
     fi
     urgent="$primary"
   else
-    eval "$(load_minimal_tokens "$MODE")"
+    eval "$(load_openshell_tokens "$MODE")"
     primary="$accent"
     outline="$rule_strong"
     on_surface="$text"

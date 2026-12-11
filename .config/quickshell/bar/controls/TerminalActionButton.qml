@@ -91,7 +91,7 @@ ActionButtonBase {
   Rectangle {
     anchors.fill: parent
     color: "transparent"
-    visible: Colors.minimalPaletteActive && (root.activeFocus
+    visible: Colors.openshellPaletteActive && (root.activeFocus
       || (root.selected && (root.checkable || root.variant !== "filled")))
     border.width: root.activeFocus ? Config.themeFocusBorderWidth : Config.themeBorderWidth
     border.color: Colors.focusAccent

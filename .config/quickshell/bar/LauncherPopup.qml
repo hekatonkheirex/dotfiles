@@ -955,7 +955,7 @@ PanelWindow {
         Layout.minimumHeight: implicitHeight
         Layout.margins: 0
         plain: true
-        color: Colors.minimalPaletteActive ? "transparent" : Colors.surfaceContainer
+        color: Colors.openshellPaletteActive ? "transparent" : Colors.surfaceContainer
         leadingGlyph: ">"
         leadingGlyphColor: Colors.primary
         leadingGlyphSize: root.textPx
@@ -977,9 +977,9 @@ PanelWindow {
         onUpPressed: root.moveSelection(-1)
         onDownPressed: root.moveSelection(1)
       }
-      // Minimal drops the prompt fill; a hairline marks it, in focus blue while typing.
+      // OpenShell drops the prompt fill; a hairline marks it, in focus blue while typing.
       Rectangle {
-        visible: Colors.minimalPaletteActive
+        visible: Colors.openshellPaletteActive
         Layout.fillWidth: true
         Layout.preferredHeight: 1
         color: searchInputControl.input.activeFocus ? Colors.focusAccent : Colors.outlineVariant
@@ -1049,7 +1049,7 @@ PanelWindow {
           readonly property bool selected: root.selectedIndex === index
           width: appList.width
           height: root.rowHeight
-          color: (selected || (rowHover.hovered && Colors.minimalPaletteActive)) ? Colors.surfaceContainerHighest : "transparent"
+          color: (selected || (rowHover.hovered && Colors.openshellPaletteActive)) ? Colors.surfaceContainerHighest : "transparent"
           HoverHandler { id: rowHover }
           Accessible.role: Accessible.ListItem
           Accessible.name: model.name
@@ -1058,7 +1058,7 @@ PanelWindow {
           Rectangle {
             width: 2
             height: parent.height
-            color: Colors.minimalPaletteActive ? Colors.focusAccent : Colors.primary
+            color: Colors.openshellPaletteActive ? Colors.focusAccent : Colors.primary
             visible: resultRow.selected
           }
 
@@ -1129,7 +1129,7 @@ PanelWindow {
             size: 30
             iconSize: 18
             iconLabel: "delete"
-            variant: Colors.minimalPaletteActive ? "standard" : "tonal"
+            variant: Colors.openshellPaletteActive ? "standard" : "tonal"
             accessibleName: "Delete clipboard entry"
             accessibleDescription: "Delete this entry from clipboard history"
             tooltipText: "Delete clipboard entry"
@@ -1154,13 +1154,13 @@ PanelWindow {
         id: clipboardPreview
         visible: root.clipboardMode
         Layout.fillWidth: true
-        Layout.preferredHeight: Colors.minimalPaletteActive ? Math.max(70, previewColumn.implicitHeight + 2 * Config.spacingSmall) : 70
+        Layout.preferredHeight: Colors.openshellPaletteActive ? Math.max(70, previewColumn.implicitHeight + 2 * Config.spacingSmall) : 70
         Layout.margins: Config.dp(10)
         radius: Config.radius
-        color: Colors.minimalPaletteActive ? "transparent" : Colors.surfaceContainerLow
+        color: Colors.openshellPaletteActive ? "transparent" : Colors.surfaceContainerLow
 
         Rectangle {
-          visible: Colors.minimalPaletteActive
+          visible: Colors.openshellPaletteActive
           anchors.left: parent.left
           anchors.right: parent.right
           anchors.top: parent.top

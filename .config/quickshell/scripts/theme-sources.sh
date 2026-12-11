@@ -1,9 +1,9 @@
 # Shared by the theme installer and palette regeneration.
 theme_projects_dir=${UI_THEME_PROJECTS_DIR:-$HOME/Projects}
 theme_projects=(
-  minimal-gtk
-  minimal-icons
-  minimal-kvantum
+  openshell-gtk
+  openshell-icons
+  openshell-kvantum
 )
 
 theme_require_sources() {

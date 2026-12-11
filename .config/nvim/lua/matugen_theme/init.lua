@@ -1,10 +1,10 @@
--- Minimal terminal palette for Neovim, sourced from the shared minimal-palette
+-- OpenShell terminal palette for Neovim, sourced from the shared openshell-palette
 -- contract. Used by Material 3 (when its terminal colorscheme is "matugen")
 -- and always by Neo Brutalism. Mirrors claude-nvim's highlight group set so
 -- switching between the two feels consistent; only the palette differs.
 local M = {}
 
-local minimal_palette_bin = vim.fn.expand("~/.local/bin/minimal-palette")
+local openshell_palette_bin = vim.fn.expand("~/.local/bin/openshell-palette")
 
 local ROLES = {
   "bg",
@@ -23,56 +23,56 @@ local ROLES = {
   "success",
 }
 
--- Static palette for first boot or when minimal-palette cannot be read.
--- Keep these in sync with ~/Projects/minimal-gtk/src/palette-{dark,light}.css.
+-- Static palette for first boot or when openshell-palette cannot be read.
+-- Keep these in sync with ~/Projects/openshell-gtk/src/palette-{dark,light}.css.
 local FALLBACK = {
   dark = {
-    bg = "#0a0a0a",
-    surface = "#141414",
-    raised = "#1c1c1c",
-    selection = "#292929",
-    rule = "#313131",
-    rule_strong = "#484848",
-    text = "#e6e5e0",
-    muted = "#a6a5a0",
-    faint = "#6b6a66",
-    accent = "#fab283",
-    on_accent = "#0a0a0a",
-    error = "#e06c75",
+    bg = "#0c0c0c",
+    surface = "#161616",
+    raised = "#1a1a1a",
+    selection = "#242424",
+    rule = "#2e2e2e",
+    rule_strong = "#6a6a6a",
+    text = "#dbdbdb",
+    muted = "#8f8f8f",
+    faint = "#6a6a6a",
+    accent = "#6b8fff",
+    on_accent = "#0c0c0c",
+    error = "#e88a91",
     warning = "#f5a742",
     success = "#7fd88f",
   },
   light = {
-    bg = "#fbfaf7",
-    surface = "#f4f3ef",
-    raised = "#ffffff",
-    selection = "#e2e0da",
-    rule = "#d4d2cc",
-    rule_strong = "#b5b3ad",
-    text = "#242422",
-    muted = "#5e5d59",
-    faint = "#8f8e89",
-    accent = "#b8561a",
+    bg = "#fbfbfb",
+    surface = "#ffffff",
+    raised = "#f5f5f5",
+    selection = "#eeeeee",
+    rule = "#e0e0e0",
+    rule_strong = "#888888",
+    text = "#3a3a3a",
+    muted = "#6b6b6b",
+    faint = "#888888",
+    accent = "#3b5cf6",
     on_accent = "#ffffff",
-    error = "#d1383d",
+    error = "#a5343c",
     warning = "#b86e00",
     success = "#2e8a49",
   },
 }
 
 local function palette_bin()
-  local override = vim.env.MINIMAL_PALETTE_BIN
+  local override = vim.env.OPENSHELL_PALETTE_BIN
   if override and override ~= "" then
     return override
   end
-  return minimal_palette_bin
+  return openshell_palette_bin
 end
 
 local function valid_hex(value)
   return type(value) == "string" and value:match("^#%x%x%x%x%x%x$") ~= nil
 end
 
--- Contract: minimal-palette <dark|light> --json prints one JSON object whose
+-- Contract: openshell-palette <dark|light> --json prints one JSON object whose
 -- 14 string values are #RRGGBB. Any failure falls back to the static palette.
 local function read_roles(mode)
   local ok, output = pcall(vim.fn.system, { palette_bin(), mode, "--json" })
@@ -94,7 +94,7 @@ local function read_roles(mode)
   return data
 end
 
--- Minimal-palette role -> internal palette name. Aliases keep the highlight
+-- OpenShell-palette role -> internal palette name. Aliases keep the highlight
 -- group set unchanged while the shared contract supplies the colors.
 local function build_colors(mode)
   local r = read_roles(mode)

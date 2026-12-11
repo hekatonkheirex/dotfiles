@@ -185,7 +185,7 @@ ShellRoot {
           win.check("events: today rows listed", win.find(evAgenda, "eventRow1") !== null && win.find(evAgenda, "eventRow2") === null)
           win.check("events: dots on days with events", win.find(evAgenda, "eventDot10").visible && win.find(evAgenda, "eventDot11").visible
             && !win.find(evAgenda, "eventDot12").visible)
-          var expectedTimeColor = Colors.minimalPaletteActive ? Colors.fgSurfaceVariant : "#34aadc"
+          var expectedTimeColor = Colors.openshellPaletteActive ? Colors.fgSurfaceVariant : "#34aadc"
           win.check("events: calendar colors respect the active palette",
             Qt.colorEqual(win.find(evAgenda, "eventTime0").color, expectedTimeColor))
           win.check("events: time with no calendar color uses readable muted ink",

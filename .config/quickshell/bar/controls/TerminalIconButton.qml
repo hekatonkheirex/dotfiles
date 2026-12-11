@@ -28,7 +28,7 @@ IconButtonBase {
     radius: root.radius
     ColorSpring {
       id: containerEffect
-      targetColor: Colors.minimalPaletteActive && root.enabled
+      targetColor: Colors.openshellPaletteActive && root.enabled
         ? (root.pressed && root.selected ? Colors.surfaceContainerHigh
           : (root.hovered || root.pressed ? Colors.surfaceContainerHighest : root.backgroundColor))
         : Qt.tint(root.backgroundColor, !root.enabled ? "transparent"
@@ -37,8 +37,8 @@ IconButtonBase {
               : (root.activeFocus ? Colors.focusOverlay : "transparent"))))
     }
     color: containerEffect.color
-    border.width: root.outlined || (Colors.minimalPaletteActive && root.selected) ? 1 : 0
-    border.color: Colors.minimalPaletteActive && root.selected ? Colors.focusAccent : root.borderColor
+    border.width: root.outlined || (Colors.openshellPaletteActive && root.selected) ? 1 : 0
+    border.color: Colors.openshellPaletteActive && root.selected ? Colors.focusAccent : root.borderColor
   }
 
   Rectangle {

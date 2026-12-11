@@ -38,8 +38,8 @@ ScrollBar {
     visible: root.overflowing
     implicitWidth: 4
     implicitHeight: Config.spacingExtraLarge
-    radius: Colors.minimalPaletteActive ? 0 : width / 2
-    color: Colors.minimalPaletteActive ? Colors.fgSurfaceVariant : Colors.primary
+    radius: Colors.openshellPaletteActive ? 0 : width / 2
+    color: Colors.openshellPaletteActive ? Colors.fgSurfaceVariant : Colors.primary
     opacity: root.pressed ? 1.0 : 0.78
   }
 }

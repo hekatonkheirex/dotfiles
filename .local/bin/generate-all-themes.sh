@@ -6,7 +6,7 @@ source "$HOME/.config/quickshell/scripts/theme-sources.sh"
 
 theme_require_sources
 
-echo "Regenerating minimal GTK, icon and Kvantum themes from the current Matugen palette..."
+echo "Regenerating openshell GTK, icon and Kvantum themes from the current Matugen palette..."
 
 notify-send -a "Theme Generator" "Initializing theme reloading..." "Regenerating from matugen palette"
 
@@ -17,9 +17,9 @@ for name in "${theme_projects[@]}"; do
   fi
 done
 if (( generation_failed )); then
-  printf 'Minimal theme regeneration failed.\n' >&2
+  printf 'OpenShell theme regeneration failed.\n' >&2
   exit 1
 fi
 
-notify-send -a "Theme Generator" "Finished theme regeneration." "Minimal theme outputs regenerated"
-echo "Minimal theme outputs regenerated successfully."
+notify-send -a "Theme Generator" "Finished theme regeneration." "OpenShell theme outputs regenerated"
+echo "OpenShell theme outputs regenerated successfully."

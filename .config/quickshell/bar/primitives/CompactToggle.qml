@@ -12,10 +12,10 @@ Rectangle {
 
   implicitWidth: 40
   implicitHeight: Config.compactControlHeight
-  color: root.checked && !Colors.minimalPaletteActive ? Colors.primary : Colors.surfaceContainerHighest
+  color: root.checked && !Colors.openshellPaletteActive ? Colors.primary : Colors.surfaceContainerHighest
   border.width: 1
-  border.color: root.activeFocus || (root.checked && Colors.minimalPaletteActive) ? Colors.focusAccent
-    : (Colors.minimalPaletteActive ? Colors.fgSurfaceVariant : Colors.outline)
+  border.color: root.activeFocus || (root.checked && Colors.openshellPaletteActive) ? Colors.focusAccent
+    : (Colors.openshellPaletteActive ? Colors.fgSurfaceVariant : Colors.outline)
   opacity: root.enabled ? 1 : 0.45
 
   activeFocusOnTab: true
@@ -34,7 +34,7 @@ Rectangle {
   Text {
     anchors.centerIn: parent
     text: root.checked ? "on" : "off"
-    color: root.checked ? (Colors.minimalPaletteActive ? Colors.fgSurface : Colors.fgPrimary) : Colors.fgSurfaceVariant
+    color: root.checked ? (Colors.openshellPaletteActive ? Colors.fgSurface : Colors.fgPrimary) : Colors.fgSurfaceVariant
     font.family: Config.monoFontFamily
     font.pixelSize: Config.readableSize(11)
     font.features: Config.monoFontFeatures

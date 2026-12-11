@@ -44,7 +44,7 @@ NOTIFY_MODE="${2:-}"
     done
     
     local gtk4_theme_dir="$HOME/.themes/$gtk_theme/gtk-4.0"
-    # Minimal themes ship libadwaita.css (overrides only); others link gtk.css.
+    # OpenShell themes ship libadwaita.css (overrides only); others link gtk.css.
     local gtk4_light_src="gtk.css"
     local gtk4_dark_src="gtk-dark.css"
     if [ -e "$gtk4_theme_dir/libadwaita.css" ]; then
@@ -79,7 +79,7 @@ NOTIFY_MODE="${2:-}"
     if [ -f "$qt6conf" ]; then
       sed -i "s/^icon_theme=.*/icon_theme=$icon_theme/" "$qt6conf"
       sed -i "s/^style=.*/style=$qt_style/" "$qt6conf"
-      # Minimal themes carry their own palette; never let a stale custom
+      # OpenShell themes carry their own palette; never let a stale custom
       # palette override it, and add the key when the file predates it.
       if grep -q '^custom_palette=' "$qt6conf"; then
         sed -i "s/^custom_palette=.*/custom_palette=false/" "$qt6conf"
@@ -98,21 +98,21 @@ NOTIFY_MODE="${2:-}"
 
   sync_mode() {
     local mode="$1"
-    local gtk_theme="Minimal-Light"
-    local icon_theme="Minimal-Light-Icons"
-    local qt_theme="Minimal-Light"
+    local gtk_theme="OpenShell-Light"
+    local icon_theme="OpenShell-Light-Icons"
+    local qt_theme="OpenShell-Light"
 
     if [ "$mode" = "dark" ]; then
-      gtk_theme="Minimal-Dark"
-      icon_theme="Minimal-Dark-Icons"
-      qt_theme="Minimal-Dark"
+      gtk_theme="OpenShell-Dark"
+      icon_theme="OpenShell-Dark-Icons"
+      qt_theme="OpenShell-Dark"
     fi
 
-    # Minimal themes: re-render accent from the active Matugen primary.
+    # OpenShell themes: re-render accent from the active Matugen primary.
     # A failed build keeps the previous theme files.
-    "$HOME/Projects/minimal-gtk/bin/build" || echo "Warning: Minimal GTK build failed; keeping existing theme files."
-    "$HOME/Projects/minimal-icons/bin/build" || echo "Warning: Minimal icons build failed; keeping existing theme files."
-    "$HOME/Projects/minimal-kvantum/bin/build" || echo "Warning: Minimal Kvantum build failed; keeping existing theme files."
+    "$HOME/Projects/openshell-gtk/bin/build" || echo "Warning: OpenShell GTK build failed; keeping existing theme files."
+    "$HOME/Projects/openshell-icons/bin/build" || echo "Warning: OpenShell icons build failed; keeping existing theme files."
+    "$HOME/Projects/openshell-kvantum/bin/build" || echo "Warning: OpenShell Kvantum build failed; keeping existing theme files."
 
     apply_theme "$gtk_theme" "$icon_theme" "$qt_theme"
     "$HOME/.local/bin/sync-terminal-theme.sh" "$mode" ""

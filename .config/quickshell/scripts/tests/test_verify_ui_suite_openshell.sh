@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Gate: verify-ui-suite.sh accepts the minimal palette outputs and fails when a
+# Gate: verify-ui-suite.sh accepts the OpenShell palette outputs and fails when a
 # retired Material 3 label returns.
 set -euo pipefail
 
@@ -29,7 +29,7 @@ mkdir -p -- \
   "$home/.local/share/icons" \
   "$home/.config/Kvantum"
 
-cat >"$home/.local/bin/minimal-palette" <<'PALETTE'
+cat >"$home/.local/bin/openshell-palette" <<'PALETTE'
 #!/usr/bin/env bash
 case "${1:-dark}" in
   dark)
@@ -51,9 +51,9 @@ case "${1:-dark}" in
     ;;
 esac
 PALETTE
-chmod 755 -- "$home/.local/bin/minimal-palette"
+chmod 755 -- "$home/.local/bin/openshell-palette"
 
-for theme in Minimal-Dark Minimal-Light; do
+for theme in OpenShell-Dark OpenShell-Light; do
   theme_dir="$home/.themes/$theme"
   mkdir -p -- "$theme_dir/gtk-3.0" "$theme_dir/gtk-4.0"
   printf '[Desktop Entry]\nName=%s\n' "$theme" >"$theme_dir/index.theme"
@@ -61,13 +61,13 @@ for theme in Minimal-Dark Minimal-Light; do
   printf '/* %s GTK4 */\n' "$theme" >"$theme_dir/gtk-4.0/gtk.css"
 done
 
-for theme in Minimal-Dark-Icons Minimal-Light-Icons; do
+for theme in OpenShell-Dark-Icons OpenShell-Light-Icons; do
   icon_dir="$home/.local/share/icons/$theme"
   mkdir -p -- "$icon_dir"
   printf '[Icon Theme]\nName=%s\n' "$theme" >"$icon_dir/index.theme"
 done
 
-for theme in Minimal-Dark Minimal-Light; do
+for theme in OpenShell-Dark OpenShell-Light; do
   kvantum_dir="$home/.config/Kvantum/$theme"
   mkdir -p -- "$kvantum_dir"
   printf '[General]\n' >"$kvantum_dir/$theme.kvconfig"
@@ -76,12 +76,12 @@ done
 
 for mode in dark light; do
   cat >"$home/.config/kitty/matugen-$mode.conf" <<EOF
-# Minimal $mode
+# OpenShell $mode
 foreground #e6e5e0
 EOF
 
   cat >"$home/.config/starship/matugen-$mode.toml" <<EOF
-# Minimal Starship prompt
+# OpenShell Starship prompt
 format = "$mode"
 EOF
 
@@ -89,7 +89,7 @@ EOF
 export FZF_DEFAULT_OPTS="--color=bg:#0a0a0a,bg+:#292929,fg:#e6e5e0,fg+:#e6e5e0,hl:#d1c7a0,hl+:#d1c7a0,info:#a6a5a0,prompt:#d1c7a0,pointer:#d1c7a0,marker:#f5a742,spinner:#d1c7a0,header:#a6a5a0,border:#313131,label:#a6a5a0,query:#e6e5e0,disabled:#6b6a66"
 EOF
 
-  cat >"$home/.config/btop/themes/minimal-$mode.theme" <<'EOF'
+  cat >"$home/.config/btop/themes/openshell-$mode.theme" <<'EOF'
 theme[main_bg]="#0a0a0a"
 theme[main_fg]="#e6e5e0"
 theme[hi_fg]="#d1c7a0"
@@ -97,13 +97,13 @@ EOF
 done
 
 cat >"$home/.config/btop/btop.conf" <<EOF
-color_theme = "$home/.config/btop/themes/minimal-dark.theme"
+color_theme = "$home/.config/btop/themes/openshell-dark.theme"
 EOF
 
 cat >"$home/.config/qt6ct/qt6ct.conf" <<'EOF'
 [Appearance]
 custom_palette=false
-icon_theme=Minimal-Dark-Icons
+icon_theme=OpenShell-Dark-Icons
 style=kvantum-dark
 EOF
 
@@ -120,23 +120,23 @@ layout {
 }
 EOF
 
-printf '/* Minimal palette is owned by the GTK3 theme. */\n' >"$home/.config/gtk-3.0/gtk.css"
+printf '/* OpenShell palette is owned by the GTK3 theme. */\n' >"$home/.config/gtk-3.0/gtk.css"
 
 run_verify() {
   env -i HOME="$home" PATH="$PATH" bash "$script" 2>&1
 }
 
-output="$(run_verify)" || fail "verify failed on the minimal fixture"
+output="$(run_verify)" || fail "verify failed on the OpenShell fixture"
 grep -q 'UI suite verification passed.' <<<"$output" || fail "missing pass summary"
 
 for label in \
-  'minimal-palette is executable' \
-  'Kitty dark uses the minimal chrome' \
-  'Starship light uses the minimal prompt' \
+  'openshell-palette is executable' \
+  'Kitty dark uses the OpenShell chrome' \
+  'Starship light uses the OpenShell prompt' \
   'FZF dark is valid shell' \
-  'btop dark main_bg matches minimal-palette' \
+  'btop dark main_bg matches openshell-palette' \
   'qt6ct disables the custom palette' \
-  'niri urgent-color matches minimal error' \
+  'niri urgent-color matches OpenShell error' \
   'GTK3 user stylesheet has no stale palette'; do
   grep -qF "OK   $label" <<<"$output" || fail "missing check: $label"
 done
@@ -150,4 +150,4 @@ set -e
 grep -qF 'FAIL Kitty dark has no Material 3 text' <<<"$output" ||
   fail "verify did not report the Material 3 regression"
 
-printf 'PASS verify-ui-suite-minimal\n'
+printf 'PASS verify-ui-suite-openshell\n'

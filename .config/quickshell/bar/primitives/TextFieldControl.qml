@@ -20,7 +20,7 @@ Rectangle {
   property real leadingIconSize: 22
   // The launcher uses a flat prompt instead of the default outlined field.
   property bool plain: false
-  // The minimal panels: a flat box as tall as their buttons.
+  // The OpenShell panels: a flat box as tall as their buttons.
   property bool compact: false
   property string leadingGlyph: ""
   property color leadingGlyphColor: Colors.fgSurface
@@ -46,9 +46,9 @@ Rectangle {
   height: implicitHeight
   Layout.minimumHeight: implicitHeight
   radius: (root.plain || root.compact) ? 0 : Config.radius
-  color: Colors.minimalPaletteActive ? (root.plain ? Colors.panelSurface : Colors.surfaceContainerHigh) : Colors.surface
+  color: Colors.openshellPaletteActive ? (root.plain ? Colors.panelSurface : Colors.surfaceContainerHigh) : Colors.surface
   border.color: input.activeFocus ? Colors.focusAccent
-    : (Colors.minimalPaletteActive ? Colors.fgSurfaceVariant : Colors.outline)
+    : (Colors.openshellPaletteActive ? Colors.fgSurfaceVariant : Colors.outline)
   border.width: root.plain ? 0 : (input.activeFocus ? Config.themeFocusBorderWidth : Config.themeBorderWidth)
 
 

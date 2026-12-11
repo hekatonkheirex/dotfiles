@@ -208,7 +208,7 @@ render_matugen_cache() {
   mv -f -- "$rendered_cache" "$cache_file"
 }
 
-# Keep Kitty, Starship, btop, and FZF on the minimal palette. Chrome is static;
+# Keep Kitty, Starship, btop, and FZF on the OpenShell palette. Chrome is static;
 # only the accent follows the active Matugen primary.
 refresh_matugen_terminal_assets() {
   local scheme
@@ -220,9 +220,9 @@ refresh_matugen_terminal_assets() {
     return 1
   fi
 
-  local minimal_palette_bin="${MINIMAL_PALETTE_BIN:-$HOME/.local/bin/minimal-palette}"
-  if [[ ! -x "$minimal_palette_bin" ]]; then
-    printf 'Minimal palette executable not found: %s\n' "$minimal_palette_bin" >&2
+  local openshell_palette_bin="${OPENSHELL_PALETTE_BIN:-$HOME/.local/bin/openshell-palette}"
+  if [[ ! -x "$openshell_palette_bin" ]]; then
+    printf 'OpenShell palette executable not found: %s\n' "$openshell_palette_bin" >&2
     return 1
   fi
 
@@ -235,13 +235,13 @@ refresh_matugen_terminal_assets() {
   write_kitty_theme() {
     local palette_mode=$1
     local palette
-    palette=$("$minimal_palette_bin" "$palette_mode") || return 1
+    palette=$("$openshell_palette_bin" "$palette_mode") || return 1
     eval "$palette"
     local output="$kitty_dir/matugen-$palette_mode.conf"
     local temporary
     temporary=$(mktemp "${output}.tmp.XXXXXX")
     if ! cat >"$temporary" <<EOF
-# Minimal $palette_mode — static chrome, accent from the active Matugen palette
+# OpenShell $palette_mode; static chrome, accent from the active Matugen palette
 # ANSI: red=error green=success yellow=warning blue=accent
 foreground            $text
 background            $bg
@@ -294,13 +294,13 @@ EOF
   write_starship_theme() {
     local palette_mode=$1
     local palette
-    palette=$("$minimal_palette_bin" "$palette_mode") || return 1
+    palette=$("$openshell_palette_bin" "$palette_mode") || return 1
     eval "$palette"
     local output="$starship_dir/matugen-$palette_mode.toml"
     local temporary
     temporary=$(mktemp "${output}.tmp.XXXXXX")
     if ! cat >"$temporary" <<EOF
-# Minimal Starship prompt — static chrome, accent from the active Matugen palette
+# OpenShell Starship prompt; static chrome, accent from the active Matugen palette
 format = """
 \$username\\
 \$hostname\\
@@ -405,13 +405,13 @@ EOF
   write_btop_theme() {
     local palette_mode=$1
     local palette
-    palette=$("$minimal_palette_bin" "$palette_mode") || return 1
+    palette=$("$openshell_palette_bin" "$palette_mode") || return 1
     eval "$palette"
-    local output="$btop_dir/minimal-$palette_mode.theme"
+    local output="$btop_dir/openshell-$palette_mode.theme"
     local temporary
     temporary=$(mktemp "${output}.tmp.XXXXXX")
     if ! cat >"$temporary" <<EOF
-# Minimal $palette_mode — static chrome, accent from the active Matugen palette
+# OpenShell $palette_mode; static chrome, accent from the active Matugen palette
 theme[main_bg]="$bg"
 theme[main_fg]="$text"
 theme[title]="$text"
@@ -465,7 +465,7 @@ EOF
   write_fzf_theme() {
     local palette_mode=$1
     local palette
-    palette=$("$minimal_palette_bin" "$palette_mode") || return 1
+    palette=$("$openshell_palette_bin" "$palette_mode") || return 1
     eval "$palette"
     local output="$fzf_dir/matugen-$palette_mode.sh"
     local temporary

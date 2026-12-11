@@ -12,5 +12,5 @@ if ! bash "$script_dir/sync-niri-shape.sh"; then
   printf 'Could not clear the obsolete Niri shape override; keeping the existing file.\n' >&2
 fi
 
-# Mode switching rebuilds the minimal themes from the active Matugen cache.
+# Mode switching rebuilds the OpenShell themes from the active Matugen cache.
 exec "$HOME/.local/bin/sync-theme-mode.sh" "$mode" "$notify_mode"

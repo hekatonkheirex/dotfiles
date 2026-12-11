@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Print the minimal palette for <dark|light>. Accent comes from the Matugen
+# Print the openshell palette for <dark|light>. Accent comes from the Matugen
 # cache when it is present and well-formed; otherwise the static OpenCode
 # accent in the palette file is kept.
 set -euo pipefail
@@ -20,7 +20,7 @@ case "$fmt" in
 esac
 [[ $# -le 2 ]] || { usage; exit 2; }
 
-file="${MINIMAL_PALETTE_FILE:-$HOME/Projects/minimal-gtk/src/palette-$mode.css}"
+file="${OPENSHELL_PALETTE_FILE:-$HOME/Projects/openshell-gtk/src/palette-$mode.css}"
 [[ -f "$file" && -r "$file" ]] || exit 1
 
 declare -A color=()
