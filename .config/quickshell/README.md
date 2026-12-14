@@ -47,10 +47,10 @@ colorscheme          terminal palette selector read by ~/.local/bin/sync-termina
 config/              singletons (Config, Colors, Settings, *Service) and pure *.js models
 config/launcher/     launcher providers and ranking (pure JS), see docs/launcher.md
 bar/                 windows and their parts (one subdirectory per surface)
-scripts/             triggers, theme/wallpaper sync, helpers, render checks
+scripts/             triggers, theme/wallpaper sync, helpers
 scripts/niri_config/ python CLI that reads and writes niri kdl (Display & Input tab)
 bin/desktop-parser.py  .desktop entries to JSON for the launcher
-tests/               node wiring/model tests and QML render harnesses
+tests/config-dump/   QML fixture for the settings-migration test
 ```
 
 `config/Config.qml` holds fixed layout, type and motion tokens. `config/Settings.qml` holds values that survive a restart. `config/Colors.qml` resolves semantic roles from the Matugen cache (Live) or a fixed palette from `config/PaletteCatalog.js`.
@@ -112,9 +112,7 @@ Regeneration requires `openshell-gtk`, `openshell-icons` and `openshell-kvantum`
 
 ```
 bash scripts/check.sh      # everything below
-node tests/<area>/<name>.test.mjs
 bash scripts/qmllint-gate.sh
-bash scripts/<surface>-render.sh        # scratch HOME, fails on QML errors or overflow
 bash scripts/popup-ipc-check.sh         # against the live shell
 python3 scripts/qs-rss-report.py        # MB/hour per PID from the rss log; exit 1 on growth
 ```

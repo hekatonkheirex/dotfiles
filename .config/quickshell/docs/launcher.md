@@ -1,6 +1,6 @@
 # Launcher
 
-`bar/LauncherPopup.qml` is the window. Everything it decides lives in `config/launcher/*.js` (pure, `.pragma library`, covered by `tests/launcher/`).
+`bar/LauncherPopup.qml` is the window. Everything it decides lives in `config/launcher/*.js` (pure, `.pragma library`).
 
 ## What you type
 
@@ -54,7 +54,7 @@ Launches are ranked by use with a 14 day half life, capped so relevance still wi
 
 ## Regenerating emoji
 
-`python3 scripts/gen-emoji.py` rebuilds `config/launcher/EmojiData.js` from Unicode names and the installed Noto Color Emoji coverage. `tests/launcher/emoji-data.test.mjs` fails when it is stale.
+`python3 scripts/gen-emoji.py` rebuilds `config/launcher/EmojiData.js` from Unicode names and the installed Noto Color Emoji coverage.
 
 ## Not built
 
