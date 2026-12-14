@@ -1,16 +1,8 @@
 #!/bin/bash
 # Analyzes current wallpaper brightness and outputs "light" or "dark"
 
-AWWW_CACHE="$HOME/.cache/awww"
-WALLPAPER=""
-
-# Try to find current wallpaper from awww cache
-if [ -d "$AWWW_CACHE" ]; then
-  VERSION_DIR=$(ls -t "$AWWW_CACHE" 2>/dev/null | head -1)
-  if [ -n "$VERSION_DIR" ] && [ -f "$AWWW_CACHE/$VERSION_DIR/eDP-1" ]; then
-    WALLPAPER=$(strings "$AWWW_CACHE/$VERSION_DIR/eDP-1" | grep -E "\.(jpg|jpeg|png|gif|webp|bmp)" | head -1)
-  fi
-fi
+# awww query prints the full path (cache parsing via strings breaks on non-ASCII names).
+WALLPAPER=$(awww query 2>/dev/null | sed -n 's/.*currently displaying: image: //p' | head -1)
 
 if [ -z "$WALLPAPER" ] || [ ! -f "$WALLPAPER" ]; then
   echo "auto"
