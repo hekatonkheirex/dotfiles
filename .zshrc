@@ -213,8 +213,8 @@ precmd_functions+=(_theme_env_reload)
 # old static ~/.zsh (hardcoded Catppuccin Mocha, unreadable in light mode).
 # source $HOME/.apple
 
-# Fetch (foot needs its own sixel sizing, see ~/.config/fastfetch/foot.jsonc)
-if [[ $TERM == foot* ]]; then fastfetch -c ~/.config/fastfetch/foot.jsonc; else fastfetch; fi
+# Fetch
+fastfetch
 
 # Zsh Insulter
 if [ -f ~/.zshInsulter/zsh.command-not-found ]; then
