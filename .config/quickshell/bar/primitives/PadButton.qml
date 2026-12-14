@@ -18,7 +18,7 @@ Rectangle {
     text: pad.glyph
     color: pad.glyphColor
     font.family: IconFonts.glyphFamily
-    font.pixelSize: Config.dp(9)
+    font.pixelSize: Config.dp(12)
   }
   MouseArea {
     id: area

@@ -121,8 +121,8 @@ QtObject {
     darkMode
   )
 
-  // OpenShell uses the same neutral roles on the clock bar and its popovers.
-  readonly property color barSurface: openshellPaletteActive ? background : (darkMode ? "#141414" : "#f4f3ef")
+  // The bar shares the popup surface: popovers dock to it and must read as part of it.
+  readonly property color barSurface: panelSurface
   readonly property color barSelection: openshellPaletteActive ? surfaceContainerHighest : (darkMode ? "#292929" : "#e2e0da")
   readonly property color barText: openshellPaletteActive ? tertiary : (darkMode ? "#e6e5e0" : "#242422")
   readonly property color barMuted: openshellPaletteActive ? fgSurfaceVariant : (darkMode ? "#a6a5a0" : "#5e5d59")

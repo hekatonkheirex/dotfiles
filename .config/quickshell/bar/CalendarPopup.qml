@@ -9,13 +9,13 @@ PopupBase {
 
   required property real widgetCenter
   surfaceWidth: Math.min(Config.dp(276), root.screen ? root.screen.width : Config.dp(276))
-  surfaceHeight: Math.max(1, Math.min(content.implicitHeight, root.screenH - Config.popupTop - Config.spacingSmall))
+  surfaceHeight: Math.max(1, Math.min(content.implicitHeight, root.screenH - Config.dockTop - Config.spacingSmall))
 
   margins.left: Config.popupLeft(root.screen ? root.screen.width : root.surfaceWidth, root.surfaceWidth, root.widgetCenter)
-  margins.top: Config.popupTop
-  surfaceColor: Colors.surfaceContainer
+  margins.top: Config.dockTop
+  docked: true
+  surfaceColor: Colors.barSurface
   bg.radius: 0
-  bg.border.width: 1
 
   CalendarPopupContent {
     id: content

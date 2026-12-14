@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Wayland._WlrLayerShell
 import "networks"
+import "primitives"
 import "../config"
 import "../config/NetworkList.js" as NetworkList
 
@@ -20,7 +21,8 @@ PanelWindow {
   // IPC forgetPrompt sets this before opening; the hide reset clears it.
   property alias forgetFor: content.forgetFor
 
-  visible: false
+  property bool open: false
+  visible: root.open || dock.reveal > 0
   color: "transparent"
   exclusionMode: ExclusionMode.Ignore
   // Match the existing popup no-blur rule, including the transparent corners.
@@ -31,9 +33,10 @@ PanelWindow {
   anchors.left: true
   anchors.top: true
   margins.left: Config.popupLeft(root.screen ? root.screen.width : implicitWidth, implicitWidth, root.widgetCenter)
-  margins.top: Config.popupTop
+  margins.top: Config.dockTop
   implicitWidth: Config.dp(300)
-  implicitHeight: content.implicitHeight
+  implicitHeight: content.implicitHeight + Config.dockOvershoot
+  mask: Region { item: dock.shape }
 
   Binding { target: NetworkListService; property: "active"; value: root.visible }
   Binding { target: NetworkTrafficService; property: "active"; value: root.visible }
@@ -54,11 +57,10 @@ PanelWindow {
       onDismissed: root.dismissed()
     }
 
-    Rectangle {
+    DockedSurface {
+      id: dock
       anchors.fill: parent
-      color: Colors.panelSurface
-      border.width: 1
-      border.color: Colors.outlineVariant
+      open: root.open
 
       NetworksContent {
         id: content

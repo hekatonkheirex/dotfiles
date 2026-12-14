@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Wayland._WlrLayerShell
 import "../config"
+import "primitives"
 
 // Bluetooth devices (route "bluetooth"), opened from the quick settings
 // Bluetooth tile's chevron like the networks window is from Wi-Fi's. It opens
@@ -14,7 +15,8 @@ PanelWindow {
   signal dismissed()
   required property real widgetCenter
 
-  visible: false
+  property bool open: false
+  visible: root.open || dock.reveal > 0
   color: "transparent"
   exclusionMode: ExclusionMode.Ignore
   WlrLayershell.namespace: Config.layerNamespace("popup-bluetooth")
@@ -24,9 +26,10 @@ PanelWindow {
   anchors.left: true
   anchors.top: true
   margins.left: Config.popupLeft(root.screen ? root.screen.width : implicitWidth, implicitWidth, root.widgetCenter)
-  margins.top: Config.popupTop
+  margins.top: Config.dockTop
   implicitWidth: Config.dp(260)
-  implicitHeight: panel.implicitHeight + 2 * Config.dp(12)
+  implicitHeight: panel.implicitHeight + 2 * Config.dp(12) + Config.dockOvershoot
+  mask: Region { item: dock.shape }
 
   // Checking the controller and listing devices only happens while shown.
   onVisibleChanged: if (root.visible) panel.refresh()
@@ -41,11 +44,10 @@ PanelWindow {
       onDismissed: root.dismissed()
     }
 
-    Rectangle {
+    DockedSurface {
+      id: dock
       anchors.fill: parent
-      color: Colors.panelSurface
-      border.width: 1
-      border.color: Colors.outlineVariant
+      open: root.open
 
       BtPanel {
         id: panel

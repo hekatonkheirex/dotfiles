@@ -15,7 +15,7 @@ Row {
       id: slot
       required property var modelData
       objectName: "tray_" + modelData.id
-      width: 28
+      width: 34
       height: Config.barHeight
       color: mouse.containsMouse ? Colors.barSelection : "transparent"
 
@@ -25,13 +25,19 @@ Row {
 
       Loader {
         anchors.centerIn: parent
-        width: 16
+        width: 18
         height: width
         sourceComponent: slot.modelData.icon.startsWith("image://qspixmap/") ? pixmapIcon : namedIcon
       }
       Component {
         id: pixmapIcon
-        Image { source: slot.modelData.icon; fillMode: Image.PreserveAspectFit }
+        Image {
+          source: slot.modelData.icon
+          fillMode: Image.PreserveAspectFit
+          sourceSize: Qt.size(width * Screen.devicePixelRatio, height * Screen.devicePixelRatio)
+          smooth: true
+          mipmap: true
+        }
       }
       Component {
         id: namedIcon

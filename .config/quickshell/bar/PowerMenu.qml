@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Wayland._WlrLayerShell
 import "powermenu"
+import "primitives"
 import "../config"
 import "../config/PowerMenuModel.js" as Model
 
@@ -69,7 +70,8 @@ PanelWindow {
     }
   }
 
-  visible: false
+  property bool open: false
+  visible: root.open || dock.reveal > 0
   color: "transparent"
   exclusionMode: ExclusionMode.Ignore
   WlrLayershell.namespace: Config.layerNamespace("powermenu")
@@ -79,9 +81,10 @@ PanelWindow {
   anchors.top: true
   anchors.left: true
   implicitWidth: Math.min(content.implicitWidth, root.screen ? root.screen.width : content.implicitWidth)
-  implicitHeight: content.implicitHeight
+  implicitHeight: content.implicitHeight + Config.dockOvershoot
+  mask: Region { item: dock.shape }
   margins.left: Config.popupLeft(root.screen ? root.screen.width : implicitWidth, implicitWidth, root.widgetCenter)
-  margins.top: Config.popupTop
+  margins.top: Config.dockTop
 
   onVisibleChanged: {
     if (!visible) return
@@ -96,12 +99,19 @@ PanelWindow {
     target: root
     onDismissed: root.dismissed()
   }
-  PowerMenuContent {
-    id: content
+  DockedSurface {
+    id: dock
     anchors.fill: parent
-    focus: true
-    locked: false
-    onActivated: function(id) { root.activate(id) }
-    onDismissRequested: root.dismissed()
+    open: root.open
+
+    PowerMenuContent {
+      id: content
+      anchors.fill: parent
+      focus: true
+      locked: false
+      docked: true
+      onActivated: function(id) { root.activate(id) }
+      onDismissRequested: root.dismissed()
+    }
   }
 }

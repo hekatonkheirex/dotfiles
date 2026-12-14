@@ -23,6 +23,8 @@ Capture the current shell with `bash scripts/screenshots.sh` (needs an empty Nir
 | Networks window | `bar/NetworksWindow.qml`, `bar/networks/` | Wi-Fi list, connect, forget, bandwidth, ping, DATASYSTEMS VPN control. |
 | Tray | `bar/topbar/TrayIcons.qml` | Tray apps show their icons directly on the top bar. Left and middle click invoke app actions; right click opens the app menu. |
 
+The popups under the bar (quick settings, calendar, networks, Bluetooth, power menu) are docked: they start at the bar's bottom edge, use the bar's surface colour (`Colors.barSurface`, same as `panelSurface`), outline only the left, right and bottom, and slide down out of the bar (`bar/primitives/DockedSurface.qml`, `PopupBase.docked`, `Config.dockTop`). Settings, launcher and the confirmation dialog stay centered and detached.
+
 Battery alerts (20% and 10%) live in `shell.qml`.
 
 ### DATASYSTEMS VPN

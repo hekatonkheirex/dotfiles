@@ -32,16 +32,16 @@ Rectangle {
     spacing: Config.dp(7)
     Text {
       anchors.verticalCenter: parent.verticalCenter
-      width: Config.dp(12)
+      width: Config.dp(16)
       horizontalAlignment: Text.AlignHCenter
       text: tile.glyph
       color: tile.ink
       font.family: IconFonts.glyphFamily
-      font.pixelSize: Config.dp(9)
+      font.pixelSize: Config.dp(12)
     }
     Column {
       anchors.verticalCenter: parent.verticalCenter
-      width: parent.width - Config.dp(19)
+      width: parent.width - Config.dp(23)
       Text {
         width: parent.width
         text: tile.title
@@ -82,7 +82,7 @@ Rectangle {
       text: "\uf054"
       color: tile.ink
       font.family: IconFonts.glyphFamily
-      font.pixelSize: Config.readableSize(Config.dp(7))
+      font.pixelSize: Config.readableSize(Config.dp(10))
     }
     MouseArea {
       id: details

@@ -355,19 +355,19 @@ ShellRoot {
 
   CalendarPopup {
     id: calendarPopup
-    visible: bar.openPopup === "calendar" && !lockScreen.locked && !lockScreen.compositorLocked
+    open: bar.openPopup === "calendar" && !lockScreen.locked && !lockScreen.compositorLocked
     widgetCenter: bar.content.widgetCenter("clock")
     screen: bar.screen
-    onDismissed: bar.openPopup = ""
+    onDismissed: if (bar.openPopup === "calendar") bar.openPopup = ""
   }
 
   QuickSettingsPopup {
     id: quickSettingsPopup
-    visible: bar.openPopup === "quicksettings" && !lockScreen.locked && !lockScreen.compositorLocked
+    open: bar.openPopup === "quicksettings" && !lockScreen.locked && !lockScreen.compositorLocked
     screen: bar.screen
     widgetCenter: bar.content.widgetCenter("quick")
     mixerCommand: bar.pavucontrolCommand
-    onDismissed: bar.openPopup = ""
+    onDismissed: if (bar.openPopup === "quicksettings") bar.openPopup = ""
     onSettingsRequested: bar.openPopup = "settings"
     onLockRequested: {
       bar.openPopup = ""
@@ -380,18 +380,18 @@ ShellRoot {
 
   BluetoothWindow {
     id: bluetoothWindow
-    visible: bar.openPopup === "bluetooth" && !lockScreen.locked && !lockScreen.compositorLocked
+    open: bar.openPopup === "bluetooth" && !lockScreen.locked && !lockScreen.compositorLocked
     screen: bar.screen
     widgetCenter: bar.content.widgetCenter("quick")
-    onDismissed: bar.openPopup = ""
+    onDismissed: if (bar.openPopup === "bluetooth") bar.openPopup = ""
   }
 
   NetworksWindow {
     id: networksWindow
-    visible: bar.openPopup === "networks" && !lockScreen.locked && !lockScreen.compositorLocked
+    open: bar.openPopup === "networks" && !lockScreen.locked && !lockScreen.compositorLocked
     screen: bar.screen
     widgetCenter: bar.content.widgetCenter("quick")
-    onDismissed: bar.openPopup = ""
+    onDismissed: if (bar.openPopup === "networks") bar.openPopup = ""
   }
 
   TopBar {
@@ -415,10 +415,10 @@ ShellRoot {
 
   PowerMenu {
     id: powerMenu
-    visible: bar.openPopup === "quickmenu" && !lockScreen.locked && !lockScreen.compositorLocked
+    open: bar.openPopup === "quickmenu" && !lockScreen.locked && !lockScreen.compositorLocked
     screen: bar.screen
     widgetCenter: bar.content.widgetCenter("quick")
-    onDismissed: bar.openPopup = ""
+    onDismissed: if (bar.openPopup === "quickmenu") bar.openPopup = ""
     onLockRequested: shell.requestLock()
   }
 

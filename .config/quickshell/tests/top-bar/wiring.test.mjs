@@ -61,7 +61,7 @@ assert.match(shell, /onPowerRequested: bar\.openPopup = "quickmenu"/, "the panel
 assert.match(shell, /onNetworksRequested: bar\.openPopup = "networks"/, "the Wi-Fi chevron opens the networks window")
 assert.match(shell, /onSettingsRequested: bar\.openPopup = "settings"/)
 assert.match(shell, /onBluetoothRequested: bar\.openPopup = "bluetooth"/, "the Bluetooth chevron opens the Bluetooth window")
-assert.match(shell, /BluetoothWindow \{\s*id: bluetoothWindow\s*visible: bar\.openPopup === "bluetooth"/)
+assert.match(shell, /BluetoothWindow \{\s*id: bluetoothWindow\s*open: bar\.openPopup === "bluetooth"/)
 for (const h of ["onLauncherRequested", "onQuickSettingsRequested"])
   assert.match(inst, new RegExp(h + ": \\{\\s*if \\(lockScreen\\.locked\\) return"), h + " locked guard")
 // the network button no longer opens Settings.
@@ -86,7 +86,7 @@ const fn = name => {
 }
 assert.match(rd("../../scripts/qmllint-gate.sh"), /bar\/topbar\/\*\.qml/)
 assert.doesNotMatch(rd("../../scripts/qmllint-gate.sh"), /bar\/dock\//)
-assert.match(sb, /margins\.top: Config\.popupTop/, "popover clears the top bar")
+assert.match(sb, /margins\.top: Config\.dockTop/, "popover docks under the top bar")
 const scroll = bar.slice(bar.indexOf("onQuickScrolled"), bar.indexOf("onQuickRightClicked"))
 assert.match(scroll, /const r = TopBarModel\.notchSteps\(root\.wheelAccum, delta\)\s*root\.wheelAccum = r\.accum/)
 assert.match(scroll, /if \(r\.steps !== 0\) AudioService\.setVolume\(AudioService\.volume \+ r\.steps \* Config\.volumeStep \/ 100\)/)

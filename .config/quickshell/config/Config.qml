@@ -27,6 +27,17 @@ QtObject {
   // The top bar and where popups open beneath it.
   readonly property int barHeight: 30
   readonly property int popupTop: barHeight + spacingSmall
+  // Popups docked to the bar start one pixel inside it, covering the bar's
+  // bottom rule, so bar and popup read as one shape. They grow out of the bar.
+  readonly property int dockTop: barHeight - 1
+  // Grow fast, overshoot ~6% and settle; fold back with an accelerate curve.
+  readonly property int dockRevealDuration: reducedMotion ? 0 : 520
+  // Opening overshoots its height a little and settles back, like liquid.
+  // Windows reserve this many transparent pixels below the panel for it.
+  readonly property int dockOvershoot: 24
+  readonly property int dockCloseDuration: reducedMotion ? 0 : 220
+  readonly property var dockOpenCurve: [0.2, 0.9, 0.4, 1.1, 0.65, 1.06, 0.8, 1.02, 0.9, 1.0, 1.0, 1.0]
+  readonly property var dockCloseCurve: [0.3, 0.0, 0.8, 0.15, 1.0, 1.0]
   function popupLeft(outputWidth, panelWidth, widgetCenter) {
     return Math.max(0, Math.min(outputWidth - panelWidth, Math.round(widgetCenter - panelWidth / 2)))
   }

@@ -12,6 +12,8 @@ Item {
   property string selected: ""
   property int inputLength: 0
   property bool authFailed: false
+  // Hangs from the top bar: the host draws the bar-colour fill and its edges.
+  property bool docked: false
 
   signal activated(string id)
   signal dismissRequested()
@@ -59,8 +61,8 @@ Item {
     width: Math.min(root.width, implicitWidth)
     height: implicitHeight
     anchors.centerIn: parent
-    color: Colors.panelSurface
-    border.width: 1
+    color: root.docked ? "transparent" : Colors.panelSurface
+    border.width: root.docked ? 0 : 1
     border.color: Colors.outlineVariant
 
     Column {

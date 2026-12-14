@@ -30,7 +30,7 @@ Item {
     text: root.glyph
     color: Colors.fgSurfaceVariant
     font.family: IconFonts.glyphFamily
-    font.pixelSize: Config.dp(8)
+    font.pixelSize: Config.dp(11)
   }
 
   Text {

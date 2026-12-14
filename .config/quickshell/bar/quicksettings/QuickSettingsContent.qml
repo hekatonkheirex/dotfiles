@@ -70,7 +70,7 @@ Item {
           text: root.charging ? "\uf0e7" : "\uf240"
           color: Colors.fgSurface
           font.family: IconFonts.glyphFamily
-          font.pixelSize: Config.dp(9)
+          font.pixelSize: Config.dp(12)
         }
         Text {
           objectName: "batteryText"
@@ -168,7 +168,7 @@ Item {
         text: "\uf185"
         color: Colors.fgSurface
         font.family: IconFonts.glyphFamily
-        font.pixelSize: Config.dp(9)
+        font.pixelSize: Config.dp(12)
       }
       SliderRow {
         objectName: "slider_brightness"
