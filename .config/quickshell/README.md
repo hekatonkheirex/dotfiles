@@ -111,9 +111,6 @@ Regeneration requires `openshell-gtk`, `openshell-icons` and `openshell-kvantum`
 ## Checks
 
 ```
-bash scripts/check.sh      # everything below
-bash scripts/qmllint-gate.sh
-bash scripts/popup-ipc-check.sh         # against the live shell
 python3 scripts/qs-rss-report.py        # MB/hour per PID from the rss log; exit 1 on growth
 ```
 
